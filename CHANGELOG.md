@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+Wise Bucket 0.3.0 tells the agent what is wrong with a recording, and keeps every record as it was written:
+
+- **Every recording is extracted again.** The new checks, `raw` columns and UTC times change what is stored, so the first agent session with 0.3.0 extracts all your recordings again, in the background, newest first. There is nothing to do, but on a large store some recordings stay `pending` for a while, and `t` changes for ArduPilot and ASC logs: queries that hard-code their old times need the new ones.
+- **Extraction checks:** gaps, streams that stop early, `t` going backwards, clock drift and constant streams are reported in the notes the agent reads first.
+- **Records as written:** decoded rows keep their original line or bytes in a `raw` column, and records that gave no row are kept in a `raw` stream instead of being dropped.
+- **UTC times** for ArduPilot logs with a GPS fix and for ASC logs.
+- **Fixed:** two `stream()` calls in one query could both read the first stream, giving wrong results.
+
 ### Added
 
 - **Extraction checks in the notes:** gaps in periodic streams, periodic streams that stop early, `t` going backwards, `t - t_sensor` drifting, and streams whose every float column is constant or empty are reported in `streams.notes`, with a summary in `recordings.notes` ([ADR 0032](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0032-extraction-checks-in-notes.md)). Every recording is extracted again.
@@ -16,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Recipes only for Wise Bucket's dialect and schema:** the `sql` description keeps three (gaps in seconds, plot bins, paging by time window) and says how to turn `t` into numbers (`CAST(t AS BIGINT)`); the peer-score method is an agent guideline ([ADR 0036](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0036-recipes-only-for-the-dialect.md)).
 - **UTC times for ArduPilot and ASC logs:** an ArduPilot log with a GPS fix has its `t` in UTC (the UTC time of boot plus `TimeUS`), its `start` is its first timed record and `end` its last (the UTC time of boot is the property `boot_utc`); an ASC log's `t` is its `date`, read as UTC, plus each frame's time ([ADR 0034](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0034-utc-t-for-ardupilot-and-asc-logs.md)). Every recording is extracted again.
+- Rerun 0.45, for the series sent to the Rerun viewer.
 
 ### Fixed
 
@@ -89,7 +100,8 @@ Wise Bucket 0.2.0 reads the logs of vehicles, test benches, drones and boats:
 - Documentation as plain Markdown: the README with Wise Bucket's principles, the user guide (with compatible [viewers](https://github.com/MBagory/wise-bucket/blob/main/docs/guide.md#viewers)), troubleshooting and FAQ, generated references (CLI, configuration, errors, tables), [decision records](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/README.md) with the list of possible features that replaces a roadmap, and privacy notes in `SECURITY.md`.
 - Tests: acceptance tests drive the real binary through a real MCP client; format tests check exact values on generated fixtures; per-format sample tests (`cargo test -p wisebucket --test samples -- --ignored`) run in a dedicated CI job per format.
 
-[Unreleased]: https://github.com/MBagory/wise-bucket/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/MBagory/wise-bucket/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/MBagory/wise-bucket/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/MBagory/wise-bucket/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/MBagory/wise-bucket/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/MBagory/wise-bucket/compare/v0.1.0...v0.1.1
