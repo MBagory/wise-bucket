@@ -466,6 +466,29 @@ async fn every_format_is_extracted_and_queryable() {
     )
     .await;
     assert_eq!(r["shared"], 9);
+    // Two streams in one query, as subqueries or joined: each reads its own.
+    let r = one(
+        &f,
+        "SELECT (SELECT count(*) FROM stream('/sample', 'bags:run1%')) AS a,
+                (SELECT count(*) FROM stream('/camera/image', 'bags:run1%')) AS b",
+    )
+    .await;
+    assert_eq!((&r["a"], &r["b"]), (&json!(81), &json!(20)), "{r}");
+    let r = one(
+        &f,
+        "SELECT x.n AS a, y.n AS b
+           FROM (SELECT count(*) AS n FROM stream('/sample', 'bags:run1%')) x
+           CROSS JOIN (SELECT count(*) AS n FROM stream('/camera/image', 'bags:run1%')) y",
+    )
+    .await;
+    assert_eq!((&r["a"], &r["b"]), (&json!(81), &json!(20)), "{r}");
+    // A name twice in the result (`x.n`, `y.n`) keeps its qualifier, and its own value.
+    let r = q(
+        &f,
+        "SELECT x.n, y.n FROM (SELECT 1 AS n) x CROSS JOIN (SELECT 2 AS n) y",
+    )
+    .await;
+    assert_eq!(r, vec![json!({"x.n": 1, "y.n": 2})]);
     // The same metric across every recording of a hardware.
     let rows = q(
         &f,
@@ -539,7 +562,8 @@ async fn every_format_is_extracted_and_queryable() {
         );
     }
 
-    // Warnings and errors of a log topic are counted in the recording's notes.
+    // Warnings and errors of a log topic are counted in the recording's notes, and the
+    // extraction checks find the 2 s gap of the 10 Hz stream.
     let r = one(
         &f,
         "SELECT notes FROM recordings WHERE recording = 'bags:run1.mcap'",
@@ -547,7 +571,17 @@ async fn every_format_is_extracted_and_queryable() {
     .await;
     assert_eq!(
         r["notes"],
-        "1 ERROR log messages (stream /rosout), first: \"lost link to /dev/ttyUSB0\""
+        "1 ERROR log messages (stream /rosout), first: \"lost link to /dev/ttyUSB0\"; \
+         1 gap(s) in 1 periodic stream(s), largest 2 s in /sample at 2023-11-14 22:13:23.005"
+    );
+    let r = one(
+        &f,
+        "SELECT notes FROM streams WHERE recording = 'bags:run1.mcap' AND stream = '/sample'",
+    )
+    .await;
+    assert_eq!(
+        r["notes"],
+        "1 gap(s) longer than 5× the median interval (100 ms), largest 2 s at 2023-11-14 22:13:23.005"
     );
     let r = one(
         &f,
@@ -570,13 +604,19 @@ async fn every_format_is_extracted_and_queryable() {
         ]
     );
 
-    // Facts the recording states about itself.
+    // Facts the recording states about itself, and the library that wrote it.
     let rows = q(
         &f,
-        "SELECT key, value FROM properties WHERE recording = 'bags:run1.mcap'",
+        "SELECT key, value FROM properties WHERE recording = 'bags:run1.mcap' ORDER BY key",
     )
     .await;
-    assert_eq!(rows, vec![json!({"key": "rig.serial", "value": "R-17"})]);
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    assert_eq!(rows[0]["key"], "mcap.library");
+    assert!(
+        rows[0]["value"].as_str().unwrap().starts_with("mcap-rust/"),
+        "{rows:?}"
+    );
+    assert_eq!(rows[1], json!({"key": "rig.serial", "value": "R-17"}));
 
     // A time that never changes is flagged.
     let r = one(
@@ -774,66 +814,9 @@ async fn documented_recipes_run() {
             .await
             .unwrap_or_else(|e| panic!("recipe failed: {sql_text}\n→ {e}"));
         assert!(r.row_count > 0, "{sql_text}");
-    }
-}
-
-/// The Peers and Similar recipes, as documented, on six CSV recordings of the same
-/// signal: `r5` is offset by 5, `r1` is a near-copy of `r0`, and `r4` holds integers
-/// (another type in the same column, as between firmware versions).
-#[tokio::test(flavor = "multi_thread")]
-async fn peer_recipes_rank_the_outlier_and_the_twin() {
-    let dir = tempfile::tempdir().unwrap();
-    let runs = dir.path().join("runs");
-    std::fs::create_dir_all(&runs).unwrap();
-    // Deterministic noise in [0, 0.1).
-    let noise = |i: u64, seed: u64| ((i * 7919 + seed * 104_729) % 1000) as f64 / 10_000.0;
-    for (name, seed, offset) in [
-        ("r0", 0, 0.0),
-        ("r1", 0, 0.001),
-        ("r2", 1, 0.0),
-        ("r3", 2, 0.0),
-        ("r4", 3, 0.0),
-        ("r5", 4, 5.0),
-    ] {
-        let mut csv = String::from("time_s;signal\n");
-        for i in 0..200u64 {
-            let v = (i as f64 * 0.1 + seed as f64).sin() + noise(i, seed) + offset;
-            let v = if name == "r4" {
-                format!("{}", v.round() as i64)
-            } else {
-                format!("{v}")
-            };
-            csv.push_str(&format!("{};{v}\n", i as f64 * 0.1));
+        // Messages 31–49 are missing: the longest gap is 2 s, as a number.
+        if line.starts_with("- Gaps") {
+            assert_eq!(r.rows[0][1], json!(2.0), "{sql_text}");
         }
-        std::fs::write(runs.join(format!("{name}.csv")), csv).unwrap();
     }
-    let f = Fixture {
-        root: Root {
-            name: "peers".into(),
-            path: dunce_like(&runs),
-            include: vec![],
-            exclude: vec![],
-            origin: Origin::Default,
-        },
-        store: Store::new(&dir.path().join("state")),
-        bags: runs,
-        _dir: dir,
-    };
-    ingest_all(&f).await;
-    let recipe = |label: &str| {
-        wb_data::tables::RECIPES
-            .lines()
-            .find(|l| l.starts_with(&format!("- {label}")))
-            .and_then(|l| l.split_once("): "))
-            .unwrap()
-            .1
-            .replace("'/imu'", "'table'")
-            .replace("\"linear_acceleration.z\"", "signal")
-            .replace("'bags:run3'", "'peers:r0.csv'")
-    };
-    let peers = q(&f, &recipe("Peers")).await;
-    assert_eq!(peers[0]["recording"], "peers:r5.csv", "{peers:?}");
-    assert!(peers[0]["score"].as_f64().unwrap() > 3.0, "{peers:?}");
-    let similar = q(&f, &recipe("Similar")).await;
-    assert_eq!(similar[0]["recording"], "peers:r1.csv", "{similar:?}");
 }

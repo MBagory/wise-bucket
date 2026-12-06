@@ -137,8 +137,23 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
     let mut streams: Vec<Messages> = Vec::new();
     let mut by_type: HashMap<String, usize> = HashMap::new();
     let mut errors = LogTally::default();
+    // With a GPS fix, `t` is the UTC time of boot plus `TimeUS`; without one, time since boot.
+    // Whole microseconds first: nanoseconds since 1970 are beyond an f64's exact integers.
+    let boot_ns = log
+        .time_base()
+        .map(|base| ((base.wall_clock_unix_ms(0.0) * 1e3).round() as i64).saturating_mul(1000));
+    if let Some(ns) = boot_ns {
+        let boot = chrono::DateTime::from_timestamp_nanos(ns);
+        extraction.properties.push((
+            "boot_utc".into(),
+            boot.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string(),
+        ));
+    }
     // Records without a time take the last time before them, as pymavlink does.
     let mut last_us: u64 = 0;
+    // The recording starts at its first timed record, not at boot: format and
+    // parameter records written before it carry no time.
+    let mut first_us: Option<u64> = None;
     for record in log.records() {
         let name = record.type_name().to_string();
         let values = record.values();
@@ -152,10 +167,12 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
             })
         {
             last_us = us;
+            first_us.get_or_insert(us);
         }
         let t_ns = i64::try_from(last_us)
             .unwrap_or(i64::MAX)
-            .saturating_mul(1000);
+            .saturating_mul(1000)
+            .saturating_add(boot_ns.unwrap_or(0));
         match name.as_str() {
             // ECode 0 means the error was resolved.
             "ERR" => {
@@ -244,6 +261,12 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
         };
         streams[i].push(t_ns, values)?;
     }
+    extraction.declared_start_ns = first_us.map(|us| {
+        i64::try_from(us)
+            .unwrap_or(i64::MAX)
+            .saturating_mul(1000)
+            .saturating_add(boot_ns.unwrap_or(0))
+    });
     for mut s in streams {
         s.flush()?;
         if let Some(meta) = s.sink.finish(out)? {
@@ -261,12 +284,6 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
             "{} record(s) of a type the log does not define were skipped",
             log.stats.unknown_type_records
         ));
-    }
-    // When the log has a GPS fix, its start in UTC.
-    if let Some(base) = log.time_base() {
-        // Whole microseconds first: nanoseconds since 1970 are beyond an f64's exact integers.
-        let us = (base.wall_clock_unix_ms(0.0) * 1e3).round() as i64;
-        extraction.declared_start_ns = Some(us.saturating_mul(1000));
     }
     Ok(extraction)
 }
@@ -365,5 +382,54 @@ mod tests {
             x.notes,
             ["the file is cut or damaged: its valid part was extracted"]
         );
+    }
+
+    #[tokio::test]
+    async fn a_gps_fix_puts_t_in_utc() {
+        let mut w = LogWriter::new();
+        w.define(10, "ATT", "QccC", &["TimeUS", "Roll", "Pitch", "Yaw"])
+            .unwrap();
+        w.define(13, "GPS", "QBIH", &["TimeUS", "Status", "GMS", "GWk"])
+            .unwrap();
+        let zero = Value::F64(0.0);
+        w.record(
+            "ATT",
+            &[Value::U64(1_000_000), zero.clone(), zero.clone(), zero],
+        )
+        .unwrap();
+        // A 3D fix 2 s after boot: GPS week 2300, 1 s into the week.
+        w.record(
+            "GPS",
+            &[
+                Value::U64(2_000_000),
+                Value::I64(3),
+                Value::I64(1000),
+                Value::I64(2300),
+            ],
+        )
+        .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("gps.bin");
+        std::fs::write(&path, w.into_bytes()).unwrap();
+        let out = dir.path().join("out");
+        std::fs::create_dir_all(out.join("data")).unwrap();
+        let x = read(&path, &out).await.unwrap();
+        // The GPS epoch (1980-01-06) in Unix ms, 18 leap seconds in 2300, 2 s since boot.
+        let boot_ms: i64 = 315_964_800_000 + 2300 * 604_800_000 + 1000 - 18_000 - 2000;
+        // The log starts at its first timed record (ATT, 1 s after boot); boot is a property.
+        assert_eq!(x.declared_start_ns, Some((boot_ms + 1000) * 1_000_000));
+        assert!(
+            x.properties
+                .iter()
+                .any(|(k, v)| k == "boot_utc" && v.ends_with('Z')),
+            "{:?}",
+            x.properties
+        );
+        let att = stream(&out, &x, "ATT");
+        let t = att
+            .column_by_name(T)
+            .unwrap()
+            .as_primitive::<TimestampNanosecondType>();
+        assert_eq!(t.value(0), (boot_ms + 1000) * 1_000_000);
     }
 }

@@ -1,4 +1,4 @@
-# Builds wisebucket.io from site/ and deploys it to GitHub Pages (ADR 0032).
+# Builds wisebucket.io from site/ and deploys it to GitHub Pages (ADR 0033).
 # Pull requests only build and check it; pushes to develop deploy it.
 name: Site
 
