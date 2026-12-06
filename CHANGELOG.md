@@ -21,6 +21,7 @@ Wise Bucket 0.3.0 tells the agent what is wrong with a recording, and keeps ever
 - **Records as written:** decoded rows of ROS 2 and MCAP messages, MAVLink, NMEA and ASC logs keep their record in a `raw` column (the line, or the bytes); the records that gave no row (comments, headers, status lines, junk bytes, rejected messages) are in the stream `raw`, counted by kind in `recordings.notes` ([ADR 0035](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0035-raw-records-next-to-decoded-data.md)). Every recording is extracted again.
 - **More facts in `properties`:** the MCAP writer (`mcap.profile`, `mcap.library`) and channel metadata, a rosbag2 bag's version, storage and ROS distribution (`rosbag2.*`), and a Parquet file's `created_by` and key-value metadata (`parquet.*`).
 - [Engineering tenets](https://github.com/MBagory/wise-bucket/blob/main/docs/tenets.md): the six ranked rules the design follows.
+- A website, [wisebucket.io](https://wisebucket.io): one page on what Wise Bucket does, the formats it reads and how to start ([ADR 0033](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0033-website-on-github-pages.md)).
 
 ### Changed
 
