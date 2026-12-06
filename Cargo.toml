@@ -3,12 +3,12 @@ resolver = "3"
 members = ["crates/wb-core", "crates/wb-data", "crates/wb-server"]
 
 [workspace.package]
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.98"
 license = "Apache-2.0"
 repository = "https://github.com/MBagory/wise-bucket"
-homepage = "https://github.com/MBagory/wise-bucket"
+homepage = "https://wisebucket.io"
 authors = ["Matthieu Bagory"]
 
 [workspace.lints.rust]
