@@ -20,6 +20,15 @@ cargo test --workspace
 
 Tests generate their own fixtures; nothing is downloaded except by the sample tests (`--ignored`, run in CI).
 
+[catch22](https://github.com/MBagory/catch22-rs) is a git dependency pinned to a tag ([ADR 0037](docs/decisions/0037-own-crates-as-git-dependencies.md)). To change it and Wise Bucket together, clone it next to `wise-bucket` and add to the parent folder's `.cargo/config.toml` (not the repository's):
+
+```toml
+[patch."https://github.com/MBagory/catch22-rs"]
+catch22 = { path = "catch22-rs" }
+```
+
+Once the change is tagged in catch22-rs, update the `tag` in `crates/wb-data/Cargo.toml` and remove the patch.
+
 To install your local build: `cargo reinstall` (alias in `.cargo/config.toml` for `cargo install --path crates/wb-server --locked --force`; `--force` replaces a release install), then reconnect the MCP server in your harness.
 
 To see what an agent gets from Wise Bucket, run `evals/crosscheck.sh [format…]` on the sample recordings of each chosen format, or `evals/crosscheck.sh <folder>…` on your own recordings (needs Claude Code and `jq`; costs tokens, asks first). It extracts every recording into an empty store of its own, then, per format or folder, Claude compares what it finds through Wise Bucket with what it finds on its own from the raw files, and writes a report to `evals/reports/` (not versioned) to paste into a development session. `CC_MODEL` (default `sonnet`) and `CC_BUDGET` (USD per report, default 5) set the model and the cap.

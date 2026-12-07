@@ -41,6 +41,8 @@ dflog = { version = "0.2", default-features = false }
 # ADR 0021), nor its memory map (a logger may still be writing the file).
 falcon_mdf = { version = "0.7", default-features = false, features = ["dbc"] }
 mavlink = { version = "0.21.0", default-features = false, features = ["std", "serde", "dialect-ardupilotmega"] }
+# Our own crate, pinned to a tag (ADR 0037).
+catch22 = { git = "https://github.com/MBagory/catch22-rs", tag = "v0.1.0" }
 
 [dev-dependencies]
 prost = "0.14"

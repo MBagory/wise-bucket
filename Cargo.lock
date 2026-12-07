@@ -767,6 +767,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "catch22"
+version = "0.1.0"
+source = "git+https://github.com/MBagory/catch22-rs?tag=v0.1.0#7ff99212b8af65b6c752836e5d637d2d1955332a"
+
+[[package]]
 name = "cc"
 version = "1.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7148,6 +7153,7 @@ version = "0.3.0"
 dependencies = [
  "blf_asc",
  "canboat",
+ "catch22",
  "chrono",
  "datafusion",
  "dflog",

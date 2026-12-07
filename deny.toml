@@ -48,3 +48,5 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+# Our own crates, pinned to tags (ADR 0037).
+allow-git = ["https://github.com/MBagory/catch22-rs"]
