@@ -54,29 +54,7 @@ Nothing is posted from 2026-12-21 to 2027-01-01. Directories move ahead of the s
 - the sentence types and bad checksums of the `nmea0183` log;
 - a ROS 2 bag's topic rates, in the same store.
 
-**LinkedIn post,** with a 1080×1350 image of the heading exchange and the GitHub link in the first comment:
-
-```text
-In marine robotics, every sea trial ended the same way for me: a new script for each question, one log at a time, the NMEA bus on one side and the ROS bags on the other.
-
-For the past two months, I've been building the tool I wanted then, as a side project: Wise Bucket 🪣, an open-source MCP server that lets your AI agent query every recording on your machine with SQL.
-
-⚡ Fast: each recording is decoded once into Parquet, then every question is a SQL query answered in milliseconds, across all your recordings.
-🪶 Frugal: the SQL runs on your machine and only the answer enters your agent's context.
-🤖 Bring your own agent: Claude Code, Codex, Cursor… with your subscription and no extra API key; your files stay on your machine.
-🎯 Faithful: each format is checked against its reference decoder (pyulog, pymavlink, canboat, asammdf…).
-📈 Works with your viewer: your agent opens the recording at the right moment in Rerun or Foxglove.
-
-It reads ROS 2 bags and MCAP, PX4 and ArduPilot logs, MAVLink, NMEA 0183 and 2000, CAN logs with your DBC files, MDF4, CSV and Parquet.
-
-In the image, a public NMEA 2000 capture from a sailing yacht: one SQL query shows its two heading sources 115° apart.
-
-It's an early alpha, written in Rust on Apache DataFusion. If you work with robots, drones, boats or test benches, try it on your own logs and tell me which question it couldn't answer.
-
-Link in the first comment 👇
-
-#robotics #marinerobotics #ROS2 #MCP #opensource
-```
+**LinkedIn post** to the maintainer's network: the marine-robotics story, the five values, the heading exchange as a 1080×1350 image, and the GitHub link in the first comment.
 
 **Then, 2–3 days later,** a post adapted to each venue: Signal K (forum, Discord, GitHub Discussions), the CANboat project (credited: Wise Bucket decodes with its PGN database), OpenCPN / Cruisers Forum (electronics). Former colleagues who react get a personal follow-up.
 
