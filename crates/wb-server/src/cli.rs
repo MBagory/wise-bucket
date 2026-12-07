@@ -110,13 +110,21 @@ Examples:
   wisebucket note flights:2026-10/ propellers='9x4.5 carbon'     Every recording under a folder
   wisebucket note flights:2026-10/flight3.ulg wind='gusts 8 m/s' One recording
   wisebucket note flights:2026-10/flight3.ulg wind=              Remove a key
-  wisebucket note flights:2026-10/flight3.ulg                    Show its keys")]
+  wisebucket note flights:2026-10/flight3.ulg                    Show its keys
+  wisebucket note flights:2026-10/flight3.ulg --event gust=154..158  Mark a range (seconds from the start)
+  wisebucket note flights:2026-10/flight3.ulg --remove-event gust    Remove it")]
     Note {
         /// A recording (`root:path`), a folder (`root:folder/`) or a root (`root:`)
         target: String,
         /// `key=value` pairs; an empty value removes the key
         #[arg(value_name = "KEY=VALUE")]
         values: Vec<String>,
+        /// Mark a range of a recording: `name=START[..END]`, in seconds from its start or as timestamps
+        #[arg(long = "event", value_name = "NAME=START[..END]")]
+        events: Vec<String>,
+        /// Remove a marked range: `name` (every start) or `name=START`
+        #[arg(long = "remove-event", value_name = "NAME[=START]")]
+        remove_events: Vec<String>,
     },
     /// Extract one recording into the store (run in the background by agent sessions)
     #[command(hide = true)]

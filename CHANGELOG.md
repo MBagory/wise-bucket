@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Events and phases:** an `events` table lists the flight modes, arming and landing states recorded in ULog and ArduPilot logs, and the ranges you mark with `note` (`wisebucket note <recording> --event gust=154..158`). Each event starts a phase, which lasts until the next event of its kind. `recordings.notes` counts the events per kind, and a marked range shows at once ([ADR 0040](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0040-events-and-phases.md)). Every recording is extracted again.
+
 ## [0.3.0] - 2026-12-06
 
 Wise Bucket 0.3.0 tells the agent what is wrong with a recording, and keeps every record as it was written:

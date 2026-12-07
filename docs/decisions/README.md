@@ -47,3 +47,4 @@ These records are history: new designs follow the [engineering tenets](../tenets
 | [0037](0037-own-crates-as-git-dependencies.md) | Our own crates as tagged git dependencies | 2026-12-08 | Accepted |
 | [0038](0038-catch22-features.md) | catch22 features from catch22-rs | 2026-12-08 | Accepted |
 | [0039](0039-maintainer-commits-on-develop.md) | Maintainer commits directly on develop | 2026-12-08 | Accepted (supersedes [0031](0031-gitflow-and-semver.md) for feature branches) |
+| [0040](0040-events-and-phases.md) | Events and phases | 2026-12-08 | Accepted (extends [0032](0032-extraction-checks-in-notes.md)) |

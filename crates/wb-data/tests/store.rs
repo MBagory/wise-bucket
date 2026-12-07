@@ -737,6 +737,7 @@ async fn sql_is_locked_down_and_capped() {
         )
         .await,
         vec![
+            json!({"table_name": "events"}),
             json!({"table_name": "properties"}),
             json!({"table_name": "recordings"}),
             json!({"table_name": "streams"})
@@ -819,4 +820,55 @@ async fn documented_recipes_run() {
             assert_eq!(r.rows[0][1], json!(2.0), "{sql_text}");
         }
     }
+}
+
+/// A range marked with `note` shows at once in `events` and in `recordings.notes`, with its
+/// phase: its own end, else the next range of its name, else the recording's end.
+#[tokio::test(flavor = "multi_thread")]
+async fn marked_ranges_are_events() {
+    use wb_core::context::{At, EventChange};
+    let f = fixture();
+    ingest_all(&f).await;
+    let rec = "bags:run1.mcap";
+    let range = |name: &str, start: f64, end: Option<f64>| EventChange {
+        name: name.into(),
+        start: Some(At::Seconds(start)),
+        end: end.map(At::Seconds),
+        notes: (name == "gust").then(|| "gusts".into()),
+        remove: false,
+    };
+    let file = f.store.context_file.clone().unwrap();
+    wb_core::context::update(
+        &file,
+        rec,
+        &BTreeMap::new(),
+        &[range("gust", 1.0, Some(2.5)), range("step", 3.0, None)],
+    )
+    .unwrap();
+    let rows = q(
+        &f,
+        "SELECT e.kind, event, CAST(e.start AS BIGINT) - CAST(r.start AS BIGINT) AS from_ns, \
+         CAST(e.\"end\" AS BIGINT) - CAST(e.start AS BIGINT) AS ns, e.\"end\" = r.\"end\" AS to_end, \
+         source, e.notes AS notes FROM events e JOIN recordings r USING (recording) ORDER BY e.start",
+    )
+    .await;
+    assert_eq!(
+        rows,
+        vec![
+            json!({"kind": "marked", "event": "gust", "from_ns": 1_000_000_000i64, "ns": 1_500_000_000i64, "to_end": false, "source": "note", "notes": "gusts"}),
+            json!({"kind": "marked", "event": "step", "from_ns": 3_000_000_000i64, "ns": rows[1]["ns"], "to_end": true, "source": "note", "notes": null}),
+        ]
+    );
+    let notes = one(
+        &f,
+        &format!("SELECT notes FROM recordings WHERE recording = '{rec}'"),
+    )
+    .await;
+    assert!(
+        notes["notes"]
+            .as_str()
+            .unwrap()
+            .ends_with("events (table events): 2 marked (gust, step)"),
+        "{notes}"
+    );
 }

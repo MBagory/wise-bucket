@@ -255,13 +255,32 @@ wisebucket note flights:2026-10/flight3.ulg wind=               # remove a key
 - **In SQL:** `SELECT recording, context FROM recordings WHERE context['hardware'] = 'drone-2'`.
 - **Where:** `context.toml`, next to your settings file (`wisebucket config path`). You can edit it by hand: one table per target (`["flights:2026-10/"]`), then `key = "value"` lines. Your recordings are never modified.
 
+### Events and phases
+
+An **event** starts a **phase**, which lasts until the next event of the same kind, else the end of the recording. The `events` table lists them, one row per phase, and `recordings.notes` counts them per kind (`events (table events): 5 mode (AUTO_LOITER, AUTO_TAKEOFF, AUTO_RTL)`).
+
+- **From the files:**
+  - **ULog:** the flight mode (`vehicle_status.nav_state`), armed or disarmed (`arming_state`), and landed or airborne (`vehicle_land_detected.landed`).
+  - **ArduPilot logs:** the flight mode (`MODE`, named for the vehicle the `firmware` property names), arming (`ARM`, and `EV` 10, 11, 15), and landing (`EV` 18, 28).
+  - Each is recorded once at the start of the log, then at each change. Other formats have no file events yet.
+- **Marked ranges:** tell your agent about a part of a recording (a gust, a test step). It records the range with `note` (kind `marked`), and the range shows at once. A range ends at its own end, else at the next range of the same name, else at the end of the recording.
+
+```sh
+wisebucket note flights:2026-10/flight3.ulg --event gust=154..158  # seconds from the recording's start
+wisebucket note flights:2026-10/flight3.ulg --event 'takeoff=2026-10-29T01:47:10.5'  # a time in t
+wisebucket note flights:2026-10/flight3.ulg --remove-event gust
+```
+
+In `context.toml`, a recording's ranges are `[["root:path".events]]` tables with `name`, `start`, and optionally `end` and `notes`.
+
 ### Querying
 
-**Nothing is computed in advance**: there are no precomputed statistics or fixed windows. Your agent writes the SQL each question needs, at the question's time scale, and shows you the query behind each number; you can run the same queries with `wisebucket sql` ([ADR 0010](decisions/0010-metrics-are-sql-written-by-the-agent.md)). There are four things to query (full list of columns: [tables reference](reference/tables.md)):
+**Nothing is computed in advance**: there are no precomputed statistics or fixed windows. Your agent writes the SQL each question needs, at the question's time scale, and shows you the query behind each number; you can run the same queries with `wisebucket sql` ([ADR 0010](decisions/0010-metrics-are-sql-written-by-the-agent.md)). There are five things to query (full list of columns: [tables reference](reference/tables.md)):
 
 - `recordings`: every recording, with its status, context, time range and notes (warnings and errors logged, dropouts, crash dumps)
 - `streams`: every stream of every recording, with its row count, columns and notes
 - `properties`: short facts each recording states about itself, as `key` and `value`
+- `events`: the events and the phases they start ([Events and phases](#events-and-phases))
 - `stream('<name>')`: the rows of one stream across all recordings, with a `recording` column; `stream('<name>', '<recording LIKE pattern>')` restricts the recordings
 
 ```sh

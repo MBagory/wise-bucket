@@ -71,7 +71,7 @@ error_kinds! {
         "The file was corrupted, tampered with, or changed upstream. Re-run `wisebucket demo`: files with a wrong checksum are downloaded again. If it persists, report it (see SECURITY.md).";
     ContextInvalid => "context_invalid",
         "The context file is invalid",
-        "Fix `context.toml` (its path is in the message, next to your configuration file): it holds one table per target, `[\"root:path\"]`, `[\"root:folder/\"]` or `[\"root:\"]`, followed by `key = \"value\"` lines, as `wisebucket note` writes them.";
+        "Fix `context.toml` (its path is in the message, next to your configuration file): it holds one table per target, `[\"root:path\"]`, `[\"root:folder/\"]` or `[\"root:\"]`, followed by `key = \"value\"` lines, as `wisebucket note` writes them. Marked ranges belong to one recording: `[[\"root:path\".events]]` tables with `name`, `start` (seconds from the recording's start, or a timestamp) and optional `end` and `notes`.";
     TargetNotFound => "target_not_found",
         "A note's target matches no recording or folder",
         "Use a recording as `recordings` lists it (`root:path`), a folder inside a root ending with `/` (`flights:2026-10/`), or a root ending with `:` (`flights:`).";

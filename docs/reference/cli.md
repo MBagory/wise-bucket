@@ -236,7 +236,7 @@ Examples:
 
 Record what you know about recordings that their files don't say (what your agent's `note` tool runs)
 
-**Usage:** `wisebucket note <TARGET> [KEY=VALUE]...`
+**Usage:** `wisebucket note [OPTIONS] <TARGET> [KEY=VALUE]...`
 
 Examples:
   wisebucket note flights: hardware=drone-2                      Every recording of a root
@@ -244,11 +244,18 @@ Examples:
   wisebucket note flights:2026-10/flight3.ulg wind='gusts 8 m/s' One recording
   wisebucket note flights:2026-10/flight3.ulg wind=              Remove a key
   wisebucket note flights:2026-10/flight3.ulg                    Show its keys
+  wisebucket note flights:2026-10/flight3.ulg --event gust=154..158  Mark a range (seconds from the start)
+  wisebucket note flights:2026-10/flight3.ulg --remove-event gust    Remove it
 
 ###### **Arguments:**
 
 * `<TARGET>` — A recording (`root:path`), a folder (`root:folder/`) or a root (`root:`)
 * `<KEY=VALUE>` — `key=value` pairs; an empty value removes the key
+
+###### **Options:**
+
+* `--event <NAME=START[..END]>` — Mark a range of a recording: `name=START[..END]`, in seconds from its start or as timestamps
+* `--remove-event <NAME[=START]>` — Remove a marked range: `name` (every start) or `name=START`
 
 
 

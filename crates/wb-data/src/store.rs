@@ -53,6 +53,9 @@ pub struct RecordingMeta {
     /// When the recording says it starts (the ULog header), in nanoseconds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declared_start_ns: Option<i64>,
+    /// Modes, arming and landing states its files record (ADR 0040).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub events: Vec<crate::events::Event>,
 }
 
 impl RecordingMeta {
@@ -409,6 +412,8 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
     {
         Ok(mut x) => {
             x.notes.extend(crate::checks::summary(&x.streams));
+            let events =
+                crate::events::from_streams(candidate.kind, &tmp, &x.streams, &x.properties);
             let meta = RecordingMeta {
                 recording: recording_id(candidate),
                 root: candidate.root.clone(),
@@ -421,6 +426,7 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
                 notes: x.notes,
                 properties: x.properties,
                 declared_start_ns: x.declared_start_ns,
+                events,
             };
             let json = serde_json::to_vec_pretty(&meta)
                 .map_err(|e| err(ErrorKind::Internal, e.to_string()))?;
@@ -484,6 +490,9 @@ pub struct Noted {
     pub target: String,
     /// The target's own keys, after the change.
     pub context: BTreeMap<String, String>,
+    /// The recording's marked ranges, after the change.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub events: Vec<context::Marked>,
     /// How many recordings the target covers.
     pub recordings: usize,
     /// Where the context is kept.
@@ -492,12 +501,34 @@ pub struct Noted {
 
 /// Records what the engineer said about a target: a recording (`root:path`), a folder
 /// (`root:folder/`) or a root (`root:`). Each key is set, or removed when its value is
-/// empty; no keys returns the target's current ones.
+/// empty; `events` adds, replaces or removes a recording's marked ranges. No changes
+/// returns the target's current ones.
 pub fn note(
     cfg: &EffectiveConfig,
     target: &str,
     changes: &BTreeMap<String, Option<String>>,
+    events: &[context::EventChange],
 ) -> Result<Noted> {
+    for e in events {
+        for at in e.start.iter().chain(&e.end) {
+            let (ok, text) = match at {
+                context::At::Seconds(s) => (s.is_finite(), s.to_string()),
+                context::At::Timestamp(t) => (
+                    crate::events::parse_timestamp(t).is_some(),
+                    format!("{t:?}"),
+                ),
+            };
+            if !ok {
+                return Err(err(
+                    ErrorKind::ContextInvalid,
+                    format!(
+                        "range {:?}: {text} is neither seconds from the recording's start nor a timestamp like 2026-10-29T01:47:10.5",
+                        e.name
+                    ),
+                ));
+            }
+        }
+    }
     let rr = roots::RootRef::parse(target)?;
     let rel = rr.rel.display().to_string();
     let rows = Store::for_config(cfg).rows();
@@ -535,10 +566,11 @@ pub fn note(
         ));
     }
     let file = context::path(cfg);
-    let context = context::update(&file, &target, changes)?;
+    let noted = context::update(&file, &target, changes, events)?;
     Ok(Noted {
         target,
-        context,
+        context: noted.keys,
+        events: noted.events,
         recordings,
         file,
     })

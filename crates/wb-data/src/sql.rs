@@ -1,7 +1,7 @@
 //! Read-only SQL over the store, run by DataFusion.
 //!
 //! The session sees only what is registered here (`recordings`, `streams`,
-//! `properties` and the `stream()` table function); DDL, writes and other statements are refused, and
+//! `properties`, `events` and the `stream()` table function); DDL, writes and other statements are refused, and
 //! memory, time and result size are capped. Nothing outside the store is readable.
 
 use std::collections::HashMap;
@@ -29,6 +29,7 @@ use serde::Serialize;
 use wb_core::error::{ErrorKind, Result, WbError, err};
 
 use crate::columns::{FlatColumn, flat_columns, time_type};
+use crate::events::{self, Phase};
 use crate::store::{Row, Store};
 use wb_core::context::Context;
 
@@ -243,9 +244,21 @@ pub fn context(store: &Store, notes: &Context) -> datafusion::common::Result<Ses
         .build_arc()?;
     let config = SessionConfig::new().with_information_schema(true);
     let ctx = SessionContext::new_with_config_rt(config, runtime);
-    ctx.register_table("recordings", Arc::new(recordings_table(&rows, notes)?))?;
+    let phases: Vec<Vec<Phase>> = rows
+        .iter()
+        .map(|r| {
+            r.meta.as_ref().map_or_else(Vec::new, |m| {
+                events::phases(m, notes.events_of(&r.recording))
+            })
+        })
+        .collect();
+    ctx.register_table(
+        "recordings",
+        Arc::new(recordings_table(&rows, notes, &phases)?),
+    )?;
     ctx.register_table("streams", Arc::new(streams_table(&rows)?))?;
     ctx.register_table("properties", Arc::new(properties_table(&rows)?))?;
+    ctx.register_table("events", Arc::new(events_table(&rows, &phases)?))?;
     let mut index: HashMap<String, Vec<(String, PathBuf)>> = HashMap::new();
     for r in &rows {
         if let (Some(meta), Some(dir)) = (&r.meta, &r.dir) {
@@ -308,7 +321,11 @@ fn context_map(rows: &[Row], notes: &Context) -> datafusion::common::Result<Arra
     Ok(Arc::new(b.finish()))
 }
 
-fn recordings_table(rows: &[Row], notes: &Context) -> datafusion::common::Result<MemTable> {
+fn recordings_table(
+    rows: &[Row],
+    notes: &Context,
+    phases: &[Vec<Phase>],
+) -> datafusion::common::Result<MemTable> {
     let ts = time_type();
     let context = context_map(rows, notes)?;
     table(
@@ -358,16 +375,47 @@ fn recordings_table(rows: &[Row], notes: &Context) -> datafusion::common::Result
                     .map(|r| r.meta.as_ref().map(|m| m.streams.len() as i32))
                     .collect::<Vec<_>>(),
             )),
+            // The events note is made here, so a marked range shows at once.
             text(
                 rows.iter()
-                    .map(|r| {
-                        r.meta
-                            .as_ref()
-                            .filter(|m| !m.notes.is_empty())
-                            .map(|m| m.notes.join("; "))
+                    .zip(phases)
+                    .map(|(r, p)| {
+                        let mut all: Vec<String> =
+                            r.meta.as_ref().map_or_else(Vec::new, |m| m.notes.clone());
+                        all.extend(events::note(p));
+                        (!all.is_empty()).then(|| all.join("; "))
                     })
                     .collect(),
             ),
+        ],
+    )
+}
+
+fn events_table(rows: &[Row], phases: &[Vec<Phase>]) -> datafusion::common::Result<MemTable> {
+    let all: Vec<(&str, &Phase)> = rows
+        .iter()
+        .zip(phases)
+        .flat_map(|(r, p)| p.iter().map(move |p| (r.recording.as_str(), p)))
+        .collect();
+    let ts = time_type();
+    table(
+        vec![
+            ("recording", DataType::Utf8),
+            ("kind", DataType::Utf8),
+            ("event", DataType::Utf8),
+            ("start", ts.clone()),
+            ("end", ts),
+            ("source", DataType::Utf8),
+            ("notes", DataType::Utf8),
+        ],
+        vec![
+            text(all.iter().map(|(r, _)| Some(r.to_string())).collect()),
+            text(all.iter().map(|(_, p)| Some(p.kind.clone())).collect()),
+            text(all.iter().map(|(_, p)| Some(p.event.clone())).collect()),
+            times(all.iter().map(|(_, p)| Some(p.start_ns)).collect()),
+            times(all.iter().map(|(_, p)| Some(p.end_ns)).collect()),
+            text(all.iter().map(|(_, p)| Some(p.source.clone())).collect()),
+            text(all.iter().map(|(_, p)| p.notes.clone()).collect()),
         ],
     )
 }

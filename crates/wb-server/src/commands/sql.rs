@@ -77,7 +77,46 @@ pub async fn run(global: &GlobalArgs, query: &str, limit: Option<usize>) -> Resu
 }
 
 /// `note <target> key=value…`: records what the engineer said about recordings.
-pub fn note(global: &GlobalArgs, target: &str, values: &[String]) -> Result<()> {
+/// `154`, `154.5` (seconds from the recording's start) or a timestamp.
+fn at(text: &str) -> wb_core::context::At {
+    use wb_core::context::At;
+    text.trim()
+        .parse()
+        .map_or_else(|_| At::Timestamp(text.trim().to_string()), At::Seconds)
+}
+
+/// `name=START[..END]`, or for a removal `name[=START]`.
+fn event_change(text: &str, remove: bool) -> Result<wb_core::context::EventChange> {
+    let (name, range) = match text.split_once('=') {
+        Some((n, r)) => (n, Some(r)),
+        None if remove => (text, None),
+        None => {
+            return Err(err(
+                ErrorKind::ContextInvalid,
+                format!("{text:?}: expected name=START or name=START..END"),
+            ));
+        }
+    };
+    let (start, end) = match range.map(|r| r.split_once("..").unwrap_or((r, ""))) {
+        Some((s, e)) => (Some(at(s)), (!e.trim().is_empty()).then(|| at(e))),
+        None => (None, None),
+    };
+    Ok(wb_core::context::EventChange {
+        name: name.trim().to_string(),
+        start,
+        end,
+        notes: None,
+        remove,
+    })
+}
+
+pub fn note(
+    global: &GlobalArgs,
+    target: &str,
+    values: &[String],
+    events: &[String],
+    remove_events: &[String],
+) -> Result<()> {
     let cfg = config::load(&global.overrides())?;
     let mut changes = std::collections::BTreeMap::new();
     for kv in values {
@@ -89,7 +128,14 @@ pub fn note(global: &GlobalArgs, target: &str, values: &[String]) -> Result<()> 
         })?;
         changes.insert(k.trim().to_string(), Some(v.to_string()));
     }
-    let noted = store::note(&cfg, target, &changes)?;
+    let mut marks = Vec::new();
+    for e in events {
+        marks.push(event_change(e, false)?);
+    }
+    for e in remove_events {
+        marks.push(event_change(e, true)?);
+    }
+    let noted = store::note(&cfg, target, &changes, &marks)?;
     if global.json {
         ui::json(&json!(noted));
         return Ok(());
@@ -109,6 +155,21 @@ pub fn note(global: &GlobalArgs, target: &str, values: &[String]) -> Result<()> 
             keys.join(", ")
         }
     ));
+    for m in &noted.events {
+        let show = |a: &wb_core::context::At| match a {
+            wb_core::context::At::Seconds(s) => format!("{s} s"),
+            wb_core::context::At::Timestamp(t) => t.clone(),
+        };
+        println!(
+            "  range {}: {}{}",
+            m.name,
+            show(&m.start),
+            m.end
+                .as_ref()
+                .map(|e| format!(" .. {}", show(e)))
+                .unwrap_or_default()
+        );
+    }
     Ok(())
 }
 

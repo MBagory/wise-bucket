@@ -62,6 +62,9 @@ pub struct NoteArgs {
     /// Keys and values to record, such as `{"hardware": "drone-2", "wind": "gusty"}`; an empty value or null removes a key.
     #[serde(default)]
     pub context: BTreeMap<String, Option<String>>,
+    /// Ranges of a recording to mark (`{"name": "gust", "start": 154, "end": 158}`), replace (same name and start) or remove (`"remove": true`).
+    #[serde(default)]
+    pub events: Vec<wb_core::context::EventChange>,
 }
 
 /// Arguments of the `rerun` tool.
@@ -256,7 +259,7 @@ impl WbServer {
     /// Records what the engineer said about recordings.
     #[tool(
         name = "note",
-        description = "Record what the engineer tells you about recordings that their files don't contain: the machine (key `hardware`), a change (`propellers`), the conditions (`wind`), the purpose of a test (`test`)… `target` is a recording (`root:path`), a folder (`root:folder/`) or a root (`root:`): choose the most general one the fact holds for. `context` maps keys to values; an empty value removes a key, and no keys returns the target's current ones. It shows at once in `recordings.context`, where the most specific target wins for each key. Kept in Wise Bucket's `context.toml`, never in the recordings.",
+        description = "Record what the engineer tells you about recordings that their files don't contain: the machine (key `hardware`), a change (`propellers`), the conditions (`wind`), the purpose of a test (`test`)… `target` is a recording (`root:path`), a folder (`root:folder/`) or a root (`root:`): choose the most general one the fact holds for. `context` maps keys to values; an empty value removes a key, and no keys returns the target's current ones. It shows at once in `recordings.context`, where the most specific target wins for each key. `events` marks ranges of a recording the engineer mentions (a gust, a test step): each starts a phase in the `events` table. Kept in Wise Bucket's `context.toml`, never in the recordings.",
         annotations(
             read_only_hint = false,
             destructive_hint = false,
@@ -269,7 +272,7 @@ impl WbServer {
         Parameters(args): Parameters<NoteArgs>,
     ) -> std::result::Result<CallToolResult, McpError> {
         let result = match self.current_config() {
-            Ok(cfg) => wb_data::store::note(&cfg, &args.target, &args.context),
+            Ok(cfg) => wb_data::store::note(&cfg, &args.target, &args.context, &args.events),
             Err(e) => Err(e),
         };
         // The key `dbc` changes how CAN logs are decoded: look for them again now.

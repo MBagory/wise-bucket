@@ -38,7 +38,7 @@ pub const TABLES: &[TableDoc] = &[
             "start" "timestamp" "First `t` over all streams; for ULog, the log header's start time; for ArduPilot, its first timed record (the UTC time of boot is `boot_utc` in `properties`)",
             "end" "timestamp" "Last `t` over all streams",
             "streams" "int" "Number of streams extracted",
-            "notes" "text" "What to look at first: warnings and errors logged (counted per level, with the first message), ULog logger dropouts and crash dumps, remarks about the extraction (a file cut or damaged, the records kept in the stream `raw`, by kind), and the extraction checks: gaps in periodic streams (an interval over 5× the median and over 1 s), periodic streams that stop early, `t` going backwards in a periodic stream, and streams whose every float column is constant or empty (details in `streams.notes`). The checks are heuristics: verify with SQL. No note means none of these",
+            "notes" "text" "What to look at first: warnings and errors logged (counted per level, with the first message), ULog logger dropouts and crash dumps, remarks about the extraction (a file cut or damaged, the records kept in the stream `raw`, by kind), and the extraction checks: gaps in periodic streams (an interval over 5× the median and over 1 s), periodic streams that stop early, `t` going backwards in a periodic stream, and streams whose every float column is constant or empty (details in `streams.notes`). The checks are heuristics: verify with SQL. Then the events, counted per kind with their first names (`events (table events): 4 mode (MANUAL, POSCTL…)`): query `events` only for recordings that list them. No note means none of these",
         ],
     },
     TableDoc {
@@ -65,6 +65,19 @@ pub const TABLES: &[TableDoc] = &[
             "recording" "text" "`root:path`",
             "key" "text" "Name of the fact",
             "value" "text" "Its value, as text",
+        ],
+    },
+    TableDoc {
+        name: "events",
+        description: "Events and the phases they start: the modes, arming and landing states a recording's files record (ULog `vehicle_status`, `vehicle_land_detected`; ArduPilot `MODE`, `ARM`, `EV`; other formats have none) and the ranges marked with `note` (kind `marked`). A phase lasts until the next event of its kind (a marked range: its own end, else the next range of its name), else the recording's end.",
+        columns: cols![
+            "recording" "text" "`root:path`",
+            "kind" "text" "`mode`, `armed`, `landed` or `marked`",
+            "event" "text" "The mode (`POSCTL`, `LOITER`; `mode <n>` when unknown), `armed` or `disarmed`, `landed` or `airborne`, or the range's name",
+            "start" "timestamp" "When the event happens, in the `t` clock",
+            "end" "timestamp" "End of its phase",
+            "source" "text" "The stream it comes from, or `note`",
+            "notes" "text" "What was said about a marked range",
         ],
     },
     TableDoc {
