@@ -17,7 +17,7 @@ architecture: local stdio MCP server; the agent owns the model                  
 language: rust (edition 2024, MSRV 1.98)
 crates: [wb-core, wb-data, wb-server]
 database: none; Parquet files on disk, queried by DataFusion in-process; file locks + atomic renames between processes  # ADR 0011
-store_format: one Parquet file per stream (ZSTD, page statistics, 8,192-row pages); datafusion 54.1, parquet 58, re_ros_msg 0.38 and rerun share arrow 58: upgrade together  # ADR 0021
+store_format: one Parquet file per stream (ZSTD, page statistics, 8,192-row pages); datafusion 54.1, parquet 58, re_ros_msg 0.45 and rerun 0.45 share arrow 58: upgrade together  # ADR 0021
 metrics: the agent writes SQL; extraction only runs checks (gaps, early stops, t backwards, flat streams) into notes (ADR 0032) (sql tool, wisebucket sql); locked down (SQLOptions, only store tables, 30 s, 1 GB); results capped at ~60 KB (MAX_BYTES), paging and downsampling are the agent's SQL  # ADR 0010, 0017
 ingestion: background worker per MCP session; discovery every minute; child process `nice wisebucket ingest root:path`; newest first; pause under 10 GB free  # ADR 0012
 formats: ROS 2 bags (MCAP, .db3 incl. Humble via bundled definitions), MCAP (ROS 2, protobuf, JSON), ULog, MAVLink tlog, ArduPilot DataFlash, CAN ASC/BLF (signals from a confirmed DBC), MDF4, NMEA 0183/2000, CSV, JSON Lines, Parquet, Arrow IPC; ROS 1 bags listed as unsupported; a format ships only when an external Rust crate decodes it  # ADR 0016, 0029, 0030
@@ -27,7 +27,7 @@ context: what the engineer says about recordings, in context.toml next to config
 vocabulary: "hardware", not "robot"                                                     # ADR 0008
 roadmap: unordered list of possible features, not milestones                            # ADR 0014
 deferred: hardware knowledge (open problems in ADR 0009), skills (ADR 0006), generated-code execution
-release: v0.2.1 on GitHub Releases, built by dist (shell installer to ~/.cargo/bin; .tar.gz archives with `wisebucket` only, `wbk` linked by the installer; macOS arm64/x86_64, static Linux musl x86_64/arm64); process in CONTRIBUTING.md  # ADR 0015, 0028
+release: v0.3.0 on GitHub Releases, built by dist (shell installer to ~/.cargo/bin; .tar.gz archives with `wisebucket` only, `wbk` linked by the installer; macOS arm64/x86_64, static Linux musl x86_64/arm64); process in CONTRIBUTING.md  # ADR 0015, 0028
 platforms: linux + macos (windows via WSL2)
 allocator: mimalloc on musl only (static Linux binaries); a 50M-row DISTINCT was 6x slower with musl's allocator  # ADR 0027
 license: Apache-2.0
@@ -56,7 +56,8 @@ crates/wb-server   CLI (clap) + MCP server (rmcp 3.x): src/cli.rs, src/commands/
 crates/wb-data/tests        format tests on generated fixtures (exact values), SQL lockdown
 crates/wb-server/tests      acceptance tests (real binary + real MCP client); samples.rs needs the network (--ignored)
 evals/crosscheck.sh         dev tool, costs tokens: Claude compares Wise Bucket's findings on a format's samples with its own; reports in evals/reports/ (ignored)
-docs/              plain Markdown: guide.md, tenets.md, troubleshooting.md (with FAQ), decisions/ (ADRs), spikes/, reference/ [generated], examples/
+docs/              plain Markdown: guide.md, tenets.md, troubleshooting.md (with FAQ), decisions/ (ADRs), spikes/, plans/, reference/ [generated], examples/
+site/              the wisebucket.io landing page (Tailwind standalone CLI, GitHub Pages, deployed from develop)  # ADR 0033
 ```
 
 ## Commands
@@ -70,6 +71,6 @@ cargo tree -p wb-data -i arrow-array       # must show a single arrow version
 
 ## Plan
 
-Decisions: `docs/decisions/`; possible features: ADR 0014, formats updated by ADR 0030; spike findings: `docs/spikes/`.
+Decisions: `docs/decisions/`; possible features: ADR 0014, formats updated by ADR 0030; spike findings: `docs/spikes/`; plans: `docs/plans/`.
 
-Status: **0.2.1** published (2026-11-23). The next step is chosen from the possible features.
+Status: **0.3.0** published (2026-12-06). The next step is chosen from the possible features.

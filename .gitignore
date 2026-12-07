@@ -20,6 +20,5 @@
 /.kilo/
 .claude/settings.local.json
 
-# Private: growth work; not versioned
-/private/
+# Crosscheck reports, not versioned
 evals/reports/
