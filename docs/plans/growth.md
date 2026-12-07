@@ -8,7 +8,7 @@
 - **GitHub page:** description, 20 topics, homepage [wisebucket.io](https://wisebucket.io) ([ADR 0033](../decisions/0033-website-on-github-pages.md)), Discussions on, feedback thread [#20](https://github.com/MBagory/wise-bucket/discussions/20), banner and social image for 0.2.0 and later.
 - **Pitch:** the README's five values (fast, frugal, bring your own agent, faithful, works with your viewer) and the comparison with the agent alone, also on the website.
 - **Reach on 2026-12-07:** 2 stars, 1 fork, 78 release downloads in total (17, 15, 16, 12 and 18 for 0.1.0 to 0.3.0), no field report yet.
-- **Not posted yet:** the LinkedIn announcement (step 2), drafted on 2026-11-23.
+- **Posted:** the LinkedIn announcement (step 2).
 
 ## Similar projects
 
@@ -36,7 +36,7 @@ Posts with a demo and a concrete finding get noticed; text-only announcements do
 | # | Step | When | Status |
 | --- | --- | --- | --- |
 | 1 | GitHub page and feedback thread | 2026-10-17 | done |
-| 2 | Marine wave: LinkedIn to the maintainer's network, then marine communities | week of 2026-12-07 | drafted |
+| 2 | Marine wave: LinkedIn to the maintainer's network, then marine communities | week of 2026-12-07 | LinkedIn posted; marine communities to do |
 | 3 | Directories | week of 2026-12-07 | to do |
 | 4 | PX4 public-flights study | 2026-12-08 to 12-16 | to do |
 | 5 | Drone wave, ROS Discourse, LinkedIn video | 2026-12-16/17 if the study is reviewed, otherwise 2027-01-05 to 01-07 | to do |
