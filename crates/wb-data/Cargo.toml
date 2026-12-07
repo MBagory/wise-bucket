@@ -15,8 +15,8 @@ workspace = true
 wb-core = { path = "../wb-core" }
 # One Arrow version (58) is shared by DataFusion 54, parquet 58, re_ros_msg 0.45 and
 # rerun 0.45: upgrade them together (ADR 0021).
-datafusion = { version = "54.1", default-features = false, features = ["nested_expressions", "datetime_expressions", "regex_expressions", "string_expressions", "unicode_expressions", "parquet", "recursive_protection", "sql"] }
-parquet = { version = "58", default-features = false, features = ["arrow", "zstd"] }
+datafusion = { version = "56.0", default-features = false, features = ["nested_expressions", "datetime_expressions", "regex_expressions", "string_expressions", "unicode_expressions", "parquet", "recursive_protection", "sql"] }
+parquet = { version = "60", default-features = false, features = ["arrow", "zstd"] }
 re_ros_msg = "0.45"
 rerun = { version = "0.45", default-features = false, features = ["sdk"] }
 mcap = "0.26"
