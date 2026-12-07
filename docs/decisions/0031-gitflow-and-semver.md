@@ -1,6 +1,6 @@
 # 0031. GitFlow branches and semantic versions
 
-**Date:** 2026-10-17 · **Status:** Accepted
+**Date:** 2026-10-17 · **Status:** Feature branches superseded by [0039](0039-maintainer-commits-on-develop.md); the rest is kept
 
 ## Context
 

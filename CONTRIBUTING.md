@@ -35,11 +35,11 @@ To see what an agent gets from Wise Bucket, run `evals/crosscheck.sh [format…]
 
 ### Branches
 
-GitFlow ([ADR 0031](docs/decisions/0031-gitflow-and-semver.md)):
+GitFlow ([ADR 0031](docs/decisions/0031-gitflow-and-semver.md), [ADR 0039](docs/decisions/0039-maintainer-commits-on-develop.md)):
 
 - `main`: released code only; every merge into it is tagged `vX.Y.Z`.
-- `develop`: the default branch; open pull requests against it.
-- `feature/<name>`: from `develop`, merged into `develop`.
+- `develop`: the default branch; open pull requests against it. The maintainer commits on it directly.
+- `feature/<name>`: from `develop`, merged into `develop` (contributors).
 - `release/X.Y.Z`: from `develop`, merged into `main`, then `main` merged back into `develop`.
 - `hotfix/X.Y.Z`: from `main`, merged into `main`, then `main` merged back into `develop`.
 - Pull requests into `main` use a merge commit, never squash or rebase.

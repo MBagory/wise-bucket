@@ -31,7 +31,7 @@ release: v0.3.0 on GitHub Releases, built by dist (shell installer to ~/.cargo/b
 platforms: linux + macos (windows via WSL2)
 allocator: mimalloc on musl only (static Linux binaries); a 50M-row DISTINCT was 6x slower with musl's allocator  # ADR 0027
 license: Apache-2.0
-branches: gitflow; main = released (tagged vX.Y.Z), develop = default; feature/*, release/X.Y.Z, hotfix/X.Y.Z; merge commits into main  # ADR 0031
+branches: gitflow; main = released (tagged vX.Y.Z), develop = default; maintainer commits and pushes on develop directly (feature/* + PR for contributors only); release/X.Y.Z, hotfix/X.Y.Z; merge commits into main  # ADR 0031, 0039
 versions: semver of MCP tools, SQL tables/columns, CLI, config keys; before 1.0 breaking or feature -> minor, fixes -> patch  # ADR 0031
 delivery: one step at a time; after each, the CI gate (fmt, clippy, tests, network samples, docs gen --check, cargo deny), then the next; publishing waits for the maintainer's go
 ```

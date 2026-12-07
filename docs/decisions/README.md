@@ -38,7 +38,7 @@ These records are history: new designs follow the [engineering tenets](../tenets
 | [0028](0028-release-archives.md) | Release archives: `.tar.gz` and one binary | 2026-10-15 | Accepted |
 | [0029](0029-can-signals-from-confirmed-dbc.md) | CAN signals from the DBC files the engineer confirms | 2026-10-16 | Accepted |
 | [0030](0030-formats-of-0-2-0.md) | The crates of 0.2.0, and the formats still waiting | 2026-10-17 | Accepted (updates the formats of [0014](0014-possible-features-instead-of-milestones.md) and the crates of [0016](0016-formats-need-an-external-rust-decoder.md)) |
-| [0031](0031-gitflow-and-semver.md) | GitFlow branches and semantic versions | 2026-10-17 | Accepted |
+| [0031](0031-gitflow-and-semver.md) | GitFlow branches and semantic versions | 2026-10-17 | Feature branches superseded by [0039](0039-maintainer-commits-on-develop.md) |
 | [0032](0032-extraction-checks-in-notes.md) | Extraction checks in the notes | 2026-10-26 | Accepted |
 | [0033](0033-website-on-github-pages.md) | A landing page on GitHub Pages | 2026-10-27 | Accepted |
 | [0034](0034-utc-t-for-ardupilot-and-asc-logs.md) | UTC `t` for ArduPilot and ASC logs | 2026-10-29 | Accepted |
@@ -46,3 +46,4 @@ These records are history: new designs follow the [engineering tenets](../tenets
 | [0036](0036-recipes-only-for-the-dialect.md) | Recipes only for Wise Bucket's dialect and schema | 2026-11-05 | Accepted (updates [0017](0017-result-size-and-paging.md) and [0020](0020-abnormality-and-similarity-as-sql-recipes.md)) |
 | [0037](0037-own-crates-as-git-dependencies.md) | Our own crates as tagged git dependencies | 2026-12-08 | Accepted |
 | [0038](0038-catch22-features.md) | catch22 features from catch22-rs | 2026-12-08 | Accepted |
+| [0039](0039-maintainer-commits-on-develop.md) | Maintainer commits directly on develop | 2026-12-08 | Accepted (supersedes [0031](0031-gitflow-and-semver.md) for feature branches) |
