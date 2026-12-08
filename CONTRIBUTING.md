@@ -20,14 +20,17 @@ cargo test --workspace
 
 Tests generate their own fixtures; nothing is downloaded except by the sample tests (`--ignored`, run in CI).
 
-[catch22](https://github.com/MBagory/catch22-rs) is a git dependency pinned to a tag ([ADR 0037](docs/decisions/0037-own-crates-as-git-dependencies.md)). To change it and Wise Bucket together, clone it next to `wise-bucket` and add to the parent folder's `.cargo/config.toml` (not the repository's):
+[catch22](https://github.com/MBagory/catch22-rs) and [rosbag1](https://github.com/MBagory/rosbag1-rs) are git dependencies pinned to a tag ([ADR 0037](docs/decisions/0037-own-crates-as-git-dependencies.md)). To change one and Wise Bucket together, clone it next to `wise-bucket` and add to the parent folder's `.cargo/config.toml` (not the repository's):
 
 ```toml
 [patch."https://github.com/MBagory/catch22-rs"]
 catch22 = { path = "catch22-rs" }
+
+[patch."https://github.com/MBagory/rosbag1-rs"]
+rosbag1 = { path = "rosbag1-rs" }
 ```
 
-Once the change is tagged in catch22-rs, update the `tag` in `crates/wb-data/Cargo.toml` and remove the patch.
+Once the change is tagged in its repository, update the `tag` in `crates/wb-data/Cargo.toml` and remove the patch.
 
 To install your local build: `cargo reinstall` (alias in `.cargo/config.toml` for `cargo install --path crates/wb-server --locked --force`; `--force` replaces a release install), then reconnect the MCP server in your harness.
 

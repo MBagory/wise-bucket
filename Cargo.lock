@@ -278,7 +278,7 @@ dependencies = [
  "arrow-schema",
  "arrow-select",
  "flatbuffers",
- "lz4_flex",
+ "lz4_flex 0.13.2",
  "zstd 0.13.5",
 ]
 
@@ -696,6 +696,15 @@ name = "bytes"
 version = "1.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+
+[[package]]
+name = "bzip2"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f3a53fac24f34a81bc9954b5d6cfce0c21e18ec6959f44f56e8e90e4bb7c346c"
+dependencies = [
+ "libbz2-rs-sys",
+]
 
 [[package]]
 name = "camino"
@@ -3188,6 +3197,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "libbz2-rs-sys"
+version = "0.2.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a5314d1d545fce0307c770d791adf20d997e0b63b64e1ffeed8a920e290eabe4"
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3286,6 +3301,15 @@ name = "lz4_flex"
 version = "0.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6a027efd2ad3c4dbb4123b5c018e3efbe7f6236da7c7612f122dad030f5d2de5"
+dependencies = [
+ "twox-hash",
+]
+
+[[package]]
+name = "lz4_flex"
+version = "0.14.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f56455fff36934a9500d69062aec1c77037179b6f0669e4d5d6b72b84722d6a3"
 dependencies = [
  "twox-hash",
 ]
@@ -3854,7 +3878,7 @@ dependencies = [
  "futures",
  "half",
  "hashbrown 0.17.2",
- "lz4_flex",
+ "lz4_flex 0.13.2",
  "num-bigint",
  "num-integer",
  "num-traits",
@@ -4968,7 +4992,7 @@ dependencies = [
  "futures",
  "itertools 0.15.0",
  "jiff 0.2.46",
- "lz4_flex",
+ "lz4_flex 0.13.2",
  "parking_lot",
  "quiver",
  "re_arrow_util",
@@ -5097,7 +5121,7 @@ dependencies = [
  "http",
  "itertools 0.15.0",
  "jiff 0.2.46",
- "lz4_flex",
+ "lz4_flex 0.13.2",
  "opentelemetry",
  "prost",
  "prost-reflect",
@@ -5706,6 +5730,16 @@ dependencies = [
  "quote",
  "serde_json",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "rosbag1"
+version = "0.1.0"
+source = "git+https://github.com/MBagory/rosbag1-rs?tag=v0.1.0#593ba3f7f950eb8618662219a31af383c6b7e92a"
+dependencies = [
+ "bzip2",
+ "lz4_flex 0.14.2",
+ "serde",
 ]
 
 [[package]]
@@ -7172,6 +7206,7 @@ dependencies = [
  "px4-ulog",
  "re_ros_msg",
  "rerun",
+ "rosbag1",
  "rusqlite",
  "serde",
  "serde_json",

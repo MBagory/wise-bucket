@@ -38,6 +38,8 @@ allow = [
   "BSL-1.0",
   "0BSD",
   "CC0-1.0",
+  # libbz2-rs-sys: the bz2 decoder of rosbag1, in Rust.
+  "bzip2-1.0.6",
 ]
 
 [bans]
@@ -49,4 +51,4 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 # Our own crates, pinned to tags (ADR 0037).
-allow-git = ["https://github.com/MBagory/catch22-rs"]
+allow-git = ["https://github.com/MBagory/catch22-rs", "https://github.com/MBagory/rosbag1-rs"]

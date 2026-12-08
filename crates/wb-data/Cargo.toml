@@ -42,8 +42,9 @@ dflog = { version = "0.2", default-features = false }
 falcon_mdf = { version = "0.7", default-features = false, features = ["dbc"] }
 num-traits = "0.2"
 mavlink = { version = "0.21.0", default-features = false, features = ["std", "serde", "dialect-ardupilotmega"] }
-# Our own crate, pinned to a tag (ADR 0037).
+# Our own crates, pinned to tags (ADR 0037).
 catch22 = { git = "https://github.com/MBagory/catch22-rs", tag = "v0.1.0" }
+rosbag1 = { git = "https://github.com/MBagory/rosbag1-rs", tag = "v0.1.0" }
 
 [dev-dependencies]
 prost = "0.14"
