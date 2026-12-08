@@ -264,7 +264,7 @@ async fn ulog() {
         serde_json::json!([{"value": "AUAV_X21"}])
     );
     assert_eq!(
-        rows("SELECT CAST(start AS BIGINT) AS s, CAST(\"end\" AS BIGINT) AS e, regexp_replace(notes, '; metrics [^;]*$', '') AS notes FROM recordings WHERE recording = 's:sample.ulg'").await,
+        rows("SELECT CAST(start AS BIGINT) AS s, CAST(\"end\" AS BIGINT) AS e, regexp_replace(notes, '; metrics .*$', '') AS notes FROM recordings WHERE recording = 's:sample.ulg'").await,
         serde_json::json!([{
             "s": 112_500_176_000_i64,
             "e": 181_493_506_000_i64,
