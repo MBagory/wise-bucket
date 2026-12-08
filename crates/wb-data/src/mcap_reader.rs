@@ -63,6 +63,10 @@ pub(crate) fn read(paths: &[PathBuf], topics: &mut Topics) -> Result<()> {
                                     text = String::from_utf8_lossy(data);
                                     Schema::Ros2(&text)
                                 }
+                                "ros1msg" => {
+                                    text = String::from_utf8_lossy(data);
+                                    Schema::Ros1(&text)
+                                }
                                 "protobuf" => Schema::Protobuf(data),
                                 _ => Schema::None,
                             };

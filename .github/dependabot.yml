@@ -4,9 +4,16 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Rerun 0.45 and re_ros_msg 0.45 are on Arrow 58, DataFusion 55+ and parquet 59+ on Arrow 60:
+    # skip those until a Rerun release moves to Arrow 60. Its bump PR is the signal to remove
+    # these ignores and upgrade all four together.
+    ignore:
+      - dependency-name: "datafusion*"
+        versions: [">=55"]
+      - dependency-name: "parquet"
+        versions: [">=59"]
     groups:
       # datafusion, parquet, re_ros_msg and rerun share one Arrow version: they move together (ADR 0021).
-      # This PR stays red until all three support the same Arrow; then it's the upgrade.
       arrow-stack:
         patterns: ["datafusion*", "parquet", "re_ros_msg", "rerun"]
       rust-dependencies:

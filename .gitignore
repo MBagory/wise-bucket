@@ -20,12 +20,5 @@
 /.kilo/
 .claude/settings.local.json
 
-# Temporarily unversioned
-/AGENT.md
-
-# Local notes (demos, plans), not versioned
-/doc/
-
-# Private: notes, agent context, growth work; not versioned
-/private/
+# Crosscheck reports, not versioned
 evals/reports/

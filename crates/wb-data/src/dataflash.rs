@@ -384,6 +384,48 @@ mod tests {
         );
     }
 
+    /// `MODE` and `EV` records become events, each change once, modes named for the vehicle.
+    #[tokio::test]
+    async fn modes_arming_and_landing_are_events() {
+        let mut w = LogWriter::new();
+        w.define(12, "MSG", "QZ", &["TimeUS", "Message"]).unwrap();
+        w.define(13, "MODE", "QBBB", &["TimeUS", "Mode", "ModeNum", "Rsn"])
+            .unwrap();
+        w.define(14, "EV", "QB", &["TimeUS", "Id"]).unwrap();
+        let msg = Value::Str("ArduCopter V4.5.0 (abc)".into());
+        w.record("MSG", &[Value::U64(1000), msg]).unwrap();
+        let mode = |us: u64, m: i64| [Value::U64(us), Value::I64(m), Value::I64(m), Value::I64(0)];
+        w.record("MODE", &mode(2000, 0)).unwrap();
+        w.record("EV", &[Value::U64(3000), Value::I64(10)]).unwrap();
+        w.record("MODE", &mode(4000, 5)).unwrap();
+        w.record("MODE", &mode(4500, 5)).unwrap();
+        w.record("EV", &[Value::U64(5000), Value::I64(25)]).unwrap();
+        w.record("EV", &[Value::U64(6000), Value::I64(18)]).unwrap();
+        w.record("EV", &[Value::U64(7000), Value::I64(11)]).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("flight.bin");
+        std::fs::write(&path, w.into_bytes()).unwrap();
+        let out = dir.path().join("out");
+        std::fs::create_dir_all(out.join("data")).unwrap();
+        let x = read(&path, &out).await.unwrap();
+        let kind = wb_core::roots::RecordingKind::ArdupilotBin;
+        let events = crate::events::from_streams(kind, &out, &x.streams, &x.properties);
+        let got: Vec<(&str, &str, i64)> = events
+            .iter()
+            .map(|e| (e.kind.as_str(), e.name.as_str(), e.start_ns / 1000))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("mode", "STABILIZE", 2000),
+                ("armed", "armed", 3000),
+                ("mode", "LOITER", 4000),
+                ("landed", "landed", 6000),
+                ("armed", "disarmed", 7000),
+            ]
+        );
+    }
+
     #[tokio::test]
     async fn a_gps_fix_puts_t_in_utc() {
         let mut w = LogWriter::new();

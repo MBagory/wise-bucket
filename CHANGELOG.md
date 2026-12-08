@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+Wise Bucket 0.4.0 reads ROS 1 bags, and finds the phases of a flight with their metrics already computed:
+
+- **Every recording is extracted again.** Events, metrics and ROS 1 change what is stored, so the first agent session with 0.4.0 extracts all your recordings again, in the background, newest first. On a large store some recordings stay `pending` for a while.
+- **ROS 1 bags and ROS 1 MCAP:** read with our own crate, [rosbag1](https://github.com/MBagory/rosbag1-rs), including bags a recorder never closed.
+- **Events, phases and metrics:** flight modes, arming and landing become phases, and statistics plus catch22 features are computed per log and per phase.
+
+### Added
+
+- **Events and phases:** an `events` table lists the flight modes, arming and landing states recorded in ULog and ArduPilot logs, and the ranges you mark with `note` (`wisebucket note <recording> --event gust=154..158`). Each event starts a phase, which lasts until the next event of its kind. `recordings.notes` counts the events per kind, and a marked range shows at once ([ADR 0040](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0040-events-and-phases.md)). Every recording is extracted again.
+- **Precomputed metrics:** a `metrics` table holds statistics of every numeric field of every stream (count, rate, intervals, min, max, mean, standard deviation, quantiles), for the whole recording and each phase, plus the 22 catch22 features of evenly sampled signals. They are computed in the background after extraction, and again when a recording's phases change; `recordings.notes` says when they are ready ([ADR 0041](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0041-metrics-per-log-and-phase.md)).
+- **ROS 1 bags:** `.bag` files, and `.bag.active` files a recorder never closed, are read with [rosbag1](https://github.com/MBagory/rosbag1-rs): every topic becomes a stream, decoded from the definitions the bag stores, uncompressed, bz2 or lz4. A cut bag gives its messages up to the cut, with a note; ROS 1 channels in MCAP files are decoded too. `/rosout` warnings and errors are counted in `recordings.notes` ([ADR 0042](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0042-ros-1-with-rosbag1.md)). Every recording is extracted again.
+
 ## [0.3.0] - 2026-12-06
 
 Wise Bucket 0.3.0 tells the agent what is wrong with a recording, and keeps every record as it was written:
@@ -101,7 +115,8 @@ Wise Bucket 0.2.0 reads the logs of vehicles, test benches, drones and boats:
 - Documentation as plain Markdown: the README with Wise Bucket's principles, the user guide (with compatible [viewers](https://github.com/MBagory/wise-bucket/blob/main/docs/guide.md#viewers)), troubleshooting and FAQ, generated references (CLI, configuration, errors, tables), [decision records](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/README.md) with the list of possible features that replaces a roadmap, and privacy notes in `SECURITY.md`.
 - Tests: acceptance tests drive the real binary through a real MCP client; format tests check exact values on generated fixtures; per-format sample tests (`cargo test -p wisebucket --test samples -- --ignored`) run in a dedicated CI job per format.
 
-[Unreleased]: https://github.com/MBagory/wise-bucket/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/MBagory/wise-bucket/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/MBagory/wise-bucket/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/MBagory/wise-bucket/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/MBagory/wise-bucket/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/MBagory/wise-bucket/compare/v0.1.1...v0.2.0

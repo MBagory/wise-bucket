@@ -61,7 +61,7 @@ Run this once per machine:
 $ wisebucket setup
 Wise Bucket setup
 ✔ state directory: ~/.local/share/wisebucket
-? Add a folder containing recordings (ROS 2 bags, MCAP, ULog, CSV…)? › yes
+? Add a folder containing recordings (ROS 1 and ROS 2 bags, MCAP, ULog, CSV…)? › yes
   Folder path › ~/robot-logs/bags
   Short name › bags
   Hardware these recordings come from (robot, vehicle…; optional) › rover-b
@@ -90,7 +90,7 @@ A recording folder (a *data root*) is a named folder that Wise Bucket may read. 
 | Recording | Recognized as |
 | --- | --- |
 | A folder with `metadata.yaml` and `.mcap` or `.db3` splits | one ROS 2 bag (rosbag2) |
-| `.mcap` | MCAP (ROS 2, protobuf and JSON messages are decoded; other encodings keep their timing and sizes) |
+| `.mcap` | MCAP (ROS 1, ROS 2, protobuf and JSON messages are decoded; other encodings keep their timing and sizes) |
 | `.db3` | a rosbag2 SQLite file |
 | `.ulg` | PX4 ULog |
 | `.tlog` | a MAVLink telemetry log (QGroundControl, MAVProxy): one stream per message |
@@ -99,7 +99,7 @@ A recording folder (a *data root*) is a named folder that Wise Bucket may read. 
 | `.nmea` | an NMEA 0183 log (GNSS receivers, marine instruments): every sentence, and one stream per sentence type decoded |
 | `.raw` | an NMEA 2000 capture in canboat's PLAIN format: every frame, and one stream per PGN decoded (only when its first line is such a frame) |
 | `.csv`, `.jsonl` / `.ndjson`, `.parquet`, `.arrow` / `.feather` / `.ipc` | a table |
-| `.bag` | a ROS 1 bag: listed, not readable yet |
+| `.bag`, `.bag.active` | a ROS 1 bag (`.bag.active`: one `rosbag record` never closed): one stream per topic |
 | `.mf4` | an ASAM MDF4 measurement file (CANape, INCA, test benches, data loggers): one stream per channel group |
 
 ```sh
@@ -185,18 +185,20 @@ Each recording has a **status**:
 | `failed` | Could not be read; `error` says why. Retried when the file changes |
 | `paused` | Waiting for free disk space |
 | `missing` | The file is gone; its data stays queryable |
-| `unsupported` | A format Wise Bucket cannot read yet (ROS 1 bags) |
+| `unsupported` | A format Wise Bucket cannot read yet |
 
 ### What gets extracted
 
-Every recording becomes one or more **streams**: the topics of a ROS 2 bag or MCAP file, the messages of a ULog file, a MAVLink telemetry log or an ArduPilot log, or a single `table` for CSV, JSON Lines, Parquet and Arrow files. Each stream is a table with:
+Every recording becomes one or more **streams**: the topics of a ROS 1 or ROS 2 bag or MCAP file, the messages of a ULog file, a MAVLink telemetry log or an ArduPilot log, or a single `table` for CSV, JSON Lines, Parquet and Arrow files. Each stream is a table with:
 
 - **`t`**, a nanosecond timestamp: the receive time for bags and MCAP, `timestamp` for ULog (time since boot, so it shows as a date near 1970; in seconds: `date_part('epoch', t)`; a ULog recording starts at its header's time), the record time for a MAVLink telemetry log, `TimeUS` for an ArduPilot log, plus the UTC time of boot when the log has a GPS fix (time since boot without one, shown near 1970), the frame time for a CAN log, the start time plus the time master for an MDF4 file, or the time column of a table.
-- **`t_sensor`**, the message's own `header.stamp`, when a ROS 2 message has one.
+- **`t_sensor`**, the message's own `header.stamp`, when a ROS message has one.
 - **`message_bytes`**, the size of each message (bags and MCAP).
 - **The message fields**, nested names joined with dots (`linear_acceleration.z`). Arrays stay arrays.
 
 **ROS 2 messages** are decoded from the definitions stored in the recording. ROS 2 Humble bags (`.db3`) don't store them, so standard types (`std_msgs`, `geometry_msgs`, `sensor_msgs`, `nav_msgs`, `diagnostic_msgs`, `trajectory_msgs`, `tf2_msgs`, `/rosout`) are decoded from definitions bundled with Wise Bucket. Other custom types in Humble bags keep their timing and sizes only. Each topic's QoS is in `streams.qos`, in short: `reliable, volatile, depth 10` (` | ` between publishers).
+
+**ROS 1 messages** are decoded from the definitions the bag or MCAP file stores, with [rosbag1](https://github.com/MBagory/rosbag1-rs). `time` and `duration` fields are `secs` and `nsecs` (`header.stamp.secs`), as ROS 1 names them. Bags compressed with bz2 or lz4 are read, and so are bags the recorder never closed (no index) and cut bags, up to their last whole message; a note says so.
 
 **MCAP protobuf and JSON messages** are decoded with the schema the file stores (protobuf) or as they are (JSON): one column per field, named as in the `.proto` file; nested messages are structs (`inner.label`), repeated fields are arrays, enums are their names, and `bytes` fields are their length in bytes, so images and point clouds keep their sizes only.
 
@@ -224,7 +226,7 @@ Every recording becomes one or more **streams**: the topics of a ROS 2 bag or MC
 
 **Facts about a recording** go to the `properties` table: the info of ULog files (`ver_hw` board, `ver_sw` firmware, `sys_name`, `time_ref_utc`…) the metadata records of MCAP files, as `<record>.<key>`, their writer (`mcap.profile`, `mcap.library`) and channel metadata (`<topic>.<key>`, the QoS left out), what a rosbag2 bag says of itself in `metadata.yaml` and its SQLite file (`rosbag2.version`, `rosbag2.storage_identifier`, `rosbag2.ros_distro`…), the writer and key-value metadata of a Parquet file (`parquet.created_by`, `parquet.<key>`), and the `VER` record of ArduPilot logs, as `VER.<field>`, with `firmware`, the first `MSG` that names it. The `rosbag2` summary record is left out.
 
-**Notes** point to what to look at. `recordings.notes` counts the warnings and errors logged by ULog (`logged_messages`), ROS 2 `/rosout` (WARN or worse) and MAVLink `STATUSTEXT` (WARNING or worse), and quotes the first error, or the first warning when there is none: `4 ERROR log messages (stream logged_messages), first: "[sensors] no barometer found on /dev/baro0 (2)"`. It also reports ULog logger dropouts, crash dumps, ArduPilot error codes (`ERR`), CAN error frames, NMEA 2000 fast-packet frames that end up in no message (frames missing or repeated) and the frames or messages canboat refuses, the records kept in the stream `raw`, by kind, and a file cut or damaged; no note means none of these. `streams.notes` flags ULog timestamps that are not set (0) and a time that never changes in a message stream.
+**Notes** point to what to look at. `recordings.notes` counts the warnings and errors logged by ULog (`logged_messages`), ROS `/rosout` (WARN or worse; ROS 1 `/rosout_agg` only without `/rosout`) and MAVLink `STATUSTEXT` (WARNING or worse), and quotes the first error, or the first warning when there is none: `4 ERROR log messages (stream logged_messages), first: "[sensors] no barometer found on /dev/baro0 (2)"`. It also reports ULog logger dropouts, crash dumps, ArduPilot error codes (`ERR`), CAN error frames, NMEA 2000 fast-packet frames that end up in no message (frames missing or repeated) and the frames or messages canboat refuses, the records kept in the stream `raw`, by kind, and a file cut or damaged; no note means none of these. `streams.notes` flags ULog timestamps that are not set (0) and a time that never changes in a message stream.
 
 **Tables** need a time column. Wise Bucket uses the first timestamp column, else a column named `time`, `timestamp`, `t` or `stamp` (any case), whose unit comes from a `_s`, `_ms`, `_us` or `_ns` suffix (seconds by default). The stream's `notes` say which column was used. Without one, `t` is empty.
 
@@ -255,13 +257,47 @@ wisebucket note flights:2026-10/flight3.ulg wind=               # remove a key
 - **In SQL:** `SELECT recording, context FROM recordings WHERE context['hardware'] = 'drone-2'`.
 - **Where:** `context.toml`, next to your settings file (`wisebucket config path`). You can edit it by hand: one table per target (`["flights:2026-10/"]`), then `key = "value"` lines. Your recordings are never modified.
 
+### Events and phases
+
+An **event** starts a **phase**, which lasts until the next event of the same kind, else the end of the recording. The `events` table lists them, one row per phase, and `recordings.notes` counts them per kind (`events (table events): 5 mode (AUTO_LOITER, AUTO_TAKEOFF, AUTO_RTL)`).
+
+- **From the files:**
+  - **ULog:** the flight mode (`vehicle_status.nav_state`), armed or disarmed (`arming_state`), and landed or airborne (`vehicle_land_detected.landed`).
+  - **ArduPilot logs:** the flight mode (`MODE`, named for the vehicle the `firmware` property names), arming (`ARM`, and `EV` 10, 11, 15), and landing (`EV` 18, 28).
+  - Each is recorded once at the start of the log, then at each change. Other formats have no file events yet.
+- **Marked ranges:** tell your agent about a part of a recording (a gust, a test step). It records the range with `note` (kind `marked`), and the range shows at once. A range ends at its own end, else at the next range of the same name, else at the end of the recording.
+
+```sh
+wisebucket note flights:2026-10/flight3.ulg --event gust=154..158  # seconds from the recording's start
+wisebucket note flights:2026-10/flight3.ulg --event 'takeoff=2026-10-29T01:47:10.5'  # a time in t
+wisebucket note flights:2026-10/flight3.ulg --remove-event gust
+```
+
+In `context.toml`, a recording's ranges are `[["root:path".events]]` tables with `name`, `start`, and optionally `end` and `notes`.
+
+### Precomputed metrics
+
+Once a recording is extracted, and again when its phases change, Wise Bucket computes in the background statistics of every numeric field of every stream, for the whole recording and each phase ([ADR 0041](decisions/0041-metrics-per-log-and-phase.md)). The `metrics` table holds one row per stream, field and phase (`kind` and `event` empty for the whole recording):
+
+- **Statistics:** `n`, `rate_hz`, `dt_median` and `gap_max` (seconds), `min`, `max`, `mean`, `std`, and the quantiles `p05` to `p99`.
+- **`evenly_sampled`:** 99% of the intervals within 10% of the median, and none over 5 medians.
+- **catch22:** the 22 features of [catch22](https://doi.org/10.1007/s10618-019-00647-x) (shape and dynamics of a signal: autocorrelation, spectrum, distribution, entropy…), for evenly sampled float fields with 100 values or more ([ADR 0038](decisions/0038-catch22-features.md)). `catch22_skipped` says why they are empty. Timescales are in samples (× `dt_median` for seconds), `median_freq` in radians per sample.
+
+`recordings.notes` says when they are ready (`metrics (table metrics): 210 fields, whole log and 9 phases; catch22 on 64 (skipped: …)`, else `metrics pending`).
+
+```sh
+wisebucket sql "SELECT event, p95, acf_timescale * dt_median AS acf_s FROM metrics WHERE stream = 'sensor_combined' AND field = 'gyro_rad[0]' AND kind = 'mode'"
+```
+
 ### Querying
 
-**Nothing is computed in advance**: there are no precomputed statistics or fixed windows. Your agent writes the SQL each question needs, at the question's time scale, and shows you the query behind each number; you can run the same queries with `wisebucket sql` ([ADR 0010](decisions/0010-metrics-are-sql-written-by-the-agent.md)). There are four things to query (full list of columns: [tables reference](reference/tables.md)):
+Your agent writes the SQL each question needs, at the question's time scale, and shows you the query behind each number; you can run the same queries with `wisebucket sql` ([ADR 0010](decisions/0010-metrics-are-sql-written-by-the-agent.md)). There are six things to query (full list of columns: [tables reference](reference/tables.md)):
 
 - `recordings`: every recording, with its status, context, time range and notes (warnings and errors logged, dropouts, crash dumps)
 - `streams`: every stream of every recording, with its row count, columns and notes
 - `properties`: short facts each recording states about itself, as `key` and `value`
+- `events`: the events and the phases they start ([Events and phases](#events-and-phases))
+- `metrics`: statistics per field, recording and phase ([Precomputed metrics](#precomputed-metrics))
 - `stream('<name>')`: the rows of one stream across all recordings, with a `recording` column; `stream('<name>', '<recording LIKE pattern>')` restricts the recordings
 
 ```sh
@@ -276,10 +312,10 @@ Queries are read-only `SELECT`s, run by [Apache DataFusion](https://datafusion.a
 
 ### Abnormal and similar recordings
 
-Your agent compares recordings with their **peers** (the same stream and column in other recordings): one value per recording (the 99th percentile, the rate, the longest gap, the standard deviation…), then a robust z-score across recordings, how many median absolute deviations (MAD) the value lies from the peers' median. It writes the SQL itself; on the demo ULogs, for example:
+Your agent compares recordings with their **peers** (the same stream and field in other recordings): one value per recording from `metrics` (the 99th percentile, the rate, the longest gap, the standard deviation, a catch22 feature…), for the whole recording or one phase, then a robust z-score across recordings, how many median absolute deviations (MAD) the value lies from the peers' median. It writes the SQL itself; on the demo ULogs, for example:
 
 ```sh
-wisebucket sql "WITH per AS (SELECT recording, approx_percentile_cont(0.99) WITHIN GROUP (ORDER BY \"accelerometer_m_s2[2]\") AS v FROM stream('sensor_combined') GROUP BY recording), m AS (SELECT *, median(v) OVER () AS med FROM per), d AS (SELECT *, median(abs(v - med)) OVER () AS mad FROM m) SELECT recording, v, (v - med) / (1.4826 * mad) AS score FROM d ORDER BY abs((v - med) / (1.4826 * mad)) DESC NULLS LAST"
+wisebucket sql "WITH per AS (SELECT recording, p99 AS v FROM metrics WHERE stream = 'sensor_combined' AND field = 'accelerometer_m_s2[2]' AND kind IS NULL), m AS (SELECT *, median(v) OVER () AS med FROM per), d AS (SELECT *, median(abs(v - med)) OVER () AS mad FROM m) SELECT recording, v, (v - med) / (1.4826 * mad) AS score FROM d ORDER BY abs((v - med) / (1.4826 * mad)) DESC NULLS LAST"
 ```
 
 Reading a score:
@@ -361,7 +397,7 @@ wisebucket rerun --entity sensor_combined "SELECT t, \"accelerometer_m_s2[2]\" A
 <state directory>/
 ├── store/            the decoded copy of your recordings (derived; safe to delete)
 │   ├── candidates.json        the recordings found in your folders
-│   └── <key>/<version>/       one recording: recording.json, data/NNNN.parquet (one file per stream)
+│   └── <key>/<version>/       one recording: recording.json, data/NNNN.parquet (one file per stream), metrics-<hash>.parquet
 ├── demo/             sample recordings from `wisebucket demo`
 └── logs/             server.log
 ```

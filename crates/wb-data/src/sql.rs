@@ -1,7 +1,7 @@
 //! Read-only SQL over the store, run by DataFusion.
 //!
 //! The session sees only what is registered here (`recordings`, `streams`,
-//! `properties` and the `stream()` table function); DDL, writes and other statements are refused, and
+//! `properties`, `events`, `metrics` and the `stream()` table function); DDL, writes and other statements are refused, and
 //! memory, time and result size are capped. Nothing outside the store is readable.
 
 use std::collections::HashMap;
@@ -29,6 +29,8 @@ use serde::Serialize;
 use wb_core::error::{ErrorKind, Result, WbError, err};
 
 use crate::columns::{FlatColumn, flat_columns, time_type};
+use crate::events::{self, Phase};
+use crate::metrics;
 use crate::store::{Row, Store};
 use wb_core::context::Context;
 
@@ -243,9 +245,27 @@ pub fn context(store: &Store, notes: &Context) -> datafusion::common::Result<Ses
         .build_arc()?;
     let config = SessionConfig::new().with_information_schema(true);
     let ctx = SessionContext::new_with_config_rt(config, runtime);
-    ctx.register_table("recordings", Arc::new(recordings_table(&rows, notes)?))?;
+    let phases: Vec<Vec<Phase>> = rows
+        .iter()
+        .map(|r| {
+            r.meta.as_ref().map_or_else(Vec::new, |m| {
+                events::phases(m, notes.events_of(&r.recording))
+            })
+        })
+        .collect();
+    let states: Vec<Option<metrics::State>> = rows
+        .iter()
+        .zip(&phases)
+        .map(|(r, p)| r.dir.as_ref().map(|d| metrics::state(d, p)))
+        .collect();
+    ctx.register_table(
+        "recordings",
+        Arc::new(recordings_table(&rows, notes, &phases, &states)?),
+    )?;
+    ctx.register_table("metrics", metrics_table(&states)?)?;
     ctx.register_table("streams", Arc::new(streams_table(&rows)?))?;
     ctx.register_table("properties", Arc::new(properties_table(&rows)?))?;
+    ctx.register_table("events", Arc::new(events_table(&rows, &phases)?))?;
     let mut index: HashMap<String, Vec<(String, PathBuf)>> = HashMap::new();
     for r in &rows {
         if let (Some(meta), Some(dir)) = (&r.meta, &r.dir) {
@@ -308,7 +328,12 @@ fn context_map(rows: &[Row], notes: &Context) -> datafusion::common::Result<Arra
     Ok(Arc::new(b.finish()))
 }
 
-fn recordings_table(rows: &[Row], notes: &Context) -> datafusion::common::Result<MemTable> {
+fn recordings_table(
+    rows: &[Row],
+    notes: &Context,
+    phases: &[Vec<Phase>],
+    states: &[Option<metrics::State>],
+) -> datafusion::common::Result<MemTable> {
     let ts = time_type();
     let context = context_map(rows, notes)?;
     table(
@@ -358,18 +383,80 @@ fn recordings_table(rows: &[Row], notes: &Context) -> datafusion::common::Result
                     .map(|r| r.meta.as_ref().map(|m| m.streams.len() as i32))
                     .collect::<Vec<_>>(),
             )),
+            // The events and metrics notes are made here, so a marked range shows at once.
             text(
                 rows.iter()
-                    .map(|r| {
-                        r.meta
-                            .as_ref()
-                            .filter(|m| !m.notes.is_empty())
-                            .map(|m| m.notes.join("; "))
+                    .zip(phases)
+                    .zip(states)
+                    .map(|((r, p), m)| {
+                        let mut all: Vec<String> =
+                            r.meta.as_ref().map_or_else(Vec::new, |m| m.notes.clone());
+                        all.extend(events::note(p));
+                        all.extend(m.as_ref().map(metrics::State::note));
+                        (!all.is_empty()).then(|| all.join("; "))
                     })
                     .collect(),
             ),
         ],
     )
+}
+
+fn events_table(rows: &[Row], phases: &[Vec<Phase>]) -> datafusion::common::Result<MemTable> {
+    let all: Vec<(&str, &Phase)> = rows
+        .iter()
+        .zip(phases)
+        .flat_map(|(r, p)| p.iter().map(move |p| (r.recording.as_str(), p)))
+        .collect();
+    let ts = time_type();
+    table(
+        vec![
+            ("recording", DataType::Utf8),
+            ("kind", DataType::Utf8),
+            ("event", DataType::Utf8),
+            ("start", ts.clone()),
+            ("end", ts),
+            ("source", DataType::Utf8),
+            ("notes", DataType::Utf8),
+        ],
+        vec![
+            text(all.iter().map(|(r, _)| Some(r.to_string())).collect()),
+            text(all.iter().map(|(_, p)| Some(p.kind.clone())).collect()),
+            text(all.iter().map(|(_, p)| Some(p.event.clone())).collect()),
+            times(all.iter().map(|(_, p)| Some(p.start_ns)).collect()),
+            times(all.iter().map(|(_, p)| Some(p.end_ns)).collect()),
+            text(all.iter().map(|(_, p)| Some(p.source.clone())).collect()),
+            text(all.iter().map(|(_, p)| p.notes.clone()).collect()),
+        ],
+    )
+}
+
+/// The computed metrics files, read only when a query scans them.
+fn metrics_table(
+    states: &[Option<metrics::State>],
+) -> datafusion::common::Result<Arc<dyn TableProvider>> {
+    use datafusion::datasource::file_format::parquet::ParquetFormat;
+    use datafusion::datasource::listing::{
+        ListingOptions, ListingTable, ListingTableConfig, ListingTableUrl,
+    };
+    let schema = metrics::schema();
+    let urls = states
+        .iter()
+        .filter_map(|s| match s {
+            Some(metrics::State::Done(_, path)) => {
+                Some(ListingTableUrl::parse(path.to_string_lossy()))
+            }
+            _ => None,
+        })
+        .collect::<datafusion::common::Result<Vec<_>>>()?;
+    if urls.is_empty() {
+        return Ok(Arc::new(MemTable::try_new(schema, vec![vec![]])?));
+    }
+    let config = ListingTableConfig::new_with_multi_paths(urls)
+        .with_listing_options(
+            ListingOptions::new(Arc::new(ParquetFormat::default())).with_file_extension(".parquet"),
+        )
+        .with_schema(schema);
+    Ok(Arc::new(ListingTable::try_new(config)?))
 }
 
 fn streams_table(rows: &[Row]) -> datafusion::common::Result<MemTable> {

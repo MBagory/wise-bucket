@@ -72,9 +72,9 @@ dependencies = [
 
 [[package]]
 name = "anstream"
-version = "1.0.0"
+version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "824a212faf96e9acacdbd09febd34438f8f711fb84e09a8916013cd7815ca28d"
+checksum = "85c097ce94629611e0a15ef1078a2fe2ce3b4a0f4b44708e85eeb09dd5f188eb"
 dependencies = [
  "anstyle",
  "anstyle-parse",
@@ -278,7 +278,7 @@ dependencies = [
  "arrow-schema",
  "arrow-select",
  "flatbuffers",
- "lz4_flex",
+ "lz4_flex 0.13.2",
  "zstd 0.13.5",
 ]
 
@@ -698,6 +698,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
+name = "bzip2"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f3a53fac24f34a81bc9954b5d6cfce0c21e18ec6959f44f56e8e90e4bb7c346c"
+dependencies = [
+ "libbz2-rs-sys",
+]
+
+[[package]]
 name = "camino"
 version = "1.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -765,6 +774,11 @@ dependencies = [
  "serde_json",
  "thiserror",
 ]
+
+[[package]]
+name = "catch22"
+version = "0.1.0"
+source = "git+https://github.com/MBagory/catch22-rs?tag=v0.1.0#7ff99212b8af65b6c752836e5d637d2d1955332a"
 
 [[package]]
 name = "cc"
@@ -3183,6 +3197,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "libbz2-rs-sys"
+version = "0.2.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a5314d1d545fce0307c770d791adf20d997e0b63b64e1ffeed8a920e290eabe4"
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3281,6 +3301,15 @@ name = "lz4_flex"
 version = "0.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6a027efd2ad3c4dbb4123b5c018e3efbe7f6236da7c7612f122dad030f5d2de5"
+dependencies = [
+ "twox-hash",
+]
+
+[[package]]
+name = "lz4_flex"
+version = "0.14.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f56455fff36934a9500d69062aec1c77037179b6f0669e4d5d6b72b84722d6a3"
 dependencies = [
  "twox-hash",
 ]
@@ -3464,9 +3493,9 @@ dependencies = [
 
 [[package]]
 name = "nix"
-version = "0.31.4"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bc81ce8148d3b4f3274da811f11cdd824ae661ee4ef732cdb229825cf5be7f7"
+checksum = "77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc"
 dependencies = [
  "bitflags",
  "cfg-if",
@@ -3849,7 +3878,7 @@ dependencies = [
  "futures",
  "half",
  "hashbrown 0.17.2",
- "lz4_flex",
+ "lz4_flex 0.13.2",
  "num-bigint",
  "num-integer",
  "num-traits",
@@ -4158,15 +4187,14 @@ dependencies = [
 
 [[package]]
 name = "process-wrap"
-version = "10.0.1"
+version = "11.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f21b97672d2dc848e7b25701ab4535618b92f4861c13cc3f7f7bed52ad3c8da"
+checksum = "e3655b18489c90df24f2c401ac65f908b17210e59cf676127f79890f67f3e30e"
 dependencies = [
  "futures",
  "indexmap 2.14.2",
  "nix",
  "tokio",
- "tracing",
  "windows",
 ]
 
@@ -4964,7 +4992,7 @@ dependencies = [
  "futures",
  "itertools 0.15.0",
  "jiff 0.2.46",
- "lz4_flex",
+ "lz4_flex 0.13.2",
  "parking_lot",
  "quiver",
  "re_arrow_util",
@@ -5093,7 +5121,7 @@ dependencies = [
  "http",
  "itertools 0.15.0",
  "jiff 0.2.46",
- "lz4_flex",
+ "lz4_flex 0.13.2",
  "opentelemetry",
  "prost",
  "prost-reflect",
@@ -5662,9 +5690,9 @@ dependencies = [
 
 [[package]]
 name = "rmcp"
-version = "3.12.0"
+version = "3.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc4fa9a7558c480e1817c0f02e9a73782001ac1f47fb9d26cc073915963282ea"
+checksum = "cd5a841e76c67fd1268613d8117baaf6b021019b07bc152b2dca77865865fc2d"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -5693,15 +5721,25 @@ dependencies = [
 
 [[package]]
 name = "rmcp-macros"
-version = "3.12.0"
+version = "3.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "43c1bf063ba32333267a8bc282ec33ae0edf56bf74890118cb0c7bf910a7a1c0"
+checksum = "770b1a7541a18229dcd4a79c60ef01b0ac44b6559cc93bb1b379df1eaf6cffa4"
 dependencies = [
  "darling 0.24.1",
  "proc-macro2",
  "quote",
  "serde_json",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "rosbag1"
+version = "0.1.0"
+source = "git+https://github.com/MBagory/rosbag1-rs?tag=v0.1.0#593ba3f7f950eb8618662219a31af383c6b7e92a"
+dependencies = [
+ "bzip2",
+ "lz4_flex 0.14.2",
+ "serde",
 ]
 
 [[package]]
@@ -5993,9 +6031,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "foldhash 0.2.0",
  "indexmap 2.14.2",
@@ -7128,12 +7166,13 @@ dependencies = [
 
 [[package]]
 name = "wb-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "directories",
  "dunce",
  "globset",
  "hex",
+ "schemars",
  "serde",
  "serde_json",
  "sha2 0.11.3",
@@ -7145,10 +7184,11 @@ dependencies = [
 
 [[package]]
 name = "wb-data"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "blf_asc",
  "canboat",
+ "catch22",
  "chrono",
  "datafusion",
  "dflog",
@@ -7158,6 +7198,7 @@ dependencies = [
  "mavlink",
  "mcap",
  "nmea",
+ "num-traits",
  "parquet",
  "prost",
  "prost-reflect",
@@ -7165,6 +7206,7 @@ dependencies = [
  "px4-ulog",
  "re_ros_msg",
  "rerun",
+ "rosbag1",
  "rusqlite",
  "serde",
  "serde_json",
@@ -7456,7 +7498,7 @@ dependencies = [
 
 [[package]]
 name = "wisebucket"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anstream",
  "clap",

@@ -26,6 +26,7 @@ fn cache_dir() -> PathBuf {
 const SIGNATURES: &[(&str, &[u8])] = &[
     ("metadata.yaml", b"rosbag2_bagfile_information:"),
     (".mcap", b"\x89MCAP0\r\n"),
+    (".bag", b"#ROSBAG V2.0\n"),
     (".db3", b"SQLite format 3\0"),
     (".ulg", b"ULog\x01\x12\x35"),
     (".BIN", b"\xa3\x95"),
@@ -201,6 +202,27 @@ async fn mcap() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "network: fetches public samples"]
+async fn ros1_bag() {
+    let (env, _) = check("ros1-bag", "ros1_bag", 4);
+    let s = extracted(&env, 5).await;
+    // The same messages in the three compressions.
+    let r = s
+        .sql(
+            "SELECT recording, count(*) AS n FROM recordings r JOIN streams s USING (recording) \
+             WHERE r.path LIKE 'noetic-multitopic-%' AND s.decoded GROUP BY recording ORDER BY 1",
+        )
+        .await;
+    assert_eq!(r["row_count"], 3, "{r:#}");
+    // demo.mcap's ROS 1 channels are decoded.
+    let r = s
+        .sql("SELECT count(*) AS n FROM stream('/chatter', '%demo.mcap') WHERE data IS NOT NULL")
+        .await;
+    assert!(r["rows"][0]["n"].as_u64() > Some(0), "{r:#}");
+    s.close().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "network: fetches public samples"]
 async fn ulog() {
     let (env, _) = check("ulog", "ulog", 6);
     let s = extracted(&env, 6).await;
@@ -242,11 +264,11 @@ async fn ulog() {
         serde_json::json!([{"value": "AUAV_X21"}])
     );
     assert_eq!(
-        rows("SELECT CAST(start AS BIGINT) AS s, CAST(\"end\" AS BIGINT) AS e, notes FROM recordings WHERE recording = 's:sample.ulg'").await,
+        rows("SELECT CAST(start AS BIGINT) AS s, CAST(\"end\" AS BIGINT) AS e, regexp_replace(notes, '; metrics .*$', '') AS notes FROM recordings WHERE recording = 's:sample.ulg'").await,
         serde_json::json!([{
             "s": 112_500_176_000_i64,
             "e": 181_493_506_000_i64,
-            "notes": "4 ERROR log messages (stream logged_messages), first: \"[sensors] no barometer found on /dev/baro0 (2)\"; 4 logger dropouts, 119 ms in total (stream dropouts); every float column constant or without values in 2 stream(s): actuator_outputs, vehicle_attitude_setpoint"
+            "notes": "4 ERROR log messages (stream logged_messages), first: \"[sensors] no barometer found on /dev/baro0 (2)\"; 4 logger dropouts, 119 ms in total (stream dropouts); every float column constant or without values in 2 stream(s): actuator_outputs, vehicle_attitude_setpoint; events (table events): 1 armed (disarmed), 1 mode (MANUAL)"
         }])
     );
     assert_eq!(
@@ -824,6 +846,7 @@ fn every_format_has_a_test() {
         "ros2-mcap",
         "ros2-db3",
         "mcap",
+        "ros1-bag",
         "ulog",
         "dataflash",
         "tlog",

@@ -38,7 +38,7 @@ The store's disk has less than 10 GB free. Free some space (deleting the store i
 `SELECT stream, decoded, notes FROM streams` says why:
 - **Images, point clouds, maps, video:** only their timing and message sizes are kept, on purpose.
 - **A custom ROS 2 type in a Humble `.db3` bag:** the bag doesn't store the definition, and only standard types are bundled. Recording with MCAP storage (`ros2 bag record -s mcap`) stores the definitions.
-- **ROS 1, protobuf or JSON payloads in MCAP:** not decoded yet; timing and sizes are kept.
+- **MCAP encodings other than ROS 1, ROS 2, protobuf and JSON:** not decoded; timing and sizes are kept.
 
 ### A stream's `t` is 0 or never changes
 
@@ -54,7 +54,7 @@ Use another time column of the stream, or the row order, and page it by another 
 
 ### A recording is `unsupported`
 
-Wise Bucket recognized the file (a ROS 1 bag) but cannot read it yet. It stays listed in `recordings`, without streams. See [Why can't Wise Bucket read my format](#why-cant-wise-bucket-read-my-format).
+Wise Bucket recognized the file but cannot read it yet (no format is in this case today). It stays listed in `recordings`, without streams. See [Why can't Wise Bucket read my format](#why-cant-wise-bucket-read-my-format).
 
 ### My query fails (`query_failed`)
 
@@ -125,6 +125,7 @@ A format is added only when an external Rust crate decodes it. Recognized files 
 | --- | --- | --- | --- |
 | PX4 ULog | `parameters` (with defaults) | `logged_messages` | `dropouts`, `texts` (boot console, crash dump, performance counters); `properties` (board, firmware) |
 | ROS 2 bags | `/parameter_events` | `/rosout` | `streams.qos` |
+| ROS 1 bags | | `/rosout` | `properties` (`<topic>.callerid`, `<topic>.latching`, `rosbag.compression`) |
 | MAVLink tlog | `PARAM_VALUE` | `STATUSTEXT` | |
 | ArduPilot DataFlash | `PARM` | `MSG`, `ERR` (error codes), `EV` (events) | `properties` (`firmware`, `VER.*`) |
 

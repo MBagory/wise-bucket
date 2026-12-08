@@ -20,17 +20,29 @@ cargo test --workspace
 
 Tests generate their own fixtures; nothing is downloaded except by the sample tests (`--ignored`, run in CI).
 
+[catch22](https://github.com/MBagory/catch22-rs) and [rosbag1](https://github.com/MBagory/rosbag1-rs) are git dependencies pinned to a tag ([ADR 0037](docs/decisions/0037-own-crates-as-git-dependencies.md)). To change one and Wise Bucket together, clone it next to `wise-bucket` and add to the parent folder's `.cargo/config.toml` (not the repository's):
+
+```toml
+[patch."https://github.com/MBagory/catch22-rs"]
+catch22 = { path = "catch22-rs" }
+
+[patch."https://github.com/MBagory/rosbag1-rs"]
+rosbag1 = { path = "rosbag1-rs" }
+```
+
+Once the change is tagged in its repository, update the `tag` in `crates/wb-data/Cargo.toml` and remove the patch.
+
 To install your local build: `cargo reinstall` (alias in `.cargo/config.toml` for `cargo install --path crates/wb-server --locked --force`; `--force` replaces a release install), then reconnect the MCP server in your harness.
 
 To see what an agent gets from Wise Bucket, run `evals/crosscheck.sh [format…]` on the sample recordings of each chosen format, or `evals/crosscheck.sh <folder>…` on your own recordings (needs Claude Code and `jq`; costs tokens, asks first). It extracts every recording into an empty store of its own, then, per format or folder, Claude compares what it finds through Wise Bucket with what it finds on its own from the raw files, and writes a report to `evals/reports/` (not versioned) to paste into a development session. `CC_MODEL` (default `sonnet`) and `CC_BUDGET` (USD per report, default 5) set the model and the cap.
 
 ### Branches
 
-GitFlow ([ADR 0031](docs/decisions/0031-gitflow-and-semver.md)):
+GitFlow ([ADR 0031](docs/decisions/0031-gitflow-and-semver.md), [ADR 0039](docs/decisions/0039-maintainer-commits-on-develop.md)):
 
 - `main`: released code only; every merge into it is tagged `vX.Y.Z`.
-- `develop`: the default branch; open pull requests against it.
-- `feature/<name>`: from `develop`, merged into `develop`.
+- `develop`: the default branch; open pull requests against it. The maintainer commits on it directly.
+- `feature/<name>`: from `develop`, merged into `develop` (contributors).
 - `release/X.Y.Z`: from `develop`, merged into `main`, then `main` merged back into `develop`.
 - `hotfix/X.Y.Z`: from `main`, merged into `main`, then `main` merged back into `develop`.
 - Pull requests into `main` use a merge commit, never squash or rebase.
@@ -63,7 +75,7 @@ CI runs the same checks on Linux and macOS, plus `cargo deny`, link checking and
 - **Configuration keys:** documented in `KEYS` in `crates/wb-core/src/config.rs`, rendered to `docs/reference/configuration.md`.
 - **Output:** human messages go to stderr; stdout is for data (`--json`) and, in `serve`, reserved for MCP messages.
 - **No LLM calls, no network at runtime:** only `demo` downloads, always checksum-verified.
-- **Metrics are SQL, not features:** the agent writes them, with no new tool or precomputed column ([ADR 0010](docs/decisions/0010-metrics-are-sql-written-by-the-agent.md), [ADR 0017](docs/decisions/0017-result-size-and-paging.md)). A recipe (`RECIPES` in `crates/wb-data/src/tables.rs`) is one line, and only for what the model cannot know: Wise Bucket's dialect or schema ([ADR 0036](docs/decisions/0036-recipes-only-for-the-dialect.md)). A test caps the length of the `sql` description and the agent instructions.
+- **Metrics are SQL, not features:** the agent writes them, with no new tool. Extraction precomputes only the checks in `notes` and the statistics in `metrics`; a new precomputed metric needs an ADR ([ADR 0010](docs/decisions/0010-metrics-are-sql-written-by-the-agent.md), [ADR 0017](docs/decisions/0017-result-size-and-paging.md), [ADR 0032](docs/decisions/0032-extraction-checks-in-notes.md), [ADR 0041](docs/decisions/0041-metrics-per-log-and-phase.md)). A recipe (`RECIPES` in `crates/wb-data/src/tables.rs`) is one line, and only for what the model cannot know: Wise Bucket's dialect or schema ([ADR 0036](docs/decisions/0036-recipes-only-for-the-dialect.md)). A test caps the length of the `sql` description and the agent instructions.
 - **Formats:** a new format needs an external Rust crate that decodes it; our code only maps the crate's output to streams, with exact-value tests on a fixture ([ADR 0016](docs/decisions/0016-formats-need-an-external-rust-decoder.md)).
 - **Tables:** the tables and columns the agent can query are documented in `TABLES` in `crates/wb-data/src/tables.rs`, rendered to `docs/reference/tables.md` and to the `sql` tool's description.
 - **Website:** `site/index.html` repeats the README's pitch and formats: change both. `site/build.sh` builds its stylesheet (`--watch` to rebuild on save); preview with `python3 -m http.server -d site`. It is deployed from `develop` on every merge; copy about a feature not yet released goes in on the `release/X.Y.Z` branch ([ADR 0033](docs/decisions/0033-website-on-github-pages.md)).

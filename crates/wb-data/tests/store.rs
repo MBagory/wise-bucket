@@ -235,6 +235,124 @@ struct Fixture {
     store: Store,
 }
 
+/// A ROS 1 record: header fields, then data.
+fn ros1_record(fields: &[(&str, &[u8])], data: &[u8]) -> Vec<u8> {
+    let mut header = Vec::new();
+    for (name, value) in fields {
+        header.extend_from_slice(&((name.len() + 1 + value.len()) as u32).to_le_bytes());
+        header.extend_from_slice(name.as_bytes());
+        header.push(b'=');
+        header.extend_from_slice(value);
+    }
+    let mut r = (header.len() as u32).to_le_bytes().to_vec();
+    r.extend_from_slice(&header);
+    r.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    r.extend_from_slice(data);
+    r
+}
+
+/// A ROS 1 bag, never closed (no index), in one uncompressed chunk: `/reading`
+/// (`demo/Reading`: a header, a float, a float array, bytes), and the same ERROR logged
+/// on `/rosout` and `/rosout_agg`.
+fn ros1_bag() -> Vec<u8> {
+    const SEP: &str =
+        "================================================================================";
+    let header_def =
+        format!("{SEP}\nMSG: std_msgs/Header\nuint32 seq\ntime stamp\nstring frame_id\n");
+    let reading = format!("Header header\nfloat64 x\nfloat64[] v\nuint8[] blob\n{header_def}");
+    let log = format!(
+        "byte ERROR=8\nHeader header\nbyte level\nstring name\nstring msg\nstring file\nstring function\nuint32 line\nstring[] topics\n{header_def}"
+    );
+    let connection = |id: u32, topic: &str, ty: &str, def: &str| {
+        let h = ros1_record(
+            &[
+                ("topic", topic.as_bytes()),
+                ("type", ty.as_bytes()),
+                ("md5sum", b"*"),
+                ("message_definition", def.as_bytes()),
+                ("callerid", b"/node"),
+            ],
+            &[],
+        );
+        ros1_record(
+            &[
+                ("op", &[7]),
+                ("conn", &id.to_le_bytes()),
+                ("topic", topic.as_bytes()),
+            ],
+            &h[4..h.len() - 4],
+        )
+    };
+    let message = |conn: u32, secs: u32, payload: &[u8]| {
+        let time = u64::from(secs).to_le_bytes();
+        ros1_record(
+            &[("op", &[2]), ("conn", &conn.to_le_bytes()), ("time", &time)],
+            payload,
+        )
+    };
+    let text = |s: &str| [&(s.len() as u32).to_le_bytes()[..], s.as_bytes()].concat();
+    // seq, stamp (secs, nsecs), frame_id.
+    let header = |secs: u32| {
+        [
+            &7u32.to_le_bytes()[..],
+            &secs.to_le_bytes(),
+            &5u32.to_le_bytes(),
+            &text("base"),
+        ]
+        .concat()
+    };
+    let mut chunk = connection(0, "/reading", "demo/Reading", &reading);
+    chunk.extend(connection(1, "/rosout", "rosgraph_msgs/Log", &log));
+    chunk.extend(connection(2, "/rosout_agg", "rosgraph_msgs/Log", &log));
+    for i in 0..3u32 {
+        let payload = [
+            header(100 + i),
+            f64::from(i).mul_add(0.5, 1.0).to_le_bytes().to_vec(),
+            [
+                &2u32.to_le_bytes()[..],
+                &f64::from(i).to_le_bytes(),
+                &(-1.0f64).to_le_bytes(),
+            ]
+            .concat(),
+            [&2u32.to_le_bytes()[..], &[9, 8]].concat(),
+        ]
+        .concat();
+        chunk.extend(message(0, 1000 + i, &payload));
+    }
+    let log_msg = [
+        header(101),
+        vec![8],
+        text("/node"),
+        text("lost link"),
+        text("n.py"),
+        text("run"),
+        42u32.to_le_bytes().to_vec(),
+        0u32.to_le_bytes().to_vec(),
+    ]
+    .concat();
+    chunk.extend(message(1, 1001, &log_msg));
+    chunk.extend(message(2, 1001, &log_msg));
+    let mut bag = b"#ROSBAG V2.0\n".to_vec();
+    bag.extend(ros1_record(
+        &[
+            ("op", &[3]),
+            ("index_pos", &[0; 8]),
+            ("conn_count", &[0; 4]),
+            ("chunk_count", &[0; 4]),
+        ],
+        &[],
+    ));
+    bag.extend(ros1_record(
+        &[
+            ("op", &[5]),
+            ("compression", b"none"),
+            ("size", &(chunk.len() as u32).to_le_bytes()),
+        ],
+        &chunk,
+    ));
+    bag
+}
+
 fn fixture() -> Fixture {
     let dir = tempfile::tempdir().unwrap();
     let bags = dir.path().join("bags");
@@ -298,7 +416,27 @@ fn fixture() -> Fixture {
     .unwrap();
     ipc.write(&batch).unwrap();
     ipc.finish().unwrap();
-    std::fs::write(bags.join("old.bag"), "#ROSBAG V2.0\n").unwrap();
+    let bag = ros1_bag();
+    std::fs::write(bags.join("old.bag"), &bag).unwrap();
+    // The same bag, never closed and cut inside its last message.
+    std::fs::write(bags.join("crashed.bag.active"), &bag[..bag.len() - 3]).unwrap();
+    // ROS 1 in MCAP: a `ros1msg` schema.
+    let mut w = mcap::Writer::new(std::fs::File::create(bags.join("ros1.mcap")).unwrap()).unwrap();
+    let schema = w
+        .add_schema("std_msgs/String", "ros1msg", b"string data")
+        .unwrap();
+    let ch = w
+        .add_channel(schema, "/chatter", "ros1", &BTreeMap::new())
+        .unwrap();
+    let header = |seq| mcap::records::MessageHeader {
+        channel_id: ch,
+        sequence: seq,
+        log_time: T0 as u64,
+        publish_time: T0 as u64,
+    };
+    w.write_to_known_channel(&header(1), b"\x05\0\0\0hello")
+        .unwrap();
+    w.finish().unwrap();
     std::fs::write(bags.join("corrupt.mcap"), "this is not an MCAP file").unwrap();
 
     let root = Root {
@@ -405,8 +543,38 @@ async fn every_format_is_extracted_and_queryable() {
     };
     assert_eq!(status("run1.mcap"), "done");
     assert_eq!(status("jazzy"), "done");
-    assert_eq!(status("old.bag"), "unsupported");
+    assert_eq!(status("old.bag"), "done");
+    assert_eq!(status("crashed.bag.active"), "done");
+
+    // ROS 1: values, header.stamp as t_sensor, the log counted once, a cut bag's note.
+    let rows = q(
+        &f,
+        "SELECT CAST(t AS BIGINT) AS t, CAST(t_sensor AS BIGINT) AS t_sensor, x, v, blob, \"header.frame_id\" AS frame, \"header.stamp.nsecs\" AS nsecs \
+         FROM stream('/reading', 'bags:old.bag') ORDER BY t",
+    )
+    .await;
+    assert_eq!(rows.len(), 3);
+    assert_eq!(
+        rows[1],
+        json!({"t": 1_001_000_000_000i64, "t_sensor": 101_000_000_005i64, "x": 1.5, "v": [1.0, -1.0], "blob": [9, 8], "frame": "base", "nsecs": 5})
+    );
+    let notes = q(
+        &f,
+        "SELECT recording, notes FROM recordings WHERE kind = 'ros1_bag' ORDER BY 1",
+    )
+    .await;
+    let note = |i: usize| notes[i]["notes"].to_string();
+    assert!(note(0).contains("ends mid-record"), "{}", note(0));
+    assert!(
+        note(1).contains("1 ERROR log messages (stream /rosout)")
+            && !note(1).contains("/rosout_agg"),
+        "{}",
+        note(1)
+    );
+    assert!(note(1).contains("never closed"), "{}", note(1));
     assert_eq!(status("corrupt.mcap"), "failed");
+    let r = one(&f, "SELECT data FROM stream('/chatter', 'bags:ros1.mcap')").await;
+    assert_eq!(r, json!({"data": "hello"}));
 
     // What the engineer said: for each key, the most specific target wins.
     let rows = q(
@@ -572,7 +740,8 @@ async fn every_format_is_extracted_and_queryable() {
     assert_eq!(
         r["notes"],
         "1 ERROR log messages (stream /rosout), first: \"lost link to /dev/ttyUSB0\"; \
-         1 gap(s) in 1 periodic stream(s), largest 2 s in /sample at 2023-11-14 22:13:23.005"
+         1 gap(s) in 1 periodic stream(s), largest 2 s in /sample at 2023-11-14 22:13:23.005; \
+         metrics pending"
     );
     let r = one(
         &f,
@@ -737,6 +906,8 @@ async fn sql_is_locked_down_and_capped() {
         )
         .await,
         vec![
+            json!({"table_name": "events"}),
+            json!({"table_name": "metrics"}),
             json!({"table_name": "properties"}),
             json!({"table_name": "recordings"}),
             json!({"table_name": "streams"})
@@ -796,6 +967,15 @@ async fn changed_and_deleted_recordings() {
 async fn documented_recipes_run() {
     let f = fixture();
     ingest_all(&f).await;
+    let file = f.store.context_file.clone().unwrap();
+    let step = wb_core::context::EventChange {
+        name: "step".into(),
+        start: Some(wb_core::context::At::Seconds(1.0)),
+        end: None,
+        notes: None,
+        remove: false,
+    };
+    wb_core::context::update(&file, "bags:run1.mcap", &BTreeMap::new(), &[step]).unwrap();
     for line in wb_data::tables::RECIPES.lines() {
         let Some((_, sql_text)) = line.split_once(": ") else {
             continue;
@@ -809,7 +989,8 @@ async fn documented_recipes_run() {
             .replace("'/imu'", "'/sample'")
             .replace("\"linear_acceleration.z\"", "\"header.stamp.sec\"")
             .replace("'bags:run3'", "'bags:run1.mcap'")
-            .replace("'%imu%'", "'%sample%'");
+            .replace("'%imu%'", "'%sample%'")
+            .replace("e.kind = 'mode'", "e.kind = 'marked'");
         let r = sql::query(&f.store, &sql_text, None)
             .await
             .unwrap_or_else(|e| panic!("recipe failed: {sql_text}\n→ {e}"));
@@ -819,4 +1000,117 @@ async fn documented_recipes_run() {
             assert_eq!(r.rows[0][1], json!(2.0), "{sql_text}");
         }
     }
+}
+
+/// A range marked with `note` shows at once in `events` and in `recordings.notes`, with its
+/// phase: its own end, else the next range of its name, else the recording's end.
+#[tokio::test(flavor = "multi_thread")]
+async fn marked_ranges_are_events() {
+    use wb_core::context::{At, EventChange};
+    let f = fixture();
+    ingest_all(&f).await;
+    let rec = "bags:run1.mcap";
+    let range = |name: &str, start: f64, end: Option<f64>| EventChange {
+        name: name.into(),
+        start: Some(At::Seconds(start)),
+        end: end.map(At::Seconds),
+        notes: (name == "gust").then(|| "gusts".into()),
+        remove: false,
+    };
+    let file = f.store.context_file.clone().unwrap();
+    wb_core::context::update(
+        &file,
+        rec,
+        &BTreeMap::new(),
+        &[range("gust", 1.0, Some(2.5)), range("step", 3.0, None)],
+    )
+    .unwrap();
+    let rows = q(
+        &f,
+        "SELECT e.kind, event, CAST(e.start AS BIGINT) - CAST(r.start AS BIGINT) AS from_ns, \
+         CAST(e.\"end\" AS BIGINT) - CAST(e.start AS BIGINT) AS ns, e.\"end\" = r.\"end\" AS to_end, \
+         source, e.notes AS notes FROM events e JOIN recordings r USING (recording) ORDER BY e.start",
+    )
+    .await;
+    assert_eq!(
+        rows,
+        vec![
+            json!({"kind": "marked", "event": "gust", "from_ns": 1_000_000_000i64, "ns": 1_500_000_000i64, "to_end": false, "source": "note", "notes": "gusts"}),
+            json!({"kind": "marked", "event": "step", "from_ns": 3_000_000_000i64, "ns": rows[1]["ns"], "to_end": true, "source": "note", "notes": null}),
+        ]
+    );
+    let notes = one(
+        &f,
+        &format!("SELECT notes FROM recordings WHERE recording = '{rec}'"),
+    )
+    .await;
+    assert!(
+        notes["notes"]
+            .as_str()
+            .unwrap()
+            .ends_with("events (table events): 2 marked (gust, step); metrics pending"),
+        "{notes}"
+    );
+}
+
+/// Metrics are pending, then computed for the whole log and each phase; a changed range
+/// makes them pending again.
+#[tokio::test(flavor = "multi_thread")]
+async fn metrics_per_log_and_phase() {
+    use wb_core::context::{At, EventChange};
+    use wb_data::metrics::{self, Outcome};
+    let f = fixture();
+    ingest_all(&f).await;
+    let rec = "bags:humble.db3";
+    let notes = format!("SELECT notes FROM recordings WHERE recording = '{rec}'");
+    assert!(
+        one(&f, &notes).await["notes"]
+            .as_str()
+            .unwrap()
+            .ends_with("metrics pending")
+    );
+    let file = f.store.context_file.clone().unwrap();
+    let half = |start: f64| EventChange {
+        name: "half".into(),
+        start: Some(At::Seconds(start)),
+        end: None,
+        notes: None,
+        remove: false,
+    };
+    wb_core::context::update(&file, rec, &BTreeMap::new(), &[half(0.5)]).unwrap();
+    let Outcome::Computed(summary) = metrics::run(&f.store, rec).unwrap() else {
+        panic!("not computed");
+    };
+    assert_eq!(metrics::run(&f.store, rec).unwrap(), Outcome::UpToDate);
+    assert!(
+        one(&f, &notes).await["notes"]
+            .as_str()
+            .unwrap()
+            .ends_with(&summary.note()),
+    );
+    let rows = q(
+        &f,
+        "SELECT kind, event, n, mean, p50, evenly_sampled, catch22_skipped FROM metrics \
+         WHERE stream = '/temperature' AND field = 'temperature' ORDER BY kind NULLS FIRST",
+    )
+    .await;
+    assert_eq!(
+        rows,
+        vec![
+            json!({"kind": null, "event": null, "n": 50, "mean": 54.5, "p50": 54.5, "evenly_sampled": true, "catch22_skipped": "fewer than 100 values"}),
+            json!({"kind": "marked", "event": "half", "n": 25, "mean": 67.0, "p50": 67.0, "evenly_sampled": true, "catch22_skipped": "fewer than 100 values"}),
+        ]
+    );
+    wb_core::context::update(&file, rec, &BTreeMap::new(), &[half(0.6)]).unwrap();
+    assert!(
+        one(&f, &notes).await["notes"]
+            .as_str()
+            .unwrap()
+            .ends_with("metrics pending")
+    );
+    assert_eq!(
+        one(&f, "SELECT count(*) AS n FROM metrics").await["n"],
+        0,
+        "only current metrics are queried"
+    );
 }
