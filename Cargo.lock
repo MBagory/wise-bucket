@@ -7166,7 +7166,7 @@ dependencies = [
 
 [[package]]
 name = "wb-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "directories",
  "dunce",
@@ -7184,7 +7184,7 @@ dependencies = [
 
 [[package]]
 name = "wb-data"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "blf_asc",
  "canboat",
@@ -7498,7 +7498,7 @@ dependencies = [
 
 [[package]]
 name = "wisebucket"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anstream",
  "clap",
