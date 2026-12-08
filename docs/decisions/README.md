@@ -17,7 +17,7 @@ These records are history: new designs follow the [engineering tenets](../tenets
 | [0007](0007-no-release-before-the-mvp.md) | No release before the MVP; install from source | 2026-10-03 | Superseded by [0015](0015-first-release-after-m1.md) |
 | [0008](0008-hardware-rather-than-robot.md) | "Hardware" rather than "robot" | 2026-10-05 | Root option superseded by [0025](0025-context-from-the-engineer.md); vocabulary kept |
 | [0009](0009-hardware-knowledge-deferred.md) | Hardware knowledge deferred, with its open problems | 2026-10-06 | Accepted |
-| [0010](0010-metrics-are-sql-written-by-the-agent.md) | Metrics are SQL written by the agent; nothing computed in advance | 2026-10-10 | Accepted |
+| [0010](0010-metrics-are-sql-written-by-the-agent.md) | Metrics are SQL written by the agent; nothing computed in advance | 2026-10-10 | Accepted (updated by [0032](0032-extraction-checks-in-notes.md) and [0041](0041-metrics-per-log-and-phase.md)) |
 | [0011](0011-no-database.md) | No database: columnar files queried by DataFusion | 2026-10-10 | Accepted (supersedes [0003](0003-managed-postgresql.md) and [0005](0005-pgvector-and-embeddings-deferred.md)) |
 | [0012](0012-trade-storage-for-query-speed.md) | Trade storage for query speed: extract every recording in the background | 2026-10-10 | Accepted |
 | [0013](0013-lance-as-the-store-format.md) | Lance as the store's format | 2026-10-10 | Superseded by [0021](0021-parquet-for-streams.md) |
