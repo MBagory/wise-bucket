@@ -8,6 +8,7 @@
 //!     recording.json          the recording and its streams
 //!     data/NNNN.parquet       one Parquet file per stream
 //!     error.txt               instead of the above, when extraction failed
+//!     metrics-<hash>.*        the precomputed metrics (see `metrics`)
 //! ```
 //!
 //! The store is derived data: deleting it is safe, everything is extracted again.
@@ -104,7 +105,7 @@ pub struct Row {
     pub dir: Option<PathBuf>,
 }
 
-fn short_hash(parts: &[&[u8]]) -> String {
+pub(crate) fn short_hash(parts: &[&[u8]]) -> String {
     let mut h = Sha256::new();
     for p in parts {
         h.update((p.len() as u64).to_le_bytes());
@@ -344,6 +345,30 @@ impl Store {
             .collect();
         out.sort_by_key(|c| std::cmp::Reverse(c.mtime_ns));
         out
+    }
+
+    /// Where an extracted recording's lock is (the extraction's, also held while its
+    /// metrics are computed).
+    pub fn lock_of(&self, dir: &Path) -> Option<PathBuf> {
+        let key = dir.parent()?.file_name()?.to_string_lossy().to_string();
+        Some(self.dir.join(format!("{key}.lock")))
+    }
+
+    /// Extracted recordings (`done` or `missing`) whose metrics are neither computed nor
+    /// failed for their current phases: `(recording, directory, phases)`.
+    pub fn metrics_pending(
+        &self,
+        context: &Context,
+    ) -> Vec<(String, PathBuf, Vec<crate::events::Phase>)> {
+        self.rows()
+            .into_iter()
+            .filter_map(|r| {
+                let (meta, dir) = (r.meta?, r.dir?);
+                let phases = crate::events::phases(&meta, context.events_of(&r.recording));
+                (crate::metrics::state(&dir, &phases) == crate::metrics::State::Pending)
+                    .then_some((r.recording, dir, phases))
+            })
+            .collect()
     }
 
     /// Records a failure for `c` (used when the extracting process crashed).

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Events and phases:** an `events` table lists the flight modes, arming and landing states recorded in ULog and ArduPilot logs, and the ranges you mark with `note` (`wisebucket note <recording> --event gust=154..158`). Each event starts a phase, which lasts until the next event of its kind. `recordings.notes` counts the events per kind, and a marked range shows at once ([ADR 0040](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0040-events-and-phases.md)). Every recording is extracted again.
+- **Precomputed metrics:** a `metrics` table holds statistics of every numeric field of every stream (count, rate, intervals, min, max, mean, standard deviation, quantiles), for the whole recording and each phase, plus the 22 catch22 features of evenly sampled signals. They are computed in the background after extraction, and again when a recording's phases change; `recordings.notes` says when they are ready ([ADR 0041](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0041-metrics-per-log-and-phase.md)).
 
 ## [0.3.0] - 2026-12-06
 

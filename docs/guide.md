@@ -273,14 +273,29 @@ wisebucket note flights:2026-10/flight3.ulg --remove-event gust
 
 In `context.toml`, a recording's ranges are `[["root:path".events]]` tables with `name`, `start`, and optionally `end` and `notes`.
 
+### Precomputed metrics
+
+Once a recording is extracted, and again when its phases change, Wise Bucket computes in the background statistics of every numeric field of every stream, for the whole recording and each phase ([ADR 0041](decisions/0041-metrics-per-log-and-phase.md)). The `metrics` table holds one row per stream, field and phase (`kind` and `event` empty for the whole recording):
+
+- **Statistics:** `n`, `rate_hz`, `dt_median` and `gap_max` (seconds), `min`, `max`, `mean`, `std`, and the quantiles `p05` to `p99`.
+- **`evenly_sampled`:** 99% of the intervals within 10% of the median, and none over 5 medians.
+- **catch22:** the 22 features of [catch22](https://doi.org/10.1007/s10618-019-00647-x) (shape and dynamics of a signal: autocorrelation, spectrum, distribution, entropy…), for evenly sampled float fields with 100 values or more ([ADR 0038](decisions/0038-catch22-features.md)). `catch22_skipped` says why they are empty. Timescales are in samples (× `dt_median` for seconds), `median_freq` in radians per sample.
+
+`recordings.notes` says when they are ready (`metrics (table metrics): 210 fields, whole log and 9 phases; catch22 on 64 (skipped: …)`, else `metrics pending`).
+
+```sh
+wisebucket sql "SELECT event, p95, acf_timescale * dt_median AS acf_s FROM metrics WHERE stream = 'sensor_combined' AND field = 'gyro_rad[0]' AND kind = 'mode'"
+```
+
 ### Querying
 
-**Nothing is computed in advance**: there are no precomputed statistics or fixed windows. Your agent writes the SQL each question needs, at the question's time scale, and shows you the query behind each number; you can run the same queries with `wisebucket sql` ([ADR 0010](decisions/0010-metrics-are-sql-written-by-the-agent.md)). There are five things to query (full list of columns: [tables reference](reference/tables.md)):
+Your agent writes the SQL each question needs, at the question's time scale, and shows you the query behind each number; you can run the same queries with `wisebucket sql` ([ADR 0010](decisions/0010-metrics-are-sql-written-by-the-agent.md)). There are six things to query (full list of columns: [tables reference](reference/tables.md)):
 
 - `recordings`: every recording, with its status, context, time range and notes (warnings and errors logged, dropouts, crash dumps)
 - `streams`: every stream of every recording, with its row count, columns and notes
 - `properties`: short facts each recording states about itself, as `key` and `value`
 - `events`: the events and the phases they start ([Events and phases](#events-and-phases))
+- `metrics`: statistics per field, recording and phase ([Precomputed metrics](#precomputed-metrics))
 - `stream('<name>')`: the rows of one stream across all recordings, with a `recording` column; `stream('<name>', '<recording LIKE pattern>')` restricts the recordings
 
 ```sh
@@ -295,10 +310,10 @@ Queries are read-only `SELECT`s, run by [Apache DataFusion](https://datafusion.a
 
 ### Abnormal and similar recordings
 
-Your agent compares recordings with their **peers** (the same stream and column in other recordings): one value per recording (the 99th percentile, the rate, the longest gap, the standard deviation…), then a robust z-score across recordings, how many median absolute deviations (MAD) the value lies from the peers' median. It writes the SQL itself; on the demo ULogs, for example:
+Your agent compares recordings with their **peers** (the same stream and field in other recordings): one value per recording from `metrics` (the 99th percentile, the rate, the longest gap, the standard deviation, a catch22 feature…), for the whole recording or one phase, then a robust z-score across recordings, how many median absolute deviations (MAD) the value lies from the peers' median. It writes the SQL itself; on the demo ULogs, for example:
 
 ```sh
-wisebucket sql "WITH per AS (SELECT recording, approx_percentile_cont(0.99) WITHIN GROUP (ORDER BY \"accelerometer_m_s2[2]\") AS v FROM stream('sensor_combined') GROUP BY recording), m AS (SELECT *, median(v) OVER () AS med FROM per), d AS (SELECT *, median(abs(v - med)) OVER () AS mad FROM m) SELECT recording, v, (v - med) / (1.4826 * mad) AS score FROM d ORDER BY abs((v - med) / (1.4826 * mad)) DESC NULLS LAST"
+wisebucket sql "WITH per AS (SELECT recording, p99 AS v FROM metrics WHERE stream = 'sensor_combined' AND field = 'accelerometer_m_s2[2]' AND kind IS NULL), m AS (SELECT *, median(v) OVER () AS med FROM per), d AS (SELECT *, median(abs(v - med)) OVER () AS mad FROM m) SELECT recording, v, (v - med) / (1.4826 * mad) AS score FROM d ORDER BY abs((v - med) / (1.4826 * mad)) DESC NULLS LAST"
 ```
 
 Reading a score:
@@ -380,7 +395,7 @@ wisebucket rerun --entity sensor_combined "SELECT t, \"accelerometer_m_s2[2]\" A
 <state directory>/
 ├── store/            the decoded copy of your recordings (derived; safe to delete)
 │   ├── candidates.json        the recordings found in your folders
-│   └── <key>/<version>/       one recording: recording.json, data/NNNN.parquet (one file per stream)
+│   └── <key>/<version>/       one recording: recording.json, data/NNNN.parquet (one file per stream), metrics-<hash>.parquet
 ├── demo/             sample recordings from `wisebucket demo`
 └── logs/             server.log
 ```

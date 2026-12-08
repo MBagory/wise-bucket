@@ -22,9 +22,9 @@ What the files and the engineer say about a recording sits where the agent alrea
 
 ## 4. Decode once, query fast
 
-Every recording is stored again as decoded data, never as precomputed answers; the agent writes the SQL.
+Every recording is stored again as decoded data and precalculated metrics; any other answer is SQL the agent writes.
 
-*Gives up:* disk space. · [0010], [0012], [0021]
+*Gives up:* disk space, background computing time. · [0010], [0012], [0021], [0041]
 
 ## 5. Decision records are history, not precedent
 
@@ -49,3 +49,4 @@ A spike's findings are written in Markdown in [`spikes/`](spikes/) and committed
 [0025]: decisions/0025-context-from-the-engineer.md
 [0026]: decisions/0026-column-types-and-ulog-formats.md
 [0035]: decisions/0035-raw-records-next-to-decoded-data.md
+[0041]: decisions/0041-metrics-per-log-and-phase.md

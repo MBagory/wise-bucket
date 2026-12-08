@@ -132,6 +132,12 @@ Examples:
         /// The recording, as `root:path`
         recording: String,
     },
+    /// Compute the metrics of one extracted recording (run in the background by agent sessions)
+    #[command(hide = true)]
+    Metrics {
+        /// The recording, as `root:path`
+        recording: String,
+    },
     /// Check the whole installation and explain how to fix problems
     Doctor,
     /// Download public sample recordings and declare them as the `demo` data root

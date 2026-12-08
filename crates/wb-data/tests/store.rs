@@ -572,7 +572,8 @@ async fn every_format_is_extracted_and_queryable() {
     assert_eq!(
         r["notes"],
         "1 ERROR log messages (stream /rosout), first: \"lost link to /dev/ttyUSB0\"; \
-         1 gap(s) in 1 periodic stream(s), largest 2 s in /sample at 2023-11-14 22:13:23.005"
+         1 gap(s) in 1 periodic stream(s), largest 2 s in /sample at 2023-11-14 22:13:23.005; \
+         metrics pending"
     );
     let r = one(
         &f,
@@ -738,6 +739,7 @@ async fn sql_is_locked_down_and_capped() {
         .await,
         vec![
             json!({"table_name": "events"}),
+            json!({"table_name": "metrics"}),
             json!({"table_name": "properties"}),
             json!({"table_name": "recordings"}),
             json!({"table_name": "streams"})
@@ -797,6 +799,15 @@ async fn changed_and_deleted_recordings() {
 async fn documented_recipes_run() {
     let f = fixture();
     ingest_all(&f).await;
+    let file = f.store.context_file.clone().unwrap();
+    let step = wb_core::context::EventChange {
+        name: "step".into(),
+        start: Some(wb_core::context::At::Seconds(1.0)),
+        end: None,
+        notes: None,
+        remove: false,
+    };
+    wb_core::context::update(&file, "bags:run1.mcap", &BTreeMap::new(), &[step]).unwrap();
     for line in wb_data::tables::RECIPES.lines() {
         let Some((_, sql_text)) = line.split_once(": ") else {
             continue;
@@ -810,7 +821,8 @@ async fn documented_recipes_run() {
             .replace("'/imu'", "'/sample'")
             .replace("\"linear_acceleration.z\"", "\"header.stamp.sec\"")
             .replace("'bags:run3'", "'bags:run1.mcap'")
-            .replace("'%imu%'", "'%sample%'");
+            .replace("'%imu%'", "'%sample%'")
+            .replace("e.kind = 'mode'", "e.kind = 'marked'");
         let r = sql::query(&f.store, &sql_text, None)
             .await
             .unwrap_or_else(|e| panic!("recipe failed: {sql_text}\n→ {e}"));
@@ -868,7 +880,69 @@ async fn marked_ranges_are_events() {
         notes["notes"]
             .as_str()
             .unwrap()
-            .ends_with("events (table events): 2 marked (gust, step)"),
+            .ends_with("events (table events): 2 marked (gust, step); metrics pending"),
         "{notes}"
+    );
+}
+
+/// Metrics are pending, then computed for the whole log and each phase; a changed range
+/// makes them pending again.
+#[tokio::test(flavor = "multi_thread")]
+async fn metrics_per_log_and_phase() {
+    use wb_core::context::{At, EventChange};
+    use wb_data::metrics::{self, Outcome};
+    let f = fixture();
+    ingest_all(&f).await;
+    let rec = "bags:humble.db3";
+    let notes = format!("SELECT notes FROM recordings WHERE recording = '{rec}'");
+    assert!(
+        one(&f, &notes).await["notes"]
+            .as_str()
+            .unwrap()
+            .ends_with("metrics pending")
+    );
+    let file = f.store.context_file.clone().unwrap();
+    let half = |start: f64| EventChange {
+        name: "half".into(),
+        start: Some(At::Seconds(start)),
+        end: None,
+        notes: None,
+        remove: false,
+    };
+    wb_core::context::update(&file, rec, &BTreeMap::new(), &[half(0.5)]).unwrap();
+    let Outcome::Computed(summary) = metrics::run(&f.store, rec).unwrap() else {
+        panic!("not computed");
+    };
+    assert_eq!(metrics::run(&f.store, rec).unwrap(), Outcome::UpToDate);
+    assert!(
+        one(&f, &notes).await["notes"]
+            .as_str()
+            .unwrap()
+            .ends_with(&summary.note()),
+    );
+    let rows = q(
+        &f,
+        "SELECT kind, event, n, mean, p50, evenly_sampled, catch22_skipped FROM metrics \
+         WHERE stream = '/temperature' AND field = 'temperature' ORDER BY kind NULLS FIRST",
+    )
+    .await;
+    assert_eq!(
+        rows,
+        vec![
+            json!({"kind": null, "event": null, "n": 50, "mean": 54.5, "p50": 54.5, "evenly_sampled": true, "catch22_skipped": "fewer than 100 values"}),
+            json!({"kind": "marked", "event": "half", "n": 25, "mean": 67.0, "p50": 67.0, "evenly_sampled": true, "catch22_skipped": "fewer than 100 values"}),
+        ]
+    );
+    wb_core::context::update(&file, rec, &BTreeMap::new(), &[half(0.6)]).unwrap();
+    assert!(
+        one(&f, &notes).await["notes"]
+            .as_str()
+            .unwrap()
+            .ends_with("metrics pending")
+    );
+    assert_eq!(
+        one(&f, "SELECT count(*) AS n FROM metrics").await["n"],
+        0,
+        "only current metrics are queried"
     );
 }

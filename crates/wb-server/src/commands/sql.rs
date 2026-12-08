@@ -1,12 +1,14 @@
 //! `sql`: read-only queries over the store. `rerun`: send a query result to the Rerun
-//! viewer. `note`: record what the engineer said about recordings. `ingest` (hidden):
-//! extract one recording, run by agent sessions in a child process.
+//! viewer. `note`: record what the engineer said about recordings. `ingest` and `metrics`
+//! (hidden): extract one recording, or compute its metrics, run by agent sessions in a
+//! child process.
 
 use std::process::ExitCode;
 
 use serde_json::{Value, json};
 use wb_core::config;
 use wb_core::error::{ErrorKind, Result, err};
+use wb_data::metrics;
 use wb_data::store::{self, Outcome, Store};
 
 use crate::cli::GlobalArgs;
@@ -219,4 +221,14 @@ pub async fn ingest(global: &GlobalArgs, recording: &str) -> Result<ExitCode> {
         }
     }
     Ok(ExitCode::SUCCESS)
+}
+
+pub fn metrics(global: &GlobalArgs, recording: &str) -> Result<()> {
+    let cfg = config::load(&global.overrides())?;
+    match metrics::run(&Store::for_config(&cfg), recording)? {
+        metrics::Outcome::Computed(s) => ui::ok(format!("{recording}: {}", s.note())),
+        metrics::Outcome::UpToDate => ui::ok(format!("{recording}: metrics already computed")),
+        metrics::Outcome::Busy => ui::ok(format!("{recording}: another session is writing it")),
+    }
+    Ok(())
 }

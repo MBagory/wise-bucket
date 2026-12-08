@@ -6,7 +6,9 @@
 //! place waits until it has not changed for a few seconds. Each recording is handed to
 //! a child process (`nice -n 10 wisebucket ingest <root:path>`), one at a time and
 //! newest first: a decoder crash stays in the child, and the child's lock keeps two
-//! sessions from extracting the same file.
+//! sessions from extracting the same file. Once nothing waits for extraction, the
+//! metrics of recordings whose phases changed are computed the same way
+//! (`wisebucket metrics <root:path>`, ADR 0041).
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -233,6 +235,7 @@ async fn pass(
             .is_some_and(|r| ready.contains(&r.join(&c.path)))
     };
     let mut tried = HashSet::new();
+    let mut tried_metrics = HashSet::new();
     loop {
         let now_paused = store.paused();
         if now_paused != std::mem::replace(paused, now_paused) {
@@ -251,10 +254,25 @@ async fn pass(
             .chain(store.pending(Duration::ZERO).into_iter().filter(is_ready))
             .find(|c| !tried.contains(&store::recording_id(c)))
         else {
-            break;
+            // A new extraction always comes first: one metrics job, then look again.
+            let context = store.context().unwrap_or_default();
+            let Some((recording, dir, phases)) = store
+                .metrics_pending(&context)
+                .into_iter()
+                .find(|(r, ..)| !tried_metrics.contains(r))
+            else {
+                break;
+            };
+            tried_metrics.insert(recording.clone());
+            if let Some(failure) = child(overrides, "metrics", &recording).await {
+                let _ = wb_data::metrics::record_failure(&dir, &phases, &failure);
+            }
+            continue;
         };
         tried.insert(store::recording_id(&next));
-        extract(overrides, &store, &next).await;
+        if let Some(failure) = child(overrides, "ingest", &store::recording_id(&next)).await {
+            let _ = store.record_failure(&next, &failure);
+        }
     }
 
     // What is left is still being written: look again once the oldest has settled.
@@ -289,13 +307,17 @@ fn child_args(overrides: &Overrides) -> Vec<String> {
     args
 }
 
-async fn extract(overrides: &Overrides, store: &Store, candidate: &Candidate) {
-    let reference = store::recording_id(candidate);
-    let Ok(exe) = std::env::current_exe() else {
-        return;
+/// Runs `wisebucket <command> <recording>` in a low-priority child. Returns the failure
+/// to record when the child crashed or was stopped (it records ordinary failures itself).
+async fn child(overrides: &Overrides, command: &str, reference: &str) -> Option<String> {
+    let what = if command == "ingest" {
+        "extraction"
+    } else {
+        "metrics"
     };
+    let exe = std::env::current_exe().ok()?;
     let mut args: Vec<String> = child_args(overrides);
-    args.extend(["ingest".to_string(), reference.clone()]);
+    args.extend([command.to_string(), reference.to_string()]);
     // Low priority, so the agent's own work stays responsive.
     let nice = PathBuf::from("/usr/bin/nice");
     let mut cmd = if nice.is_file() {
@@ -310,41 +332,38 @@ async fn extract(overrides: &Overrides, store: &Store, candidate: &Candidate) {
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    tracing::info!(recording = %reference, "extracting");
+    tracing::info!(recording = %reference, command, "starting");
     let child = match cmd.spawn() {
         Ok(c) => c,
         Err(e) => {
-            tracing::warn!(error = %e, "cannot start extraction");
-            return;
+            tracing::warn!(error = %e, command, "cannot start the child");
+            return None;
         }
     };
     match tokio::time::timeout(EXTRACTION_TIMEOUT, child.wait_with_output()).await {
         Ok(Ok(out)) if out.status.success() => {
-            let outcome = report(&String::from_utf8_lossy(&out.stderr), &reference);
-            tracing::info!(recording = %reference, %outcome, "extraction finished");
+            let outcome = report(&String::from_utf8_lossy(&out.stderr), reference);
+            tracing::info!(recording = %reference, command, %outcome, "finished");
+            None
         }
         Ok(Ok(out)) => {
             let stderr = String::from_utf8_lossy(&out.stderr);
-            let error = report(&stderr, &reference);
-            tracing::warn!(recording = %reference, %error, "extraction failed");
+            let error = report(&stderr, reference);
+            tracing::warn!(recording = %reference, command, %error, "failed");
             let message = stderr.trim().lines().rev().take(20).collect::<Vec<_>>();
             let message = message.into_iter().rev().collect::<Vec<_>>().join("\n");
-            // The child records ordinary failures itself; this covers crashes.
-            let _ = store.record_failure(
-                candidate,
-                &format!("extraction stopped ({}): {message}", out.status),
-            );
+            Some(format!("{what} stopped ({}): {message}", out.status))
         }
-        Ok(Err(e)) => tracing::warn!(error = %e, "extraction process failed"),
+        Ok(Err(e)) => {
+            tracing::warn!(error = %e, command, "child process failed");
+            None
+        }
         Err(_) => {
-            tracing::warn!(recording = %reference, "extraction timed out");
-            let _ = store.record_failure(
-                candidate,
-                &format!(
-                    "extraction took longer than {} minutes and was stopped",
-                    EXTRACTION_TIMEOUT.as_secs() / 60
-                ),
-            );
+            tracing::warn!(recording = %reference, command, "timed out");
+            Some(format!(
+                "{what} took longer than {} minutes and was stopped",
+                EXTRACTION_TIMEOUT.as_secs() / 60
+            ))
         }
     }
 }

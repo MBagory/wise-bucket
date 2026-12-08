@@ -38,7 +38,7 @@ pub const TABLES: &[TableDoc] = &[
             "start" "timestamp" "First `t` over all streams; for ULog, the log header's start time; for ArduPilot, its first timed record (the UTC time of boot is `boot_utc` in `properties`)",
             "end" "timestamp" "Last `t` over all streams",
             "streams" "int" "Number of streams extracted",
-            "notes" "text" "What to look at first: warnings and errors logged (counted per level, with the first message), ULog logger dropouts and crash dumps, remarks about the extraction (a file cut or damaged, the records kept in the stream `raw`, by kind), and the extraction checks: gaps in periodic streams (an interval over 5× the median and over 1 s), periodic streams that stop early, `t` going backwards in a periodic stream, and streams whose every float column is constant or empty (details in `streams.notes`). The checks are heuristics: verify with SQL. Then the events, counted per kind with their first names (`events (table events): 4 mode (MANUAL, POSCTL…)`): query `events` only for recordings that list them. No note means none of these",
+            "notes" "text" "What to look at first: warnings and errors logged (counted per level, with the first message), ULog logger dropouts and crash dumps, remarks about the extraction (a file cut or damaged, the records kept in the stream `raw`, by kind), and the extraction checks: gaps in periodic streams (an interval over 5× the median and over 1 s), periodic streams that stop early, `t` going backwards in a periodic stream, and streams whose every float column is constant or empty (details in `streams.notes`). The checks are heuristics: verify with SQL. Then the events, counted per kind with their first names (`events (table events): 4 mode (MANUAL, POSCTL…)`), and the metrics (`metrics (table metrics): 210 fields, whole log and 9 phases; catch22 on 64 (skipped: …)`, or `metrics pending` while they are computed): query `events` and `metrics` only for recordings that list them. No note means none of these",
         ],
     },
     TableDoc {
@@ -81,6 +81,23 @@ pub const TABLES: &[TableDoc] = &[
         ],
     },
     TableDoc {
+        name: "metrics",
+        description: "Precomputed statistics of every numeric field of every stream (not `t`, `t_sensor`, `message_bytes`, `raw` or time stamps), for the whole log (`kind` null) and each phase of `events`, so peers and phases compare in one short query. Sorted by recording, stream, field, kind and start.",
+        columns: cols![
+            "recording" "text" "`root:path`",
+            "stream" "text" "Stream name",
+            "field" "text" "Column, dotted as in `stream()`",
+            "kind, event" "text" "The phase, as in `events`; null for the whole log",
+            "start, end" "timestamp" "The phase's (or the recording's) bounds",
+            "n" "bigint" "Finite values in the scope",
+            "rate_hz, dt_median, gap_max" "double" "Values per second; median and longest interval between values, in seconds",
+            "min, max, mean, std, p05, p25, p50, p75, p95, p99" "double" "Statistics of the values (`std`: sample; quantiles exact, linear between ranks)",
+            "evenly_sampled" "boolean" "99% of the intervals within 10% of the median, none over 5 medians",
+            "mode_5 … dfa" "double" "The 22 catch22 features (`docs/decisions/0038`), on evenly sampled float fields with 100 values or more; null where a feature is undefined. Timescales (`acf_timescale`, `acf_first_min`, `ami_timescale`, `whiten_timescale`, `outlier_timing_*`…) are in samples: × `dt_median` for seconds; `median_freq` is in radians per sample",
+            "catch22_skipped" "text" "Why the features are null: `integer values`, `fewer than 100 values`, `constant`, `uneven sampling: …`",
+        ],
+    },
+    TableDoc {
         name: "stream('<name>' [, '<recording LIKE pattern>'])",
         description: "Table function: the rows of one stream across all recordings (or those whose `recording` matches the LIKE pattern). Columns are the union over recordings; missing ones are null.",
         columns: cols![
@@ -97,6 +114,7 @@ pub const TABLES: &[TableDoc] = &[
 /// dialect and schema (ADR 0036).
 pub const RECIPES: &str = r#"- Gaps (in seconds): SELECT t, (CAST(lead(t) OVER (ORDER BY t) AS BIGINT) - CAST(t AS BIGINT)) / 1e9 AS gap_s FROM stream('/scan') WHERE recording = 'bags:run3' ORDER BY gap_s DESC NULLS LAST LIMIT 10
 - Plot (about 150 bins, width = (end - start) / 150 from streams): SELECT date_bin(INTERVAL '1 second', t) AS t, min("linear_acceleration.z") AS lo, avg("linear_acceleration.z") AS mean, max("linear_acceleration.z") AS hi FROM stream('/imu') WHERE recording = 'bags:run3' GROUP BY 1 ORDER BY 1
+- Per phase (seconds since its event): SELECT e.event, (CAST(s.t AS BIGINT) - CAST(e.start AS BIGINT)) / 1e9 AS since_s, s."linear_acceleration.z" FROM events e JOIN stream('/imu') s ON s.recording = e.recording AND s.t >= e.start AND s.t < e."end" WHERE e.recording = 'bags:run3' AND e.kind = 'mode' ORDER BY s.t
 - Page by time window: SELECT t, "linear_acceleration.z" FROM stream('/imu') WHERE recording = 'bags:run3' AND t >= TIMESTAMP '1970-01-01T00:00:00' AND t < TIMESTAMP '2100-01-01T00:00:00' ORDER BY t"#;
 
 /// The tables, as Markdown (`docs/reference/tables.md`).

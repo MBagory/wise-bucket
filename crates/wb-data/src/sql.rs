@@ -1,7 +1,7 @@
 //! Read-only SQL over the store, run by DataFusion.
 //!
 //! The session sees only what is registered here (`recordings`, `streams`,
-//! `properties`, `events` and the `stream()` table function); DDL, writes and other statements are refused, and
+//! `properties`, `events`, `metrics` and the `stream()` table function); DDL, writes and other statements are refused, and
 //! memory, time and result size are capped. Nothing outside the store is readable.
 
 use std::collections::HashMap;
@@ -30,6 +30,7 @@ use wb_core::error::{ErrorKind, Result, WbError, err};
 
 use crate::columns::{FlatColumn, flat_columns, time_type};
 use crate::events::{self, Phase};
+use crate::metrics;
 use crate::store::{Row, Store};
 use wb_core::context::Context;
 
@@ -252,10 +253,16 @@ pub fn context(store: &Store, notes: &Context) -> datafusion::common::Result<Ses
             })
         })
         .collect();
+    let states: Vec<Option<metrics::State>> = rows
+        .iter()
+        .zip(&phases)
+        .map(|(r, p)| r.dir.as_ref().map(|d| metrics::state(d, p)))
+        .collect();
     ctx.register_table(
         "recordings",
-        Arc::new(recordings_table(&rows, notes, &phases)?),
+        Arc::new(recordings_table(&rows, notes, &phases, &states)?),
     )?;
+    ctx.register_table("metrics", metrics_table(&states)?)?;
     ctx.register_table("streams", Arc::new(streams_table(&rows)?))?;
     ctx.register_table("properties", Arc::new(properties_table(&rows)?))?;
     ctx.register_table("events", Arc::new(events_table(&rows, &phases)?))?;
@@ -325,6 +332,7 @@ fn recordings_table(
     rows: &[Row],
     notes: &Context,
     phases: &[Vec<Phase>],
+    states: &[Option<metrics::State>],
 ) -> datafusion::common::Result<MemTable> {
     let ts = time_type();
     let context = context_map(rows, notes)?;
@@ -375,14 +383,16 @@ fn recordings_table(
                     .map(|r| r.meta.as_ref().map(|m| m.streams.len() as i32))
                     .collect::<Vec<_>>(),
             )),
-            // The events note is made here, so a marked range shows at once.
+            // The events and metrics notes are made here, so a marked range shows at once.
             text(
                 rows.iter()
                     .zip(phases)
-                    .map(|(r, p)| {
+                    .zip(states)
+                    .map(|((r, p), m)| {
                         let mut all: Vec<String> =
                             r.meta.as_ref().map_or_else(Vec::new, |m| m.notes.clone());
                         all.extend(events::note(p));
+                        all.extend(m.as_ref().map(metrics::State::note));
                         (!all.is_empty()).then(|| all.join("; "))
                     })
                     .collect(),
@@ -418,6 +428,35 @@ fn events_table(rows: &[Row], phases: &[Vec<Phase>]) -> datafusion::common::Resu
             text(all.iter().map(|(_, p)| p.notes.clone()).collect()),
         ],
     )
+}
+
+/// The computed metrics files, read only when a query scans them.
+fn metrics_table(
+    states: &[Option<metrics::State>],
+) -> datafusion::common::Result<Arc<dyn TableProvider>> {
+    use datafusion::datasource::file_format::parquet::ParquetFormat;
+    use datafusion::datasource::listing::{
+        ListingOptions, ListingTable, ListingTableConfig, ListingTableUrl,
+    };
+    let schema = metrics::schema();
+    let urls = states
+        .iter()
+        .filter_map(|s| match s {
+            Some(metrics::State::Done(_, path)) => {
+                Some(ListingTableUrl::parse(path.to_string_lossy()))
+            }
+            _ => None,
+        })
+        .collect::<datafusion::common::Result<Vec<_>>>()?;
+    if urls.is_empty() {
+        return Ok(Arc::new(MemTable::try_new(schema, vec![vec![]])?));
+    }
+    let config = ListingTableConfig::new_with_multi_paths(urls)
+        .with_listing_options(
+            ListingOptions::new(Arc::new(ParquetFormat::default())).with_file_extension(".parquet"),
+        )
+        .with_schema(schema);
+    Ok(Arc::new(ListingTable::try_new(config)?))
 }
 
 fn streams_table(rows: &[Row]) -> datafusion::common::Result<MemTable> {

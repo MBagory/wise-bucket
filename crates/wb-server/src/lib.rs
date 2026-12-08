@@ -58,6 +58,7 @@ async fn run(cli: Cli) -> Result<ExitCode> {
             remove_events,
         }) => commands::sql::note(g, target, values, events, remove_events),
         Some(Command::Ingest { recording }) => return commands::sql::ingest(g, recording).await,
+        Some(Command::Metrics { recording }) => commands::sql::metrics(g, recording),
         Some(Command::Demo(a)) => commands::demo::run(g, a),
         Some(Command::Docs(cli::DocsCommand::Gen { check, out })) => {
             commands::docs::run(out, *check)
