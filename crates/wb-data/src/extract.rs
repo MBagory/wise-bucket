@@ -100,10 +100,11 @@ pub async fn extract(
         RecordingKind::Nmea0183 => crate::nmea0183::read(path, out).await,
         RecordingKind::Nmea2000 => crate::nmea2000::read(path, out).await,
         RecordingKind::Mdf4 => crate::mdf4::read(path, out).await,
-        RecordingKind::Ros1Bag => Err(err(
-            ErrorKind::RecordingUnreadable,
-            format!("{}: this format is not readable yet", path.display()),
-        )),
+        RecordingKind::Ros1Bag => {
+            let mut topics = Topics::new(out);
+            crate::ros1_bag::read(path, &mut topics)?;
+            topics.finish(out).await
+        }
     }
 }
 
@@ -160,6 +161,8 @@ impl LogTally {
 pub(crate) enum Schema<'a> {
     /// A full `ros2msg` definition.
     Ros2(&'a str),
+    /// A full ROS 1 message definition (`ros1msg`, a bag connection's `message_definition`).
+    Ros1(&'a str),
     /// A protobuf `FileDescriptorSet`.
     Protobuf(&'a [u8]),
     None,
@@ -168,6 +171,8 @@ pub(crate) enum Schema<'a> {
 /// How a topic's payloads are decoded.
 enum Payload {
     Cdr(Decoder),
+    /// ROS 1 serialization.
+    Ros1(crate::ros1::Decoder),
     /// Protobuf or JSON, as rows.
     Rows(JsonRows),
 }
@@ -176,6 +181,7 @@ impl Payload {
     fn push(&mut self, payload: &[u8]) -> Result<bool, String> {
         match self {
             Self::Cdr(d) => d.push(payload),
+            Self::Ros1(d) => Ok(d.push(payload)),
             Self::Rows(r) => r.push(payload),
         }
     }
@@ -183,6 +189,7 @@ impl Payload {
     fn take(&mut self) -> Result<Decoded, String> {
         match self {
             Self::Cdr(d) => Ok(d.take(BATCH)),
+            Self::Ros1(d) => Ok(d.take()),
             Self::Rows(r) => Ok(Decoded {
                 fields: r.take()?,
                 sensor_time: None,
@@ -193,6 +200,7 @@ impl Payload {
     fn failures(&self) -> (u64, Option<&str>) {
         match self {
             Self::Cdr(d) => (d.failures, d.first_error.as_deref()),
+            Self::Ros1(d) => (d.failures, d.first_error.as_deref()),
             Self::Rows(r) => (r.failures, r.first_error.as_deref()),
         }
     }
@@ -237,8 +245,9 @@ struct Topic {
     raw: Option<Vec<Option<Vec<u8>>>>,
     raw_len: usize,
     raw_left_out: u64,
-    /// For ROS 2 log topics (`rcl_interfaces/msg/Log`): their warnings and errors.
-    log: Option<LogTally>,
+    /// For log topics (ROS 2 `rcl_interfaces/msg/Log`, ROS 1 `rosgraph_msgs/Log`): their
+    /// warnings and errors, and the levels of FATAL, ERROR and WARN.
+    log: Option<(LogTally, [u8; 3])>,
 }
 
 /// The topics of a message-based recording, decoded a batch at a time.
@@ -252,6 +261,8 @@ pub(crate) struct Topics {
     /// Messages read so far, and those the decoder rejected.
     messages: u64,
     rejected: RawRecords,
+    /// Remarks about the whole recording.
+    notes: Vec<String>,
 }
 
 impl Topics {
@@ -264,6 +275,7 @@ impl Topics {
             properties: Vec::new(),
             messages: 0,
             rejected: RawRecords::default(),
+            notes: Vec::new(),
         }
     }
 
@@ -272,6 +284,11 @@ impl Topics {
         if !self.properties.iter().any(|(k, _)| *k == key) {
             self.properties.push((key, value));
         }
+    }
+
+    /// Adds a remark about the whole recording.
+    pub fn note(&mut self, note: String) {
+        self.notes.push(note);
     }
 
     /// Finds or creates the stream of `topic` with message type `type_`.
@@ -317,6 +334,26 @@ impl Topics {
             }
         } else if encoding.eq_ignore_ascii_case("json") {
             Some(Payload::Rows(JsonRows::json()))
+        } else if encoding.eq_ignore_ascii_case("ros1") {
+            match schema {
+                _ if ros2::timing_only(type_) => {
+                    sink.note("payload not decoded: images, point clouds and maps keep their timing and size only");
+                    None
+                }
+                Schema::Ros1(d) if !d.trim().is_empty() => {
+                    match crate::ros1::Decoder::new(type_, d) {
+                        Ok(d) => Some(Payload::Ros1(d)),
+                        Err(e) => {
+                            sink.note(format!("payload not decoded: unusable definition: {e}"));
+                            None
+                        }
+                    }
+                }
+                _ => {
+                    sink.note("payload not decoded: the recording has no definition for this type");
+                    None
+                }
+            }
         } else if !encoding.eq_ignore_ascii_case("cdr") {
             sink.note(format!(
                 "payload not decoded: the {encoding} encoding is not supported yet"
@@ -351,8 +388,14 @@ impl Topics {
             }
         };
         sink.meta.decoded = decoder.is_some();
-        let log = (decoder.is_some() && ros2::short_name(type_) == "rcl_interfaces/Log")
-            .then(LogTally::default);
+        let levels = match ros2::short_name(type_).as_str() {
+            "rcl_interfaces/Log" => Some([50, 40, 30]),
+            "rosgraph_msgs/Log" => Some([16, 8, 4]),
+            _ => None,
+        };
+        let log = levels
+            .filter(|_| decoder.is_some())
+            .map(|l| (LogTally::default(), l));
         self.topics.push(Topic {
             sink,
             decoder,
@@ -438,8 +481,8 @@ impl Topics {
                 dropped.join(", ")
             ));
         }
-        if let Some(tally) = topic.log.as_mut() {
-            tally_ros_log(tally, &batch);
+        if let Some((tally, levels)) = topic.log.as_mut() {
+            tally_ros_log(tally, *levels, &batch);
         }
         let batch = match payloads {
             Some(p) => raw::with_raw(
@@ -457,12 +500,18 @@ impl Topics {
         }
         let raw_index = self.topics.len();
         let mut streams = Vec::new();
-        let mut notes = Vec::new();
+        let mut notes = self.notes;
+        // ROS 1 `/rosout_agg` repeats `/rosout`: counted only without it.
+        let rosout = self
+            .topics
+            .iter()
+            .any(|t| t.log.is_some() && t.sink.meta.name == "/rosout");
         for mut topic in self.topics {
             if let Some(note) = topic
                 .log
                 .as_ref()
-                .and_then(|l| l.note(&topic.sink.meta.name))
+                .filter(|_| !(rosout && topic.sink.meta.name == "/rosout_agg"))
+                .and_then(|(l, _)| l.note(&topic.sink.meta.name))
             {
                 notes.push(note);
             }
@@ -497,8 +546,13 @@ impl Topics {
     }
 }
 
-/// Counts the WARN, ERROR and FATAL messages of a decoded `rcl_interfaces/msg/Log` batch.
-fn tally_ros_log(tally: &mut LogTally, batch: &datafusion::arrow::array::RecordBatch) {
+/// Counts the WARN, ERROR and FATAL messages of a decoded log batch (ROS 2
+/// `rcl_interfaces/msg/Log`, ROS 1 `rosgraph_msgs/Log`), from their levels.
+fn tally_ros_log(
+    tally: &mut LogTally,
+    [fatal, error, warn]: [u8; 3],
+    batch: &datafusion::arrow::array::RecordBatch,
+) {
     let column =
         |name: &str, ty: &DataType| batch.column_by_name(name).and_then(|c| cast(c, ty).ok());
     let (Some(levels), Some(msgs)) = (
@@ -510,9 +564,9 @@ fn tally_ros_log(tally: &mut LogTally, batch: &datafusion::arrow::array::RecordB
     let (levels, msgs) = (levels.as_primitive::<UInt8Type>(), msgs.as_string::<i32>());
     for i in 0..levels.len() {
         let (rank, name) = match levels.value(i) {
-            50.. => (0, "FATAL"),
-            40.. => (1, "ERROR"),
-            30.. => (2, "WARN"),
+            l if l >= fatal => (0, "FATAL"),
+            l if l >= error => (1, "ERROR"),
+            l if l >= warn => (2, "WARN"),
             _ => continue,
         };
         let msg = if msgs.is_null(i) { "" } else { msgs.value(i) };

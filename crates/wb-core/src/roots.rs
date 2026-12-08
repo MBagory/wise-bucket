@@ -296,7 +296,7 @@ pub enum RecordingKind {
     Nmea0183,
     /// An NMEA 2000 capture in canboat's PLAIN/FAST text format (`.raw`).
     Nmea2000,
-    /// A ROS 1 bag: recognized, not readable yet.
+    /// A ROS 1 bag (`.bag`, or `.bag.active` when the recorder never closed it).
     Ros1Bag,
     /// An ArduPilot DataFlash log (`.bin`).
     ArdupilotBin,
@@ -311,7 +311,7 @@ pub enum RecordingKind {
 impl RecordingKind {
     /// Whether Wise Bucket can extract this kind into the store.
     pub fn supported(self) -> bool {
-        !matches!(self, Self::Ros1Bag)
+        true
     }
 
     /// Plural label for summaries.
@@ -328,7 +328,7 @@ impl RecordingKind {
             Self::Tlog => "MAVLink tlog",
             Self::Nmea0183 => "NMEA 0183 logs",
             Self::Nmea2000 => "NMEA 2000 captures",
-            Self::Ros1Bag => "ROS 1 bags (not readable yet)",
+            Self::Ros1Bag => "ROS 1 bags",
             Self::ArdupilotBin => "ArduPilot logs",
             Self::CanAsc => "CAN ASC logs",
             Self::CanBlf => "CAN BLF logs",
@@ -571,6 +571,15 @@ fn kind_of(path: &Path) -> Option<RecordingKind> {
         "nmea" => RecordingKind::Nmea0183,
         "raw" if canboat_plain(path) => RecordingKind::Nmea2000,
         "bag" => RecordingKind::Ros1Bag,
+        // A bag `rosbag record` never closed: it crashed, or is still recording.
+        "active"
+            if path
+                .to_string_lossy()
+                .to_ascii_lowercase()
+                .ends_with(".bag.active") =>
+        {
+            RecordingKind::Ros1Bag
+        }
         "blf" => RecordingKind::CanBlf,
         "mf4" => RecordingKind::Mdf4,
         // A DataFlash log starts with its first FMT message: A3 95 80.

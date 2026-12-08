@@ -99,7 +99,7 @@ A recording folder (a *data root*) is a named folder that Wise Bucket may read. 
 | `.nmea` | an NMEA 0183 log (GNSS receivers, marine instruments): every sentence, and one stream per sentence type decoded |
 | `.raw` | an NMEA 2000 capture in canboat's PLAIN format: every frame, and one stream per PGN decoded (only when its first line is such a frame) |
 | `.csv`, `.jsonl` / `.ndjson`, `.parquet`, `.arrow` / `.feather` / `.ipc` | a table |
-| `.bag` | a ROS 1 bag: listed, not readable yet |
+| `.bag`, `.bag.active` | a ROS 1 bag (`.bag.active`: one `rosbag record` never closed): one stream per topic |
 | `.mf4` | an ASAM MDF4 measurement file (CANape, INCA, test benches, data loggers): one stream per channel group |
 
 ```sh
@@ -185,18 +185,20 @@ Each recording has a **status**:
 | `failed` | Could not be read; `error` says why. Retried when the file changes |
 | `paused` | Waiting for free disk space |
 | `missing` | The file is gone; its data stays queryable |
-| `unsupported` | A format Wise Bucket cannot read yet (ROS 1 bags) |
+| `unsupported` | A format Wise Bucket cannot read yet |
 
 ### What gets extracted
 
-Every recording becomes one or more **streams**: the topics of a ROS 2 bag or MCAP file, the messages of a ULog file, a MAVLink telemetry log or an ArduPilot log, or a single `table` for CSV, JSON Lines, Parquet and Arrow files. Each stream is a table with:
+Every recording becomes one or more **streams**: the topics of a ROS 1 or ROS 2 bag or MCAP file, the messages of a ULog file, a MAVLink telemetry log or an ArduPilot log, or a single `table` for CSV, JSON Lines, Parquet and Arrow files. Each stream is a table with:
 
 - **`t`**, a nanosecond timestamp: the receive time for bags and MCAP, `timestamp` for ULog (time since boot, so it shows as a date near 1970; in seconds: `date_part('epoch', t)`; a ULog recording starts at its header's time), the record time for a MAVLink telemetry log, `TimeUS` for an ArduPilot log, plus the UTC time of boot when the log has a GPS fix (time since boot without one, shown near 1970), the frame time for a CAN log, the start time plus the time master for an MDF4 file, or the time column of a table.
-- **`t_sensor`**, the message's own `header.stamp`, when a ROS 2 message has one.
+- **`t_sensor`**, the message's own `header.stamp`, when a ROS message has one.
 - **`message_bytes`**, the size of each message (bags and MCAP).
 - **The message fields**, nested names joined with dots (`linear_acceleration.z`). Arrays stay arrays.
 
 **ROS 2 messages** are decoded from the definitions stored in the recording. ROS 2 Humble bags (`.db3`) don't store them, so standard types (`std_msgs`, `geometry_msgs`, `sensor_msgs`, `nav_msgs`, `diagnostic_msgs`, `trajectory_msgs`, `tf2_msgs`, `/rosout`) are decoded from definitions bundled with Wise Bucket. Other custom types in Humble bags keep their timing and sizes only. Each topic's QoS is in `streams.qos`, in short: `reliable, volatile, depth 10` (` | ` between publishers).
+
+**ROS 1 messages** are decoded from the definitions the bag stores, with [rosbag1](https://github.com/MBagory/rosbag1-rs). `time` and `duration` fields are `secs` and `nsecs` (`header.stamp.secs`), as ROS 1 names them. Bags compressed with bz2 or lz4 are read, and so are bags the recorder never closed (no index) and cut bags, up to their last whole message; a note says so.
 
 **MCAP protobuf and JSON messages** are decoded with the schema the file stores (protobuf) or as they are (JSON): one column per field, named as in the `.proto` file; nested messages are structs (`inner.label`), repeated fields are arrays, enums are their names, and `bytes` fields are their length in bytes, so images and point clouds keep their sizes only.
 
@@ -224,7 +226,7 @@ Every recording becomes one or more **streams**: the topics of a ROS 2 bag or MC
 
 **Facts about a recording** go to the `properties` table: the info of ULog files (`ver_hw` board, `ver_sw` firmware, `sys_name`, `time_ref_utc`…) the metadata records of MCAP files, as `<record>.<key>`, their writer (`mcap.profile`, `mcap.library`) and channel metadata (`<topic>.<key>`, the QoS left out), what a rosbag2 bag says of itself in `metadata.yaml` and its SQLite file (`rosbag2.version`, `rosbag2.storage_identifier`, `rosbag2.ros_distro`…), the writer and key-value metadata of a Parquet file (`parquet.created_by`, `parquet.<key>`), and the `VER` record of ArduPilot logs, as `VER.<field>`, with `firmware`, the first `MSG` that names it. The `rosbag2` summary record is left out.
 
-**Notes** point to what to look at. `recordings.notes` counts the warnings and errors logged by ULog (`logged_messages`), ROS 2 `/rosout` (WARN or worse) and MAVLink `STATUSTEXT` (WARNING or worse), and quotes the first error, or the first warning when there is none: `4 ERROR log messages (stream logged_messages), first: "[sensors] no barometer found on /dev/baro0 (2)"`. It also reports ULog logger dropouts, crash dumps, ArduPilot error codes (`ERR`), CAN error frames, NMEA 2000 fast-packet frames that end up in no message (frames missing or repeated) and the frames or messages canboat refuses, the records kept in the stream `raw`, by kind, and a file cut or damaged; no note means none of these. `streams.notes` flags ULog timestamps that are not set (0) and a time that never changes in a message stream.
+**Notes** point to what to look at. `recordings.notes` counts the warnings and errors logged by ULog (`logged_messages`), ROS `/rosout` (WARN or worse; ROS 1 `/rosout_agg` only without `/rosout`) and MAVLink `STATUSTEXT` (WARNING or worse), and quotes the first error, or the first warning when there is none: `4 ERROR log messages (stream logged_messages), first: "[sensors] no barometer found on /dev/baro0 (2)"`. It also reports ULog logger dropouts, crash dumps, ArduPilot error codes (`ERR`), CAN error frames, NMEA 2000 fast-packet frames that end up in no message (frames missing or repeated) and the frames or messages canboat refuses, the records kept in the stream `raw`, by kind, and a file cut or damaged; no note means none of these. `streams.notes` flags ULog timestamps that are not set (0) and a time that never changes in a message stream.
 
 **Tables** need a time column. Wise Bucket uses the first timestamp column, else a column named `time`, `timestamp`, `t` or `stamp` (any case), whose unit comes from a `_s`, `_ms`, `_us` or `_ns` suffix (seconds by default). The stream's `notes` say which column was used. Without one, `t` is empty.
 

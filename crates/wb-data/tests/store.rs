@@ -235,6 +235,124 @@ struct Fixture {
     store: Store,
 }
 
+/// A ROS 1 record: header fields, then data.
+fn ros1_record(fields: &[(&str, &[u8])], data: &[u8]) -> Vec<u8> {
+    let mut header = Vec::new();
+    for (name, value) in fields {
+        header.extend_from_slice(&((name.len() + 1 + value.len()) as u32).to_le_bytes());
+        header.extend_from_slice(name.as_bytes());
+        header.push(b'=');
+        header.extend_from_slice(value);
+    }
+    let mut r = (header.len() as u32).to_le_bytes().to_vec();
+    r.extend_from_slice(&header);
+    r.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    r.extend_from_slice(data);
+    r
+}
+
+/// A ROS 1 bag, never closed (no index), in one uncompressed chunk: `/reading`
+/// (`demo/Reading`: a header, a float, a float array, bytes), and the same ERROR logged
+/// on `/rosout` and `/rosout_agg`.
+fn ros1_bag() -> Vec<u8> {
+    const SEP: &str =
+        "================================================================================";
+    let header_def =
+        format!("{SEP}\nMSG: std_msgs/Header\nuint32 seq\ntime stamp\nstring frame_id\n");
+    let reading = format!("Header header\nfloat64 x\nfloat64[] v\nuint8[] blob\n{header_def}");
+    let log = format!(
+        "byte ERROR=8\nHeader header\nbyte level\nstring name\nstring msg\nstring file\nstring function\nuint32 line\nstring[] topics\n{header_def}"
+    );
+    let connection = |id: u32, topic: &str, ty: &str, def: &str| {
+        let h = ros1_record(
+            &[
+                ("topic", topic.as_bytes()),
+                ("type", ty.as_bytes()),
+                ("md5sum", b"*"),
+                ("message_definition", def.as_bytes()),
+                ("callerid", b"/node"),
+            ],
+            &[],
+        );
+        ros1_record(
+            &[
+                ("op", &[7]),
+                ("conn", &id.to_le_bytes()),
+                ("topic", topic.as_bytes()),
+            ],
+            &h[4..h.len() - 4],
+        )
+    };
+    let message = |conn: u32, secs: u32, payload: &[u8]| {
+        let time = u64::from(secs).to_le_bytes();
+        ros1_record(
+            &[("op", &[2]), ("conn", &conn.to_le_bytes()), ("time", &time)],
+            payload,
+        )
+    };
+    let text = |s: &str| [&(s.len() as u32).to_le_bytes()[..], s.as_bytes()].concat();
+    // seq, stamp (secs, nsecs), frame_id.
+    let header = |secs: u32| {
+        [
+            &7u32.to_le_bytes()[..],
+            &secs.to_le_bytes(),
+            &5u32.to_le_bytes(),
+            &text("base"),
+        ]
+        .concat()
+    };
+    let mut chunk = connection(0, "/reading", "demo/Reading", &reading);
+    chunk.extend(connection(1, "/rosout", "rosgraph_msgs/Log", &log));
+    chunk.extend(connection(2, "/rosout_agg", "rosgraph_msgs/Log", &log));
+    for i in 0..3u32 {
+        let payload = [
+            header(100 + i),
+            f64::from(i).mul_add(0.5, 1.0).to_le_bytes().to_vec(),
+            [
+                &2u32.to_le_bytes()[..],
+                &f64::from(i).to_le_bytes(),
+                &(-1.0f64).to_le_bytes(),
+            ]
+            .concat(),
+            [&2u32.to_le_bytes()[..], &[9, 8]].concat(),
+        ]
+        .concat();
+        chunk.extend(message(0, 1000 + i, &payload));
+    }
+    let log_msg = [
+        header(101),
+        vec![8],
+        text("/node"),
+        text("lost link"),
+        text("n.py"),
+        text("run"),
+        42u32.to_le_bytes().to_vec(),
+        0u32.to_le_bytes().to_vec(),
+    ]
+    .concat();
+    chunk.extend(message(1, 1001, &log_msg));
+    chunk.extend(message(2, 1001, &log_msg));
+    let mut bag = b"#ROSBAG V2.0\n".to_vec();
+    bag.extend(ros1_record(
+        &[
+            ("op", &[3]),
+            ("index_pos", &[0; 8]),
+            ("conn_count", &[0; 4]),
+            ("chunk_count", &[0; 4]),
+        ],
+        &[],
+    ));
+    bag.extend(ros1_record(
+        &[
+            ("op", &[5]),
+            ("compression", b"none"),
+            ("size", &(chunk.len() as u32).to_le_bytes()),
+        ],
+        &chunk,
+    ));
+    bag
+}
+
 fn fixture() -> Fixture {
     let dir = tempfile::tempdir().unwrap();
     let bags = dir.path().join("bags");
@@ -298,7 +416,10 @@ fn fixture() -> Fixture {
     .unwrap();
     ipc.write(&batch).unwrap();
     ipc.finish().unwrap();
-    std::fs::write(bags.join("old.bag"), "#ROSBAG V2.0\n").unwrap();
+    let bag = ros1_bag();
+    std::fs::write(bags.join("old.bag"), &bag).unwrap();
+    // The same bag, never closed and cut inside its last message.
+    std::fs::write(bags.join("crashed.bag.active"), &bag[..bag.len() - 3]).unwrap();
     std::fs::write(bags.join("corrupt.mcap"), "this is not an MCAP file").unwrap();
 
     let root = Root {
@@ -405,7 +526,35 @@ async fn every_format_is_extracted_and_queryable() {
     };
     assert_eq!(status("run1.mcap"), "done");
     assert_eq!(status("jazzy"), "done");
-    assert_eq!(status("old.bag"), "unsupported");
+    assert_eq!(status("old.bag"), "done");
+    assert_eq!(status("crashed.bag.active"), "done");
+
+    // ROS 1: values, header.stamp as t_sensor, the log counted once, a cut bag's note.
+    let rows = q(
+        &f,
+        "SELECT CAST(t AS BIGINT) AS t, CAST(t_sensor AS BIGINT) AS t_sensor, x, v, blob, \"header.frame_id\" AS frame, \"header.stamp.nsecs\" AS nsecs \
+         FROM stream('/reading', 'bags:old.bag') ORDER BY t",
+    )
+    .await;
+    assert_eq!(rows.len(), 3);
+    assert_eq!(
+        rows[1],
+        json!({"t": 1_001_000_000_000i64, "t_sensor": 101_000_000_005i64, "x": 1.5, "v": [1.0, -1.0], "blob": [9, 8], "frame": "base", "nsecs": 5})
+    );
+    let notes = q(
+        &f,
+        "SELECT recording, notes FROM recordings WHERE kind = 'ros1_bag' ORDER BY 1",
+    )
+    .await;
+    let note = |i: usize| notes[i]["notes"].to_string();
+    assert!(note(0).contains("ends mid-record"), "{}", note(0));
+    assert!(
+        note(1).contains("1 ERROR log messages (stream /rosout)")
+            && !note(1).contains("/rosout_agg"),
+        "{}",
+        note(1)
+    );
+    assert!(note(1).contains("never closed"), "{}", note(1));
     assert_eq!(status("corrupt.mcap"), "failed");
 
     // What the engineer said: for each key, the most specific target wins.

@@ -45,7 +45,7 @@ Posts with a demo and a concrete finding get noticed; text-only announcements do
 
 Nothing is posted from 2026-12-21 to 2027-01-01. Directories move ahead of the study: their reach is passive and grows with time.
 
-**Risk:** many marine robots still run ROS 1, and ROS 1 bags are `unsupported`. The decoder is planned as its own crate ([spike](../spikes/ros1-reuse.md)); if marine contacts answer with ROS 1 bags, it becomes the next product step.
+**ROS 1:** many marine robots still run ROS 1; ROS 1 bags are read since 0.4.0, with [rosbag1](https://github.com/MBagory/rosbag1-rs) ([ADR 0042](../decisions/0042-ros-1-with-rosbag1.md)).
 
 ### Step 2: Marine wave
 
