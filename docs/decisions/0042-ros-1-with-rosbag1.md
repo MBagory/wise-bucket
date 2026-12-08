@@ -8,7 +8,7 @@ ROS 1 bags were listed as `unsupported`, and ROS 1 channels in MCAP kept their t
 
 ## Decision
 
-- ROS 1 bags (`.bag`, and `.bag.active`) are read with [rosbag1](https://github.com/MBagory/rosbag1-rs), our own crate ([0037](0037-own-crates-as-git-dependencies.md)), tested against ROS Noetic's own deserializer.
+- ROS 1 bags (`.bag`, and `.bag.active`) are read with [rosbag1](https://github.com/MBagory/rosbag1-rs), our own crate ([0037](0037-own-crates-as-git-dependencies.md)), tested against ROS Noetic's own deserializer. ROS 1 channels in MCAP (`ros1msg` schemas) are decoded the same way.
 - Bags are read in file order, without their index: a bag never closed and a cut bag give their messages up to the last whole one, with a note.
 - Messages map to Arrow like ROS 2 ones (structs, every array a list), with ROS 1's types: `byte` is Int8, `char` UInt8, `time` and `duration` are structs of `secs` and `nsecs` (`uint32` and `int32`). `t_sensor` is `header.stamp`, `t` the receive time.
 - `rosgraph_msgs/Log` streams count WARN, ERROR and FATAL in `recordings.notes`; `/rosout_agg` repeats `/rosout`, so it is counted only without it.

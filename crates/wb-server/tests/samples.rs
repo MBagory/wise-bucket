@@ -26,6 +26,7 @@ fn cache_dir() -> PathBuf {
 const SIGNATURES: &[(&str, &[u8])] = &[
     ("metadata.yaml", b"rosbag2_bagfile_information:"),
     (".mcap", b"\x89MCAP0\r\n"),
+    (".bag", b"#ROSBAG V2.0\n"),
     (".db3", b"SQLite format 3\0"),
     (".ulg", b"ULog\x01\x12\x35"),
     (".BIN", b"\xa3\x95"),
@@ -196,6 +197,27 @@ async fn mcap() {
         serde_json::json!([{"key": "example.foo", "value": "bar"}]),
         "{r:#}"
     );
+    s.close().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "network: fetches public samples"]
+async fn ros1_bag() {
+    let (env, _) = check("ros1-bag", "ros1_bag", 4);
+    let s = extracted(&env, 5).await;
+    // The same messages in the three compressions.
+    let r = s
+        .sql(
+            "SELECT recording, count(*) AS n FROM recordings r JOIN streams s USING (recording) \
+             WHERE r.path LIKE 'noetic-multitopic-%' AND s.decoded GROUP BY recording ORDER BY 1",
+        )
+        .await;
+    assert_eq!(r["row_count"], 3, "{r:#}");
+    // demo.mcap's ROS 1 channels are decoded.
+    let r = s
+        .sql("SELECT count(*) AS n FROM stream('/chatter', '%demo.mcap') WHERE data IS NOT NULL")
+        .await;
+    assert!(r["rows"][0]["n"].as_u64() > Some(0), "{r:#}");
     s.close().await;
 }
 
@@ -824,6 +846,7 @@ fn every_format_has_a_test() {
         "ros2-mcap",
         "ros2-db3",
         "mcap",
+        "ros1-bag",
         "ulog",
         "dataflash",
         "tlog",

@@ -38,7 +38,7 @@ The store's disk has less than 10 GB free. Free some space (deleting the store i
 `SELECT stream, decoded, notes FROM streams` says why:
 - **Images, point clouds, maps, video:** only their timing and message sizes are kept, on purpose.
 - **A custom ROS 2 type in a Humble `.db3` bag:** the bag doesn't store the definition, and only standard types are bundled. Recording with MCAP storage (`ros2 bag record -s mcap`) stores the definitions.
-- **ROS 1, protobuf or JSON payloads in MCAP:** not decoded yet; timing and sizes are kept.
+- **MCAP encodings other than ROS 1, ROS 2, protobuf and JSON:** not decoded; timing and sizes are kept.
 
 ### A stream's `t` is 0 or never changes
 

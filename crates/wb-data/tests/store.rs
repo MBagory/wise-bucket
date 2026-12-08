@@ -420,6 +420,23 @@ fn fixture() -> Fixture {
     std::fs::write(bags.join("old.bag"), &bag).unwrap();
     // The same bag, never closed and cut inside its last message.
     std::fs::write(bags.join("crashed.bag.active"), &bag[..bag.len() - 3]).unwrap();
+    // ROS 1 in MCAP: a `ros1msg` schema.
+    let mut w = mcap::Writer::new(std::fs::File::create(bags.join("ros1.mcap")).unwrap()).unwrap();
+    let schema = w
+        .add_schema("std_msgs/String", "ros1msg", b"string data")
+        .unwrap();
+    let ch = w
+        .add_channel(schema, "/chatter", "ros1", &BTreeMap::new())
+        .unwrap();
+    let header = |seq| mcap::records::MessageHeader {
+        channel_id: ch,
+        sequence: seq,
+        log_time: T0 as u64,
+        publish_time: T0 as u64,
+    };
+    w.write_to_known_channel(&header(1), b"\x05\0\0\0hello")
+        .unwrap();
+    w.finish().unwrap();
     std::fs::write(bags.join("corrupt.mcap"), "this is not an MCAP file").unwrap();
 
     let root = Root {
@@ -556,6 +573,8 @@ async fn every_format_is_extracted_and_queryable() {
     );
     assert!(note(1).contains("never closed"), "{}", note(1));
     assert_eq!(status("corrupt.mcap"), "failed");
+    let r = one(&f, "SELECT data FROM stream('/chatter', 'bags:ros1.mcap')").await;
+    assert_eq!(r, json!({"data": "hello"}));
 
     // What the engineer said: for each key, the most specific target wins.
     let rows = q(

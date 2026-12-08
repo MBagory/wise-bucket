@@ -135,6 +135,63 @@ pub const FORMATS: &[Format] = &[
         }],
     },
     Format {
+        key: "ros1-bag",
+        description: "ROS 1 bags (demo, and one bag in three compressions) and a ROS 1 MCAP",
+        license: "MIT",
+        files: &[
+            SampleFile {
+                path: "demo.bag",
+                url: lfs!(
+                    "foxglove/mcap",
+                    "60e73f4b4ec065c26324d71b57dfb53085008528",
+                    "testdata/bags/demo.bag"
+                ),
+                size: 5295,
+                sha256: "7792eacb1f0e8f7b7123ce127a1115c818f1826244cd7239f538da6133f65568",
+            },
+            SampleFile {
+                path: "noetic-multitopic-none.bag",
+                url: lfs!(
+                    "foxglove/mcap",
+                    "60e73f4b4ec065c26324d71b57dfb53085008528",
+                    "testdata/bags/generated/noetic-multitopic-none.bag"
+                ),
+                size: 5482,
+                sha256: "a5a7acb5f8af7c5d1bbfe2a4dbc2b3e411abc83284019c0c63c570a49f8d9f1e",
+            },
+            SampleFile {
+                path: "noetic-multitopic-lz4.bag",
+                url: lfs!(
+                    "foxglove/mcap",
+                    "60e73f4b4ec065c26324d71b57dfb53085008528",
+                    "testdata/bags/generated/noetic-multitopic-lz4.bag"
+                ),
+                size: 5381,
+                sha256: "2399908bc2ad38b59e3f400511d397acac4078b440dd73a0e62fd1c002a0b5ef",
+            },
+            SampleFile {
+                path: "noetic-multitopic-bz2.bag",
+                url: lfs!(
+                    "foxglove/mcap",
+                    "60e73f4b4ec065c26324d71b57dfb53085008528",
+                    "testdata/bags/generated/noetic-multitopic-bz2.bag"
+                ),
+                size: 5349,
+                sha256: "fe84b3c9d29b1755795d4df9474975064e25cfe66a0717b55fbf88583b3c67a8",
+            },
+            SampleFile {
+                path: "demo.mcap",
+                url: lfs!(
+                    "foxglove/mcap",
+                    "60e73f4b4ec065c26324d71b57dfb53085008528",
+                    "testdata/mcap/demo.mcap"
+                ),
+                size: 990,
+                sha256: "b90a0af442bfc6aaf31d7ae0a361f04d2a4eecca7168f9917391b74697af5c8c",
+            },
+        ],
+    },
+    Format {
         key: "ulog",
         description: "PX4 ULog, six logs from pyulog's tests (peers for comparisons)",
         license: "BSD-3-Clause",

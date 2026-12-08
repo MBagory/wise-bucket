@@ -61,7 +61,7 @@ Run this once per machine:
 $ wisebucket setup
 Wise Bucket setup
 ✔ state directory: ~/.local/share/wisebucket
-? Add a folder containing recordings (ROS 2 bags, MCAP, ULog, CSV…)? › yes
+? Add a folder containing recordings (ROS 1 and ROS 2 bags, MCAP, ULog, CSV…)? › yes
   Folder path › ~/robot-logs/bags
   Short name › bags
   Hardware these recordings come from (robot, vehicle…; optional) › rover-b
@@ -90,7 +90,7 @@ A recording folder (a *data root*) is a named folder that Wise Bucket may read. 
 | Recording | Recognized as |
 | --- | --- |
 | A folder with `metadata.yaml` and `.mcap` or `.db3` splits | one ROS 2 bag (rosbag2) |
-| `.mcap` | MCAP (ROS 2, protobuf and JSON messages are decoded; other encodings keep their timing and sizes) |
+| `.mcap` | MCAP (ROS 1, ROS 2, protobuf and JSON messages are decoded; other encodings keep their timing and sizes) |
 | `.db3` | a rosbag2 SQLite file |
 | `.ulg` | PX4 ULog |
 | `.tlog` | a MAVLink telemetry log (QGroundControl, MAVProxy): one stream per message |
@@ -198,7 +198,7 @@ Every recording becomes one or more **streams**: the topics of a ROS 1 or ROS 2 
 
 **ROS 2 messages** are decoded from the definitions stored in the recording. ROS 2 Humble bags (`.db3`) don't store them, so standard types (`std_msgs`, `geometry_msgs`, `sensor_msgs`, `nav_msgs`, `diagnostic_msgs`, `trajectory_msgs`, `tf2_msgs`, `/rosout`) are decoded from definitions bundled with Wise Bucket. Other custom types in Humble bags keep their timing and sizes only. Each topic's QoS is in `streams.qos`, in short: `reliable, volatile, depth 10` (` | ` between publishers).
 
-**ROS 1 messages** are decoded from the definitions the bag stores, with [rosbag1](https://github.com/MBagory/rosbag1-rs). `time` and `duration` fields are `secs` and `nsecs` (`header.stamp.secs`), as ROS 1 names them. Bags compressed with bz2 or lz4 are read, and so are bags the recorder never closed (no index) and cut bags, up to their last whole message; a note says so.
+**ROS 1 messages** are decoded from the definitions the bag or MCAP file stores, with [rosbag1](https://github.com/MBagory/rosbag1-rs). `time` and `duration` fields are `secs` and `nsecs` (`header.stamp.secs`), as ROS 1 names them. Bags compressed with bz2 or lz4 are read, and so are bags the recorder never closed (no index) and cut bags, up to their last whole message; a note says so.
 
 **MCAP protobuf and JSON messages** are decoded with the schema the file stores (protobuf) or as they are (JSON): one column per field, named as in the `.proto` file; nested messages are structs (`inner.label`), repeated fields are arrays, enums are their names, and `bytes` fields are their length in bytes, so images and point clouds keep their sizes only.
 
