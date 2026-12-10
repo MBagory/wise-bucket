@@ -1,0 +1,1806 @@
+{
+ "002617e2-763b-4efc-bb59-34a2c4141594.ulg": {
+  "min_battery_voltage": 0.04894408956170082,
+  "max_altitude": 2.6978302001953125,
+  "max_vibration": 3.476897954940796,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 2
+  }
+ },
+ "002a5f60-df07-46c7-bc8f-6e6c68562c49.ulg": {
+  "min_battery_voltage": 7.147769927978516,
+  "max_altitude": 3.84356689453125,
+  "max_vibration": 18.323535919189453,
+  "levels": {
+   "INFO": 6,
+   "WARNING": 197
+  }
+ },
+ "018d5211-b07f-4147-a3a0-ebe25b9d0f23.ulg": {
+  "min_battery_voltage": 40.21875,
+  "max_altitude": 4.267810821533203,
+  "max_vibration": 3.900156021118164,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 1
+  }
+ },
+ "021227b7-1bc8-48b2-aa62-1e03f3819951.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 2.9105224609375,
+  "max_vibration": 8.696207046508789,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 1
+  }
+ },
+ "05b743c4-903b-4721-9c25-9ce7252f90a5.ulg": {
+  "min_battery_voltage": 24.99217414855957,
+  "max_altitude": 0.05950927734375,
+  "max_vibration": 0.10910253971815109,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 6,
+   "ERROR": 2
+  }
+ },
+ "0700e888-8cb3-4159-98f5-2d20fb740186.ulg": {
+  "min_battery_voltage": 21.986249923706055,
+  "max_altitude": 185.81784057617188,
+  "max_vibration": 8.341136932373047,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 1
+  }
+ },
+ "08927b15-47ca-4cdb-a674-8e9c5ccac124.ulg": {
+  "min_battery_voltage": 22.0535831451416,
+  "max_altitude": 101.62061309814453,
+  "max_vibration": 7.106986999511719,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 2
+  }
+ },
+ "09557761-6add-4c43-b3c5-5f50a0aa29f8.ulg": {
+  "min_battery_voltage": 21.25388526916504,
+  "max_altitude": 17.685789108276367,
+  "max_vibration": 4.776292324066162,
+  "levels": {
+   "INFO": 21,
+   "WARNING": 19,
+   "ERROR": 1
+  }
+ },
+ "0a0138bb-fdf2-4468-b581-6c58ccac65de.ulg": {
+  "min_battery_voltage": 13.795063972473145,
+  "max_altitude": 1.2214157581329346,
+  "max_vibration": 15.448802947998047,
+  "levels": {
+   "INFO": 11
+  }
+ },
+ "0a37b806-1d13-441b-94e0-83199cd93a9e.ulg": {
+  "min_battery_voltage": 14.504772186279297,
+  "max_altitude": 14.914363861083984,
+  "max_vibration": 13.496291160583496,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 4
+  }
+ },
+ "0aca6b59-055f-4b5f-bad5-8382704fc73f.ulg": {
+  "min_battery_voltage": 1.8882564306259155,
+  "max_altitude": 13.952601432800293,
+  "max_vibration": 3.1280598640441895,
+  "levels": {
+   "INFO": 47,
+   "WARNING": 64,
+   "ERROR": 16
+  }
+ },
+ "100634a2-ff31-4170-9b4c-147b8012eda7.ulg": {
+  "min_battery_voltage": 21.91173553466797,
+  "max_altitude": 6.025115966796875,
+  "max_vibration": 4.327345848083496,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "1358658a-dbc3-4793-9919-8c907ccf5ff0.ulg": {
+  "min_battery_voltage": 15.3984375,
+  "max_altitude": 12.632268905639648,
+  "max_vibration": 9.01697826385498,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 4
+  }
+ },
+ "166f26d5-15a0-4fd2-8c56-f24f64fa84bd.ulg": {
+  "min_battery_voltage": 14.20145034790039,
+  "max_altitude": 20.016735076904297,
+  "max_vibration": 15.82805061340332,
+  "levels": {
+   "INFO": 10,
+   "ERROR": 3,
+   "WARNING": 5
+  }
+ },
+ "170c0dde-53bd-4a3b-a3d1-f8174fc96246.ulg": {
+  "min_battery_voltage": 22.496782302856445,
+  "max_altitude": 5.675266265869141,
+  "max_vibration": 1.6141352653503418,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 4
+  }
+ },
+ "1795131e-7e93-4320-b3ac-77c217cc160c.ulg": {
+  "min_battery_voltage": 14.529634475708008,
+  "max_altitude": 31.533782958984375,
+  "max_vibration": 12.531221389770508,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "17e21e9b-4c87-42af-a3b2-4764288c4b14.ulg": {
+  "min_battery_voltage": 19.834901809692383,
+  "max_altitude": 23.109905242919922,
+  "max_vibration": 33.49937057495117,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 16
+  }
+ },
+ "19f470cf-1d47-4ed5-adbe-9e49c2c93c4c.ulg": {
+  "min_battery_voltage": 18.914051055908203,
+  "max_altitude": 171.90921020507812,
+  "max_vibration": 4.750454902648926,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 7,
+   "ERROR": 6
+  }
+ },
+ "1a289a04-6072-437c-9d0a-89de71837400.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": -0.07885657250881195,
+  "max_vibration": 0.15078981220722198,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 3
+  }
+ },
+ "1a9d9786-1a68-4b49-934c-3429540e3f89.ulg": {
+  "min_battery_voltage": 22.557401657104492,
+  "max_altitude": 20.410329818725586,
+  "max_vibration": 6.956729888916016,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 4
+  }
+ },
+ "1b3b29bb-10b8-409f-a5bf-71b919f73f36.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 1.2681300640106201,
+  "max_vibration": 8.147252082824707,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 4
+  }
+ },
+ "1c72279b-8f94-40c4-9e7b-b0f0d1251e8e.ulg": {
+  "min_battery_voltage": 13.283990859985352,
+  "max_altitude": 7.967593669891357,
+  "max_vibration": 4.521663188934326,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 1
+  }
+ },
+ "1e77e6a9-bfa4-4c78-bd80-3f8bb11200aa.ulg": {
+  "min_battery_voltage": 94.8125,
+  "max_altitude": 14.736339569091797,
+  "max_vibration": 10.19583797454834,
+  "levels": {
+   "INFO": 637,
+   "NOTICE": 23,
+   "WARNING": 52,
+   "DEBUG": 12,
+   "ERROR": 15
+  }
+ },
+ "1e99e9a1-3180-4510-814d-2fd5f8edc8f8.ulg": {
+  "min_battery_voltage": 24.770849227905273,
+  "max_altitude": 0.2029399871826172,
+  "max_vibration": 0.06378912180662155,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 6,
+   "ERROR": 1
+  }
+ },
+ "1fde47d9-06dc-486c-8b1e-dfa76391db40.ulg": {
+  "min_battery_voltage": 23.671875,
+  "max_altitude": 18.54306983947754,
+  "max_vibration": 13.465536117553711,
+  "levels": {
+   "ERROR": 4,
+   "WARNING": 25,
+   "INFO": 17
+  }
+ },
+ "203e68a7-a21c-4ec0-9cb7-68245f66d6e5.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.028301477432251,
+  "max_vibration": 14.039435386657715,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 8
+  }
+ },
+ "217e8a73-eb0c-43b4-b5ac-7372ee7b7948.ulg": {
+  "min_battery_voltage": 44.612300872802734,
+  "max_altitude": 25.787490844726562,
+  "max_vibration": 11.67131233215332,
+  "levels": {
+   "INFO": 9,
+   "ERROR": 1
+  }
+ },
+ "255d0a65-dfde-477c-aab4-0659c919f94a.ulg": {
+  "min_battery_voltage": 21.467498779296875,
+  "max_altitude": 101.07029724121094,
+  "max_vibration": 7.514133930206299,
+  "levels": {
+   "INFO": 15,
+   "ERROR": 2,
+   "WARNING": 1
+  }
+ },
+ "2593f224-4519-46f9-b01a-7722f7fe62d8.ulg": {
+  "min_battery_voltage": 24.67624855041504,
+  "max_altitude": 16.480690002441406,
+  "max_vibration": 17.808900833129883,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 80
+  }
+ },
+ "28472cd9-bb6e-44af-a9e0-326b955ca7ba.ulg": {
+  "min_battery_voltage": 20.926420211791992,
+  "max_altitude": 0.501207709312439,
+  "max_vibration": 6.300904273986816,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 2
+  }
+ },
+ "29701487-5f04-4b3b-ba2b-aa08940092f0.ulg": {
+  "min_battery_voltage": 10.590555191040039,
+  "max_altitude": -1.024892807006836,
+  "max_vibration": 5.0767107009887695,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 2,
+   "ERROR": 1
+  }
+ },
+ "29d521ea-41df-4280-b47f-28b3df5a1108.ulg": {
+  "min_battery_voltage": 21.935266494750977,
+  "max_altitude": 16.90667724609375,
+  "max_vibration": 5.193705081939697,
+  "levels": {
+   "INFO": 5,
+   "WARNING": 3
+  }
+ },
+ "29f9887d-136d-45db-a343-db9c1f9c808d.ulg": {
+  "min_battery_voltage": 10.44653034210205,
+  "max_altitude": 1.4998791217803955,
+  "max_vibration": 17.45260238647461,
+  "levels": {
+   "INFO": 5,
+   "WARNING": 1
+  }
+ },
+ "2a54618d-9656-4549-998e-74534174a003.ulg": {
+  "min_battery_voltage": 14.236257553100586,
+  "max_altitude": 15.965943336486816,
+  "max_vibration": 123.37872314453125,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 4
+  }
+ },
+ "2e243fe7-77e2-45f4-a6bf-6ecf7310f581.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.8528608083724976,
+  "max_vibration": 5.906682014465332,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 36
+  }
+ },
+ "304f823a-4321-4699-ad69-42e55f71d9f1.ulg": {
+  "min_battery_voltage": 14.42024040222168,
+  "max_altitude": 14.459823608398438,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 3,
+   "ERROR": 1
+  }
+ },
+ "32319c42-8f61-4641-9c2a-db71d3e5944a.ulg": {
+  "min_battery_voltage": 27.229999542236328,
+  "max_altitude": 195.95718383789062,
+  "max_vibration": 20.833112716674805,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 7
+  }
+ },
+ "336480d4-cee9-4b7c-aa16-a9e272bfc2dc.ulg": {
+  "min_battery_voltage": 23.546875,
+  "max_altitude": 1.785844087600708,
+  "max_vibration": 6.9705119132995605,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "3373f84a-edb4-4b61-8a72-fdceca891262.ulg": {
+  "min_battery_voltage": 21.920001983642578,
+  "max_altitude": 115.44097137451172,
+  "max_vibration": 34.15871047973633,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 296
+  }
+ },
+ "33ab1453-e407-435c-b073-c259b663c9e6.ulg": {
+  "min_battery_voltage": 15.004508972167969,
+  "max_altitude": 2.949146270751953,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 8
+  }
+ },
+ "35128fc9-aec5-40f7-a2f0-8c0b55228525.ulg": {
+  "min_battery_voltage": 21.73634910583496,
+  "max_altitude": 12.779301643371582,
+  "max_vibration": 8.345703125,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 5
+  }
+ },
+ "389262ee-0421-41df-9001-b79f32331f5e.ulg": {
+  "min_battery_voltage": 6.49399995803833,
+  "max_altitude": 18.8154296875,
+  "max_vibration": 2.7532901763916016,
+  "levels": {
+   "INFO": 5,
+   "ERROR": 4,
+   "WARNING": 7
+  }
+ },
+ "38f812b7-fe2d-4241-9a7e-0a229c5d11bd.ulg": {
+  "min_battery_voltage": 22.65205192565918,
+  "max_altitude": 184.29315185546875,
+  "max_vibration": 7.745997905731201,
+  "levels": {
+   "INFO": 4,
+   "WARNING": 4
+  }
+ },
+ "39aaab1e-2ffc-4534-973c-3317bb701a6c.ulg": {
+  "min_battery_voltage": 24.69831085205078,
+  "max_altitude": 0.031038284301757812,
+  "max_vibration": 0.25665175914764404,
+  "levels": {
+   "INFO": 37,
+   "WARNING": 6,
+   "ERROR": 2
+  }
+ },
+ "3a104e31-550a-46c5-a9f6-8f3b84bb5c83.ulg": {
+  "min_battery_voltage": 14.479909896850586,
+  "max_altitude": 25.323902130126953,
+  "max_vibration": 16.56618309020996,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "3b363d14-8afd-4c7a-903b-609c9d6cf10f.ulg": {
+  "min_battery_voltage": 15.759001731872559,
+  "max_altitude": 14.190084457397461,
+  "max_vibration": 7.358577251434326,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "3c91a9fa-6713-4f06-8523-0730eec0aea0.ulg": {
+  "min_battery_voltage": 14.052275657653809,
+  "max_altitude": 20.331727981567383,
+  "max_vibration": 17.32881736755371,
+  "levels": {
+   "INFO": 9,
+   "ERROR": 1,
+   "WARNING": 1
+  }
+ },
+ "3fde426c-3cb7-4df1-8415-c1b2c5108f71.ulg": {
+  "min_battery_voltage": 16.243000030517578,
+  "max_altitude": 1.7498918771743774,
+  "max_vibration": 96.308837890625,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 5
+  }
+ },
+ "4018a5c6-225f-41d7-9211-51c83edabc7a.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 27.30584716796875,
+  "max_vibration": 26.731380462646484,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 2
+  }
+ },
+ "405e84ff-7770-4e36-ba9f-15e71dc61e74.ulg": {
+  "min_battery_voltage": 13.678665161132812,
+  "max_altitude": 10.830307006835938,
+  "max_vibration": 9.967973709106445,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "4146c584-f913-42c2-ae2e-c2ed2b2f16bb.ulg": {
+  "min_battery_voltage": 19.277624130249023,
+  "max_altitude": 36.01824951171875,
+  "max_vibration": 79.19988250732422,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 217
+  }
+ },
+ "41ee46b5-e01d-423a-91eb-a2fe5f8f0cd8.ulg": {
+  "min_battery_voltage": 14.382946968078613,
+  "max_altitude": 20.419025421142578,
+  "max_vibration": 18.8225040435791,
+  "levels": {
+   "INFO": 12,
+   "ERROR": 3,
+   "WARNING": 5
+  }
+ },
+ "42408c60-c252-46bc-98ac-842aa68df3eb.ulg": {
+  "min_battery_voltage": 14.348137855529785,
+  "max_altitude": 26.941104888916016,
+  "max_vibration": 26.294740676879883,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 4,
+   "ERROR": 1
+  }
+ },
+ "42ca1d6f-abdc-4f44-890d-b037f5ceba05.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 1.1243295669555664,
+  "max_vibration": 3.14164400100708,
+  "levels": {
+   "INFO": 201,
+   "WARNING": 17
+  }
+ },
+ "443df9b4-9706-4fd7-adcd-1056177aac7a.ulg": {
+  "min_battery_voltage": 23.25,
+  "max_altitude": 14.949737548828125,
+  "max_vibration": 20.31239128112793,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "445f62f4-81f0-4b46-89e9-1b46d479afbb.ulg": {
+  "min_battery_voltage": 22.005949020385742,
+  "max_altitude": 8.86083984375,
+  "max_vibration": 5.540700912475586,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "4483e456-3516-482c-b4b6-47804adb0341.ulg": {
+  "min_battery_voltage": 14.499799728393555,
+  "max_altitude": 41.291778564453125,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 10,
+   "ERROR": 1,
+   "WARNING": 1
+  }
+ },
+ "44aa3224-01e6-409f-ae3b-337812d244b8.ulg": {
+  "min_battery_voltage": 15.491662979125977,
+  "max_altitude": 2.211244821548462,
+  "max_vibration": 1.0516507625579834,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "48cecd3a-4a65-4257-8372-b859eec72dc3.ulg": {
+  "min_battery_voltage": 14.42024040222168,
+  "max_altitude": 14.459823608398438,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 3,
+   "ERROR": 1
+  }
+ },
+ "4a593b49-c8ec-459d-94d7-e024d1e1c2db.ulg": {
+  "min_battery_voltage": 21.084081649780273,
+  "max_altitude": 9.136215209960938,
+  "max_vibration": 8.327220916748047,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 2
+  }
+ },
+ "4b7a91e5-bd27-40d3-8806-cf67f292f2d3.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 0.06742571294307709,
+  "max_vibration": 0.33578595519065857,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 23
+  }
+ },
+ "4ea7b190-e0bb-4320-97de-d032ca477a70.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 1.2438079118728638,
+  "max_vibration": 2.2048165798187256,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 4
+  }
+ },
+ "4f005ab2-c917-490e-97b1-9c29fb92db71.ulg": {
+  "min_battery_voltage": 14.16912841796875,
+  "max_altitude": 28.65694808959961,
+  "max_vibration": 10.413132667541504,
+  "levels": {
+   "INFO": 11,
+   "ERROR": 1,
+   "WARNING": 3
+  }
+ },
+ "509d174a-d1d3-4587-b1ac-115d41f018a7.ulg": {
+  "min_battery_voltage": 20.926420211791992,
+  "max_altitude": 0.501207709312439,
+  "max_vibration": 6.300904273986816,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 2
+  }
+ },
+ "513faae8-0483-4508-9948-ab42e9a5ffdf.ulg": {
+  "min_battery_voltage": 21.982168197631836,
+  "max_altitude": 8.632598876953125,
+  "max_vibration": 5.670405387878418,
+  "levels": {
+   "INFO": 11
+  }
+ },
+ "518f753f-2cf6-48f7-a069-ed3d6b329b2c.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 3.3065340518951416,
+  "max_vibration": 12.832138061523438,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 3
+  }
+ },
+ "51e744a7-e61d-4247-8af5-836335a48cb1.ulg": {
+  "min_battery_voltage": 7.954472541809082,
+  "max_altitude": 0.4504146873950958,
+  "max_vibration": 2.454796314239502,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 12,
+   "ERROR": 4
+  }
+ },
+ "5499f510-f71f-480d-b115-6a4a162bf471.ulg": {
+  "min_battery_voltage": 24.414390563964844,
+  "max_altitude": 0.23212814331054688,
+  "max_vibration": 0.18930216133594513,
+  "levels": {
+   "INFO": 39,
+   "WARNING": 5,
+   "ERROR": 3
+  }
+ },
+ "5630ca60-b4c4-4431-adf7-4757840b078a.ulg": {
+  "min_battery_voltage": 5.402461051940918,
+  "max_altitude": 1.6774252653121948,
+  "max_vibration": 2.616874933242798,
+  "levels": {
+   "INFO": 6,
+   "WARNING": 5
+  }
+ },
+ "5836910c-d37f-4127-a127-6e19b282d828.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.6795789003372192,
+  "max_vibration": 5.286962985992432,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 47
+  }
+ },
+ "589e4cb0-cfbc-48ac-8649-bf8e3b9c5e22.ulg": {
+  "min_battery_voltage": 13.934835433959961,
+  "max_altitude": 39.6489372253418,
+  "max_vibration": 8.868099212646484,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 5,
+   "ERROR": 1
+  }
+ },
+ "5a3d5695-180f-4b05-acab-4fa06e7d420b.ulg": {
+  "min_battery_voltage": 13.975679397583008,
+  "max_altitude": 1.883989930152893,
+  "max_vibration": 12.872017860412598,
+  "levels": {
+   "INFO": 14,
+   "WARNING": 47,
+   "ERROR": 2
+  }
+ },
+ "5b2bd023-b423-4fc6-ae66-90f79f5c0305.ulg": {
+  "min_battery_voltage": 18.041900634765625,
+  "max_altitude": 119.93363189697266,
+  "max_vibration": 117.82492065429688,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 13
+  }
+ },
+ "5b76234e-0051-4cf4-80fb-589673525779.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 27.30584716796875,
+  "max_vibration": 26.731380462646484,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 2
+  }
+ },
+ "5bbcd50b-5dce-44a4-85b4-9d7e50b6ac8e.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 11.968731880187988,
+  "max_vibration": 13.142239570617676,
+  "levels": {
+   "INFO": 10
+  }
+ },
+ "5be6c78e-f495-429d-8c7b-17f43b5cc22f.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 10.515396118164062,
+  "max_vibration": 30.03404998779297,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 118
+  }
+ },
+ "5c1ea038-a023-4c8f-82b4-9f177e2c6c2a.ulg": {
+  "min_battery_voltage": 16.8075008392334,
+  "max_altitude": 85.00196838378906,
+  "max_vibration": 7.119266986846924,
+  "levels": {
+   "INFO": 466,
+   "WARNING": 139,
+   "ERROR": 3
+  }
+ },
+ "5c6fc5ee-bfe3-4721-adc5-3ccf0a7ee8f5.ulg": {
+  "min_battery_voltage": 13.588391304016113,
+  "max_altitude": 2.3249149322509766,
+  "max_vibration": 8.242666244506836,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 4,
+   "ERROR": 1
+  }
+ },
+ "5fd33eed-9d3e-480f-8eaf-80d81dd0ef10.ulg": {
+  "min_battery_voltage": 16.0,
+  "max_altitude": 0.04610730707645416,
+  "max_vibration": 0.06183226779103279,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 43,
+   "ERROR": 13
+  }
+ },
+ "6047d9aa-7c78-4a62-87a2-7a70bdb014de.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.8528608083724976,
+  "max_vibration": 5.906682014465332,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 36
+  }
+ },
+ "60b23791-4b7f-45e9-bd55-57f00050e55e.ulg": {
+  "min_battery_voltage": 21.920001983642578,
+  "max_altitude": 115.44097137451172,
+  "max_vibration": 34.15871047973633,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 296
+  }
+ },
+ "612ffc15-5237-40fa-8e61-9267e6d42039.ulg": {
+  "min_battery_voltage": 17.930767059326172,
+  "max_altitude": 357.5789489746094,
+  "max_vibration": 124.5992202758789,
+  "levels": {
+   "INFO": 22,
+   "WARNING": 30
+  }
+ },
+ "626ced09-0f51-4858-af17-b9f2bfd5c658.ulg": {
+  "min_battery_voltage": 15.05174732208252,
+  "max_altitude": 11.376972198486328,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "6342c58b-c04f-47ce-9be1-1d5cea3444ff.ulg": {
+  "min_battery_voltage": 22.34797477722168,
+  "max_altitude": 2.1102895736694336,
+  "max_vibration": 8.006109237670898,
+  "levels": {
+   "INFO": 8
+  }
+ },
+ "6514ec19-d0ab-4811-88d9-d636d7aa1f71.ulg": {
+  "min_battery_voltage": 21.58991813659668,
+  "max_altitude": 1.638697624206543,
+  "max_vibration": 14.488694190979004,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 132
+  }
+ },
+ "6613cb89-b5b4-411c-8c7a-8298b737088c.ulg": {
+  "min_battery_voltage": 43.4375,
+  "max_altitude": 5.062685966491699,
+  "max_vibration": 9.850744247436523,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 4
+  }
+ },
+ "663f10ba-9f89-4687-a375-355883531e49.ulg": {
+  "min_battery_voltage": 14.226312637329102,
+  "max_altitude": 26.678855895996094,
+  "max_vibration": 21.710119247436523,
+  "levels": {
+   "INFO": 9,
+   "ERROR": 1,
+   "WARNING": 5
+  }
+ },
+ "684f2b6e-c191-49f1-8ae0-4e4cd0b3b698.ulg": {
+  "min_battery_voltage": 19.01560401916504,
+  "max_altitude": 24.267133712768555,
+  "max_vibration": 10.133491516113281,
+  "levels": {
+   "WARNING": 761,
+   "INFO": 3
+  }
+ },
+ "68531a70-d8e0-43b5-98af-0c4d8a4b1aec.ulg": {
+  "min_battery_voltage": 14.479909896850586,
+  "max_altitude": 25.323902130126953,
+  "max_vibration": 16.56618309020996,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "6a99021c-cb94-49b8-9657-e270f3e3a919.ulg": {
+  "min_battery_voltage": 14.052275657653809,
+  "max_altitude": 20.331727981567383,
+  "max_vibration": 17.32881736755371,
+  "levels": {
+   "INFO": 9,
+   "ERROR": 1,
+   "WARNING": 1
+  }
+ },
+ "6ac4f95a-c9e0-42f6-acea-90933650971e.ulg": {
+  "min_battery_voltage": 21.747089385986328,
+  "max_altitude": 6.3958740234375,
+  "max_vibration": 13.470477104187012,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 1
+  }
+ },
+ "6d25ddd4-8f12-41e7-8e8b-faae64f0d5ce.ulg": {
+  "min_battery_voltage": 15.5,
+  "max_altitude": 21.4495849609375,
+  "max_vibration": 14.623401641845703,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "6ea2fb19-0293-44ca-af3d-ddea82bab35b.ulg": {
+  "min_battery_voltage": 14.111945152282715,
+  "max_altitude": 1.7542686462402344,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 2
+  }
+ },
+ "6fa593c2-e4a6-4bde-9b30-5607c4238085.ulg": {
+  "min_battery_voltage": 15.770000457763672,
+  "max_altitude": 19.042800903320312,
+  "max_vibration": 10.737051010131836,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "7048eeff-73f6-4540-8644-cbb9ee53e41d.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 0.46191906929016113,
+  "max_vibration": 0.1588095873594284,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 3
+  }
+ },
+ "717bec1d-824f-46ea-8755-0ca071b07c72.ulg": {
+  "min_battery_voltage": 22.872209548950195,
+  "max_altitude": 0.4585762619972229,
+  "max_vibration": 8.46243953704834,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 8
+  }
+ },
+ "7283b8c4-afca-420e-8c14-f2f3fa11e043.ulg": {
+  "min_battery_voltage": 14.793177604675293,
+  "max_altitude": 20.3985595703125,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 3
+  }
+ },
+ "72b9d5ce-4899-4061-abe7-829aec310bec.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 1.551269292831421,
+  "max_vibration": 4.118973255157471,
+  "levels": {
+   "INFO": 8
+  }
+ },
+ "731dec71-19f3-44e7-b8d7-903fae7d5601.ulg": {
+  "min_battery_voltage": 13.657580375671387,
+  "max_altitude": 8.70220947265625,
+  "max_vibration": 13.353096961975098,
+  "levels": {
+   "INFO": 12
+  }
+ },
+ "7362039e-95d9-4443-9c1d-2c378afcef49.ulg": {
+  "min_battery_voltage": 27.001001358032227,
+  "max_altitude": 58.656219482421875,
+  "max_vibration": 23.768449783325195,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 4
+  }
+ },
+ "75a84f3b-ff4c-4ff1-8e77-75cadbd9659a.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.6795789003372192,
+  "max_vibration": 5.286962985992432,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 47
+  }
+ },
+ "76bb3f01-ac93-44e7-a5a8-6c1b47b3d3e9.ulg": {
+  "min_battery_voltage": 22.265756607055664,
+  "max_altitude": 61.61531448364258,
+  "max_vibration": 18.427885055541992,
+  "levels": {
+   "INFO": 14
+  }
+ },
+ "776081d1-ddcd-4335-9f22-59a74e8acbc2.ulg": {
+  "min_battery_voltage": 15.014452934265137,
+  "max_altitude": 14.569427490234375,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "7b8e3abc-325a-4aab-83ac-24413b775e28.ulg": {
+  "min_battery_voltage": 91.125,
+  "max_altitude": 18.85450553894043,
+  "max_vibration": 10.193788528442383,
+  "levels": {
+   "INFO": 678,
+   "NOTICE": 25,
+   "WARNING": 47,
+   "DEBUG": 12,
+   "ERROR": 18
+  }
+ },
+ "7d90fc35-1a08-4d64-95df-f7df819a03ce.ulg": {
+  "min_battery_voltage": 22.872209548950195,
+  "max_altitude": 0.4585762619972229,
+  "max_vibration": 8.46243953704834,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 8
+  }
+ },
+ "7ed24f2a-ba7c-4d10-8a66-cf5c297d49ad.ulg": {
+  "min_battery_voltage": 15.3314847946167,
+  "max_altitude": 4.682037353515625,
+  "max_vibration": 2.303253173828125,
+  "levels": {
+   "INFO": 10
+  }
+ },
+ "7f9f8078-770e-458d-8873-62af81e2158d.ulg": {
+  "min_battery_voltage": 53.3125,
+  "max_altitude": 3.1714463233947754,
+  "max_vibration": 36.7758674621582,
+  "levels": {
+   "INFO": 11,
+   "ERROR": 1,
+   "WARNING": 1
+  }
+ },
+ "8128a374-9237-4b78-bb5f-1cc025b3ee8c.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 2.6204376220703125,
+  "max_vibration": 0.30194956064224243,
+  "levels": {
+   "INFO": 15,
+   "WARNING": 7,
+   "ERROR": 1
+  }
+ },
+ "81b7c1e1-4851-4d55-b457-9dd4638d3d87.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 2.250046491622925,
+  "max_vibration": 10.762361526489258,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 4
+  }
+ },
+ "8295038e-b96f-4e2c-b85e-a7ba1e05233c.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 0.46191906929016113,
+  "max_vibration": 0.1588095873594284,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 3
+  }
+ },
+ "84b7e4d3-20cd-44e9-b8e8-4bea4bab8bdd.ulg": {
+  "min_battery_voltage": 21.91173553466797,
+  "max_altitude": 6.025115966796875,
+  "max_vibration": 4.327345848083496,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "86c1dd2b-d781-4581-bbd0-38d11565cf8e.ulg": {
+  "min_battery_voltage": 13.756412506103516,
+  "max_altitude": 14.134992599487305,
+  "max_vibration": 18.173036575317383,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 5
+  }
+ },
+ "8769c3ac-7eb0-4c5d-af57-a018336ee3a0.ulg": {
+  "min_battery_voltage": 14.041081428527832,
+  "max_altitude": -230.9846954345703,
+  "max_vibration": 1.3838131427764893,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 1
+  }
+ },
+ "8926c710-002d-47bf-9aea-5eb88adbc9a4.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 1.2681300640106201,
+  "max_vibration": 8.147252082824707,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 4
+  }
+ },
+ "89d33350-528e-45ac-96ca-fef9d5c74d27.ulg": {
+  "min_battery_voltage": 21.439767837524414,
+  "max_altitude": 249.2300567626953,
+  "max_vibration": 5.458624362945557,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 10
+  }
+ },
+ "8d8b8d0c-edde-46d5-8706-53185278f2a4.ulg": {
+  "min_battery_voltage": 27.512784957885742,
+  "max_altitude": 60.062835693359375,
+  "max_vibration": 24.516786575317383,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 4
+  }
+ },
+ "8e5723f2-5346-42dc-862f-67b0c4521075.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 4.724621295928955,
+  "max_vibration": 0.810578465461731,
+  "levels": {
+   "INFO": 36,
+   "WARNING": 48
+  }
+ },
+ "8f8c1b7a-9bab-4034-bcdd-8bde8755af3a.ulg": {
+  "min_battery_voltage": 15.014452934265137,
+  "max_altitude": 14.569427490234375,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "8fdcc4d4-0ac3-4ae5-b63c-ede5b7ad819a.ulg": {
+  "min_battery_voltage": 45.06098937988281,
+  "max_altitude": 28.145235061645508,
+  "max_vibration": 7.670015335083008,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 2
+  }
+ },
+ "912a4589-b7af-463a-8250-7fc69a2200d1.ulg": {
+  "min_battery_voltage": 15.724000930786133,
+  "max_altitude": 17.697410583496094,
+  "max_vibration": 10.675445556640625,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "9588d26f-1078-4259-b0c3-6941a77bb4de.ulg": {
+  "min_battery_voltage": 15.506000518798828,
+  "max_altitude": 36.313560485839844,
+  "max_vibration": 12.306833267211914,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "95cfbf6b-0a75-4bc9-9020-eae65dacfaf6.ulg": {
+  "min_battery_voltage": 9.229464530944824,
+  "max_altitude": 20.440006256103516,
+  "max_vibration": 10.003571510314941,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 2
+  }
+ },
+ "96a06fa4-1cea-4667-b850-d5a17468a273.ulg": {
+  "min_battery_voltage": 13.371044158935547,
+  "max_altitude": 40.00074768066406,
+  "max_vibration": 25.815826416015625,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 2
+  }
+ },
+ "98d94f51-4d30-454a-b6f6-bb7423320453.ulg": {
+  "min_battery_voltage": 14.063594818115234,
+  "max_altitude": 2.3184525966644287,
+  "max_vibration": 3.8134517669677734,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "99cf799d-7f94-444d-bf0a-e5d50c6e468d.ulg": {
+  "min_battery_voltage": 21.86997413635254,
+  "max_altitude": 129.96270751953125,
+  "max_vibration": 4.162989139556885,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 3
+  }
+ },
+ "9aa32c67-47ce-4da8-8d61-3a422e763b54.ulg": {
+  "min_battery_voltage": 22.591249465942383,
+  "max_altitude": 111.06913757324219,
+  "max_vibration": 7.47031831741333,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 3
+  }
+ },
+ "9bc6ed27-4926-4001-a019-4b06dc3bce85.ulg": {
+  "min_battery_voltage": 15.84414005279541,
+  "max_altitude": 3.311065673828125,
+  "max_vibration": 2.0842931270599365,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "a15fc253-fac5-412e-99bd-8989e33a64c1.ulg": {
+  "min_battery_voltage": 20.82499885559082,
+  "max_altitude": 17.024274826049805,
+  "max_vibration": 33.748817443847656,
+  "levels": {
+   "INFO": 16,
+   "WARNING": 30
+  }
+ },
+ "a222c2d5-8188-4be7-bb4c-5626cedb7b17.ulg": {
+  "min_battery_voltage": 24.824474334716797,
+  "max_altitude": 0.35566139221191406,
+  "max_vibration": 0.34744465351104736,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 8,
+   "ERROR": 2
+  }
+ },
+ "a3f161b4-d1ba-4a96-a5dc-cfc0e488a192.ulg": {
+  "min_battery_voltage": 24.744915008544922,
+  "max_altitude": 3.0456085205078125,
+  "max_vibration": 0.11888225376605988,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 9,
+   "ERROR": 1
+  }
+ },
+ "a82e1882-9fdf-459e-b7af-f2152549153f.ulg": {
+  "min_battery_voltage": 21.921875,
+  "max_altitude": 7.2348175048828125,
+  "max_vibration": 9.431139945983887,
+  "levels": {
+   "INFO": 10,
+   "ERROR": 201,
+   "WARNING": 5
+  }
+ },
+ "a8ad2a26-3c4b-4cd2-8091-da6d968ab6b6.ulg": {
+  "min_battery_voltage": 22.340742111206055,
+  "max_altitude": 299.02911376953125,
+  "max_vibration": 4.7972187995910645,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 1
+  }
+ },
+ "aaaeb7eb-00ed-4d41-87bd-a2fcd8306193.ulg": {
+  "min_battery_voltage": 20.926420211791992,
+  "max_altitude": 0.501207709312439,
+  "max_vibration": 6.300904273986816,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 2
+  }
+ },
+ "aaca9e6d-4fb7-4636-96ab-d33ca372f928.ulg": {
+  "min_battery_voltage": 15.244001388549805,
+  "max_altitude": 32.530296325683594,
+  "max_vibration": 10.486551284790039,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "ab4034b6-649c-44fa-b811-1ddac7f9208c.ulg": {
+  "min_battery_voltage": 14.479909896850586,
+  "max_altitude": 25.323902130126953,
+  "max_vibration": 16.56618309020996,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "ab7c613d-a4f7-4cf5-9f77-7dbc7f435eb2.ulg": {
+  "min_battery_voltage": 0.06616515666246414,
+  "max_altitude": 16.97759246826172,
+  "max_vibration": 119.57768249511719,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 17
+  }
+ },
+ "ac67ea1f-93fc-429a-99e9-d1e01bb60df9.ulg": {
+  "min_battery_voltage": 14.184046745300293,
+  "max_altitude": 14.353339195251465,
+  "max_vibration": 19.275497436523438,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 2,
+   "ERROR": 1
+  }
+ },
+ "acdae1c0-7809-4810-8b52-548a4b8f79a9.ulg": {
+  "min_battery_voltage": 27.001001358032227,
+  "max_altitude": 58.656219482421875,
+  "max_vibration": 23.768449783325195,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 4
+  }
+ },
+ "ad0203e5-d396-42fe-8181-c947ed15842b.ulg": {
+  "min_battery_voltage": 23.059999465942383,
+  "max_altitude": 113.30032348632812,
+  "max_vibration": 8.670782089233398,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 6
+  }
+ },
+ "adbbf2d3-d515-4bf0-b817-271b205b283c.ulg": {
+  "min_battery_voltage": 14.236257553100586,
+  "max_altitude": 15.965943336486816,
+  "max_vibration": 123.37872314453125,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 4
+  }
+ },
+ "ae6fdf79-3a93-4851-983f-99b238fcdcde.ulg": {
+  "min_battery_voltage": 14.36544132232666,
+  "max_altitude": 1.3229479789733887,
+  "max_vibration": 1.0520750284194946,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 1
+  }
+ },
+ "ae925aa3-bcc7-4703-bcd0-81ab7a6031ba.ulg": {
+  "min_battery_voltage": 15.945768356323242,
+  "max_altitude": 13.403817176818848,
+  "max_vibration": 14.952059745788574,
+  "levels": {
+   "INFO": 5
+  }
+ },
+ "aea3ec19-42d7-4868-9861-d066149626a5.ulg": {
+  "min_battery_voltage": 15.864419937133789,
+  "max_altitude": 6.133758544921875,
+  "max_vibration": 1.5822012424468994,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "b2758e6f-83cd-4831-abe5-449a97355705.ulg": {
+  "min_battery_voltage": 23.280000686645508,
+  "max_altitude": 60.151309967041016,
+  "max_vibration": 25.371633529663086,
+  "levels": {
+   "INFO": 27,
+   "WARNING": 201
+  }
+ },
+ "b61e5845-85a4-4428-88ee-b8b986747c23.ulg": {
+  "min_battery_voltage": 24.426870346069336,
+  "max_altitude": 0.0037763118743896484,
+  "max_vibration": 0.06774964183568954,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 12,
+   "ERROR": 2
+  }
+ },
+ "b66cf3ad-fdb5-45a2-914c-b31a3efc20f7.ulg": {
+  "min_battery_voltage": null,
+  "max_altitude": 97.00201416015625,
+  "max_vibration": 10.990265846252441,
+  "levels": {
+   "INFO": 5,
+   "WARNING": 4
+  }
+ },
+ "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg": {
+  "min_battery_voltage": 23.546875,
+  "max_altitude": 1.785844087600708,
+  "max_vibration": 6.9705119132995605,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "b8b4ad42-4ada-4ec2-8635-0d1e3186160e.ulg": {
+  "min_battery_voltage": 14.236257553100586,
+  "max_altitude": 15.965943336486816,
+  "max_vibration": 123.37872314453125,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 4
+  }
+ },
+ "bbc61cdf-e173-41f5-b689-06bfa7e22c12.ulg": {
+  "min_battery_voltage": 21.683610916137695,
+  "max_altitude": 27.91280746459961,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 7,
+   "ERROR": 1
+  }
+ },
+ "bc51d7c9-4121-4f34-b6bd-297c07bd6367.ulg": {
+  "min_battery_voltage": 14.934893608093262,
+  "max_altitude": 18.25611114501953,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "c4f129b7-a621-4946-8970-a562d7813812.ulg": {
+  "min_battery_voltage": 20.662498474121094,
+  "max_altitude": 6.65966796875,
+  "max_vibration": 8.441054344177246,
+  "levels": {
+   "INFO": 502,
+   "WARNING": 319,
+   "ERROR": 3
+  }
+ },
+ "c4fa1ea6-7ead-4c8f-848a-eee7bda96f49.ulg": {
+  "min_battery_voltage": 13.756412506103516,
+  "max_altitude": 14.134992599487305,
+  "max_vibration": 18.173036575317383,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 5
+  }
+ },
+ "c6d1063d-16da-4c39-bd10-5d97d9a8e1f4.ulg": {
+  "min_battery_voltage": 42.25,
+  "max_altitude": 1.8234481811523438,
+  "max_vibration": 3.273543119430542,
+  "levels": {
+   "INFO": 18,
+   "ERROR": 3,
+   "WARNING": 13
+  }
+ },
+ "c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg": {
+  "min_battery_voltage": 6.49399995803833,
+  "max_altitude": 18.8154296875,
+  "max_vibration": 2.7532901763916016,
+  "levels": {
+   "INFO": 5,
+   "ERROR": 4,
+   "WARNING": 7
+  }
+ },
+ "c9451527-9b07-4e09-b589-27c92e3cee73.ulg": {
+  "min_battery_voltage": 15.677610397338867,
+  "max_altitude": 7.185302734375,
+  "max_vibration": 1.9155542850494385,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "c9d54b9f-579c-492d-82dc-d3a42e7f35a8.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.4384207725524902,
+  "max_vibration": 3.393880844116211,
+  "levels": {
+   "INFO": 10
+  }
+ },
+ "cba9c447-0360-4b3f-b5d9-91b1fa22194f.ulg": {
+  "min_battery_voltage": 18.88003158569336,
+  "max_altitude": 11.1536865234375,
+  "max_vibration": 11.125509262084961,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 2
+  }
+ },
+ "cbf99fee-ccac-4b47-b81d-89c0d8e61172.ulg": {
+  "min_battery_voltage": 12.765314102172852,
+  "max_altitude": 3.200176239013672,
+  "max_vibration": 6.5150065422058105,
+  "levels": {
+   "INFO": 8,
+   "ERROR": 3,
+   "WARNING": 3
+  }
+ },
+ "ce28ba72-880a-497f-a48e-a949cb09b9b0.ulg": {
+  "min_battery_voltage": 14.736000061035156,
+  "max_altitude": 36.89262771606445,
+  "max_vibration": 11.000868797302246,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "cff343da-b60c-4c27-8c02-783239716580.ulg": {
+  "min_battery_voltage": 21.439767837524414,
+  "max_altitude": 249.2300567626953,
+  "max_vibration": 5.458624362945557,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 10
+  }
+ },
+ "d1cc86e7-6188-4c3b-a9e1-43c559b897f8.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.0128422975540161,
+  "max_vibration": 13.238738059997559,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 2,
+   "ERROR": 2
+  }
+ },
+ "d21b02fa-d52e-492c-ba71-809b14925a26.ulg": {
+  "min_battery_voltage": 23.82000160217285,
+  "max_altitude": 60.058780670166016,
+  "max_vibration": 23.608556747436523,
+  "levels": {
+   "INFO": 15,
+   "WARNING": 83
+  }
+ },
+ "d61f6542-503e-4a13-a960-9c78376579f1.ulg": {
+  "min_battery_voltage": 14.529634475708008,
+  "max_altitude": 31.533782958984375,
+  "max_vibration": 12.531221389770508,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "d6ac5f28-0b03-47ba-822a-d3bfc090c8c1.ulg": {
+  "min_battery_voltage": 10.587973594665527,
+  "max_altitude": 28.25368881225586,
+  "max_vibration": 5.1779985427856445,
+  "levels": {
+   "INFO": 8,
+   "ERROR": 69,
+   "WARNING": 4
+  }
+ },
+ "d73b32e0-3d19-4651-a437-cf1a5006ba58.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.018885612487793,
+  "max_vibration": 14.49601936340332,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg": {
+  "min_battery_voltage": 21.96106719970703,
+  "max_altitude": 16.578935623168945,
+  "max_vibration": 11.076458930969238,
+  "levels": {
+   "INFO": 11,
+   "WARNING": 7
+  }
+ },
+ "d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg": {
+  "min_battery_voltage": 19.01560401916504,
+  "max_altitude": 24.267133712768555,
+  "max_vibration": 10.133491516113281,
+  "levels": {
+   "WARNING": 761,
+   "INFO": 3
+  }
+ },
+ "dc6a799a-f931-43df-a074-a51467ef1233.ulg": {
+  "min_battery_voltage": 14.479909896850586,
+  "max_altitude": 25.323902130126953,
+  "max_vibration": 16.56618309020996,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "ddc51466-b8bc-44e6-a476-63ff7de7fe31.ulg": {
+  "min_battery_voltage": 14.691241264343262,
+  "max_altitude": 9.887377738952637,
+  "max_vibration": 13.241326332092285,
+  "levels": {
+   "INFO": 11
+  }
+ },
+ "dfd30b01-a03f-40de-9b49-cdc6f3713b65.ulg": {
+  "min_battery_voltage": 14.184046745300293,
+  "max_altitude": 14.353339195251465,
+  "max_vibration": 19.275497436523438,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 2,
+   "ERROR": 1
+  }
+ },
+ "e003e41c-1a47-4602-8187-6bf8ae4ae3d4.ulg": {
+  "min_battery_voltage": 14.83047103881836,
+  "max_altitude": 14.983674049377441,
+  "max_vibration": 35.098785400390625,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 2
+  }
+ },
+ "e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg": {
+  "min_battery_voltage": 45.06098937988281,
+  "max_altitude": 28.145235061645508,
+  "max_vibration": 7.670015335083008,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 2
+  }
+ },
+ "e0b1b0ac-0dd6-4edd-9481-de779e9be54a.ulg": {
+  "min_battery_voltage": 15.770000457763672,
+  "max_altitude": 19.042800903320312,
+  "max_vibration": 10.737051010131836,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "e171e0b9-51a1-4b56-b801-88572e905a6f.ulg": {
+  "min_battery_voltage": 17.321500778198242,
+  "max_altitude": 5.6177825927734375,
+  "max_vibration": 17.466249465942383,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 4
+  }
+ },
+ "e21f2d0c-7d2f-4bc8-8e8a-a1a51d8b6384.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.8212648630142212,
+  "max_vibration": 7.317587375640869,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 35
+  }
+ },
+ "e28f7972-9b89-4148-9bd0-38b61df33bf9.ulg": {
+  "min_battery_voltage": 13.584860801696777,
+  "max_altitude": 13.563427925109863,
+  "max_vibration": 16.21857261657715,
+  "levels": {
+   "INFO": 7,
+   "ERROR": 2,
+   "WARNING": 2
+  }
+ },
+ "e62569d1-7319-4125-a487-5d2ef3f14eae.ulg": {
+  "min_battery_voltage": 11.902429580688477,
+  "max_altitude": 0.8162099123001099,
+  "max_vibration": 2.0263020992279053,
+  "levels": {
+   "INFO": 7,
+   "ERROR": 2,
+   "WARNING": 3
+  }
+ },
+ "e6b7f524-8ce2-43e1-977d-9a4a12a8cb82.ulg": {
+  "min_battery_voltage": 21.984375,
+  "max_altitude": 4.688389301300049,
+  "max_vibration": 1.97011399269104,
+  "levels": {
+   "INFO": 22,
+   "WARNING": 29
+  }
+ },
+ "e873c55c-2705-4fa3-b11a-8a2da75adf8b.ulg": {
+  "min_battery_voltage": 14.934893608093262,
+  "max_altitude": 18.25611114501953,
+  "max_vibration": null,
+  "levels": {
+   "INFO": 9
+  }
+ },
+ "e8c96e3e-ad54-4b72-915c-8309f4c299a7.ulg": {
+  "min_battery_voltage": 22.872209548950195,
+  "max_altitude": 0.4585762619972229,
+  "max_vibration": 8.46243953704834,
+  "levels": {
+   "INFO": 12,
+   "WARNING": 8
+  }
+ },
+ "e8d7412b-86cc-4cb2-bf56-717f38daa44d.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 2.250046491622925,
+  "max_vibration": 10.762361526489258,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 4
+  }
+ },
+ "e99f34bb-f892-4e4f-bf18-26ae300d7960.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.0128422975540161,
+  "max_vibration": 13.238738059997559,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 2,
+   "ERROR": 2
+  }
+ },
+ "ea0a0c17-3f56-4354-9ca5-d0a3ec2f2f39.ulg": {
+  "min_battery_voltage": 42.17551803588867,
+  "max_altitude": 213.83811950683594,
+  "max_vibration": 100.29084777832031,
+  "levels": {
+   "INFO": 10,
+   "WARNING": 6
+  }
+ },
+ "eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg": {
+  "min_battery_voltage": 21.150001525878906,
+  "max_altitude": 70.11270904541016,
+  "max_vibration": 21.44751739501953,
+  "levels": {
+   "INFO": 21,
+   "WARNING": 227
+  }
+ },
+ "eb8f7150-0570-41bc-b42e-8eb34e7cd909.ulg": {
+  "min_battery_voltage": 13.882364273071289,
+  "max_altitude": 1.8112297058105469,
+  "max_vibration": 6.068726062774658,
+  "levels": {
+   "INFO": 7,
+   "WARNING": 5
+  }
+ },
+ "ebfaa628-cb47-45c1-8f4f-9251b4d6b3f7.ulg": {
+  "min_battery_voltage": 41.25,
+  "max_altitude": 10.022421836853027,
+  "max_vibration": 10.202813148498535,
+  "levels": {
+   "INFO": 9,
+   "WARNING": 4
+  }
+ },
+ "ec1d3f79-7004-4623-83fb-030b0a79a865.ulg": {
+  "min_battery_voltage": 11.199139595031738,
+  "max_altitude": 5.627148151397705,
+  "max_vibration": 19.435625076293945,
+  "levels": {
+   "INFO": 16,
+   "WARNING": 3
+  }
+ },
+ "ecc62dd5-abb7-4d41-8e6b-2492d1da773f.ulg": {
+  "min_battery_voltage": 13.657580375671387,
+  "max_altitude": 8.70220947265625,
+  "max_vibration": 13.353096961975098,
+  "levels": {
+   "INFO": 12
+  }
+ },
+ "edb832fc-b156-4e13-9d94-0afa0389f44d.ulg": {
+  "min_battery_voltage": 21.920001983642578,
+  "max_altitude": 115.44097137451172,
+  "max_vibration": 34.15871047973633,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 296
+  }
+ },
+ "ef0f639d-c876-4055-b006-8cdaa86f7241.ulg": {
+  "min_battery_voltage": 15.770000457763672,
+  "max_altitude": 19.042800903320312,
+  "max_vibration": 10.737051010131836,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg": {
+  "min_battery_voltage": 11.514999389648438,
+  "max_altitude": 120.40789794921875,
+  "max_vibration": 22.777746200561523,
+  "levels": {
+   "INFO": 5
+  }
+ },
+ "f1c22062-2e68-4104-8f52-35765731fc8e.ulg": {
+  "min_battery_voltage": 21.920001983642578,
+  "max_altitude": 115.44097137451172,
+  "max_vibration": 34.15871047973633,
+  "levels": {
+   "INFO": 13,
+   "WARNING": 296
+  }
+ },
+ "f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg": {
+  "min_battery_voltage": 24.0,
+  "max_altitude": 1.7636853456497192,
+  "max_vibration": 5.680047035217285,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "f4dc1e25-fe01-4117-9124-cfeabd79571c.ulg": {
+  "min_battery_voltage": 15.770000457763672,
+  "max_altitude": 19.042800903320312,
+  "max_vibration": 10.737051010131836,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "f5afb4e5-819b-4b1d-9765-f116694217bb.ulg": {
+  "min_battery_voltage": 24.414390563964844,
+  "max_altitude": 0.23212814331054688,
+  "max_vibration": 0.18930216133594513,
+  "levels": {
+   "INFO": 39,
+   "WARNING": 5,
+   "ERROR": 3
+  }
+ },
+ "f73a5941-7d02-4843-8ba9-83882fa7f47d.ulg": {
+  "min_battery_voltage": 15.244001388549805,
+  "max_altitude": 32.530296325683594,
+  "max_vibration": 10.486551284790039,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "f76b70da-9195-4733-856e-a764663ea02f.ulg": {
+  "min_battery_voltage": 21.28054428100586,
+  "max_altitude": 3.6694412231445312,
+  "max_vibration": 6.068338871002197,
+  "levels": {
+   "INFO": 9,
+   "ERROR": 3,
+   "WARNING": 3
+  }
+ },
+ "f93272d2-37f1-44c5-b856-9f260633d35c.ulg": {
+  "min_battery_voltage": 0.0,
+  "max_altitude": 1.018885612487793,
+  "max_vibration": 14.49601936340332,
+  "levels": {
+   "INFO": 7
+  }
+ },
+ "fc6a9369-5056-4d5b-9970-fda6e5cbf607.ulg": {
+  "min_battery_voltage": 10.590555191040039,
+  "max_altitude": -1.024892807006836,
+  "max_vibration": 5.0767107009887695,
+  "levels": {
+   "INFO": 8,
+   "WARNING": 2,
+   "ERROR": 1
+  }
+ },
+ "fd91d00c-02d4-4e36-8c07-383372c49031.ulg": {
+  "min_battery_voltage": 13.584860801696777,
+  "max_altitude": 13.563427925109863,
+  "max_vibration": 16.21857261657715,
+  "levels": {
+   "INFO": 7,
+   "ERROR": 2,
+   "WARNING": 2
+  }
+ }
+}

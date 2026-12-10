@@ -1,0 +1,20 @@
+{
+ "wb_tools_bytes": 11329,
+ "wb_instructions_bytes": 6166,
+ "wb_discovery": {
+  "server_info": 150,
+  "recording_notes": 591,
+  "stream_columns": 966
+ },
+ "bagel_tools_bytes": 29788,
+ "bagel_instructions_bytes": 695,
+ "bagel_discovery": {
+  "describe_data_source": 245176,
+  "describe_topic": 8663
+ },
+ "bagel_discovery_s": {
+  "describe_data_source": 0.8361212649997469,
+  "describe_topic": 1.4769943070000409
+ },
+ "log": "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg"
+}

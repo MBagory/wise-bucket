@@ -1,0 +1,219 @@
+{
+ "n_logs": 10,
+ "questions": {
+  "max_vibration_per_flight": {
+   "wb": {
+    "first_s": 0.03642507699987618,
+    "warm_s": 0.025266848999990543,
+    "calls": 1,
+    "bytes": 729,
+    "error": false,
+    "value": [
+     [
+      "flights:ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg",
+      22.777746
+     ],
+     [
+      "flights:eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg",
+      21.447517
+     ],
+     [
+      "flights:d61f6542-503e-4a13-a960-9c78376579f1.ulg",
+      12.531221
+     ],
+     [
+      "flights:d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg",
+      11.076459
+     ],
+     [
+      "flights:d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg",
+      10.1334915
+     ],
+     [
+      "flights:e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg",
+      7.6700153
+     ],
+     [
+      "flights:b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg",
+      6.970512
+     ],
+     [
+      "flights:f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg",
+      5.680047
+     ],
+     [
+      "flights:cff343da-b60c-4c27-8c02-783239716580.ulg",
+      5.4586244
+     ],
+     [
+      "flights:c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg",
+      2.7532902
+     ]
+    ]
+   },
+   "wb_metrics": {
+    "first_s": 0.05103484399978697,
+    "warm_s": 0.04589929100006884,
+    "calls": 1,
+    "bytes": 815,
+    "error": false,
+    "value": [
+     [
+      "flights:ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg",
+      22.777746200561523
+     ],
+     [
+      "flights:eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg",
+      21.44751739501953
+     ],
+     [
+      "flights:d61f6542-503e-4a13-a960-9c78376579f1.ulg",
+      12.531221389770508
+     ],
+     [
+      "flights:d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg",
+      11.076458930969238
+     ],
+     [
+      "flights:d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg",
+      10.13349151611328
+     ],
+     [
+      "flights:e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg",
+      7.670015335083008
+     ],
+     [
+      "flights:b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg",
+      6.9705119132995605
+     ],
+     [
+      "flights:f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg",
+      5.680047035217285
+     ],
+     [
+      "flights:cff343da-b60c-4c27-8c02-783239716580.ulg",
+      5.458624362945557
+     ],
+     [
+      "flights:c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg",
+      2.7532901763916016
+     ]
+    ]
+   },
+   "bagel_cold": {
+    "s": 8.26087803099972,
+    "bytes": 306,
+    "errors": 0,
+    "calls": 10,
+    "wall_s": 9.105222278999918
+   },
+   "bagel_values": {
+    "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg": {
+     "vib": 6.9705119132995605
+    },
+    "c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg": {
+     "vib": 2.7532901763916016
+    },
+    "cff343da-b60c-4c27-8c02-783239716580.ulg": {
+     "vib": 5.458624362945557
+    },
+    "d61f6542-503e-4a13-a960-9c78376579f1.ulg": {
+     "vib": 12.531221389770508
+    },
+    "d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg": {
+     "vib": 11.076458930969238
+    },
+    "d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg": {
+     "vib": 10.133491516113281
+    },
+    "e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg": {
+     "vib": 7.670015335083008
+    },
+    "eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg": {
+     "vib": 21.44751739501953
+    },
+    "ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg": {
+     "vib": 22.777746200561523
+    },
+    "f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg": {
+     "vib": 5.680047035217285
+    }
+   },
+   "bagel_warm": {
+    "s": 7.557509424000273,
+    "bytes": 306,
+    "errors": 0,
+    "calls": 10,
+    "wall_s": 8.406686433999766
+   }
+  },
+  "errors_per_flight": {
+   "wb": {
+    "first_s": 0.021150353000393807,
+    "warm_s": 0.014572522500202467,
+    "calls": 1,
+    "bytes": 155,
+    "error": false,
+    "value": [
+     [
+      "flights:c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg",
+      4
+     ]
+    ]
+   },
+   "bagel_cold": {
+    "s": 3.756508144999316,
+    "bytes": 187378,
+    "errors": 0,
+    "calls": 10,
+    "wall_s": 4.604368565000186
+   },
+   "bagel_values": {
+    "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg": {
+     "INFO": 9
+    },
+    "c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg": {
+     "INFO": 5,
+     "ERROR": 4,
+     "WARNING": 7
+    },
+    "cff343da-b60c-4c27-8c02-783239716580.ulg": {
+     "INFO": 11,
+     "WARNING": 10
+    },
+    "d61f6542-503e-4a13-a960-9c78376579f1.ulg": {
+     "INFO": 7
+    },
+    "d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg": {
+     "INFO": 11,
+     "WARNING": 7
+    },
+    "d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg": {
+     "WARNING": 761,
+     "INFO": 3
+    },
+    "e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg": {
+     "INFO": 7,
+     "WARNING": 2
+    },
+    "eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg": {
+     "INFO": 21,
+     "WARNING": 227
+    },
+    "ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg": {
+     "INFO": 5
+    },
+    "f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg": {
+     "INFO": 7
+    }
+   },
+   "bagel_warm": {
+    "s": 3.594077988999743,
+    "bytes": 187378,
+    "errors": 0,
+    "calls": 10,
+    "wall_s": 4.420931672000279
+   }
+  }
+ }
+}

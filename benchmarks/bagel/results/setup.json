@@ -1,0 +1,29 @@
+{
+ "rows": [
+  [
+   "Install (on this machine)",
+   "3.4 s: one static binary, 196 MB",
+   "3.4 s with uv: 63 packages, 702 MB virtualenv, plus Python 3.10 to 3.12"
+  ],
+  [
+   "First use",
+   "nothing more",
+   "about 20 s and 1.1 GB: a git clone of PX4-Autopilot for message definitions, on the first describe_topic"
+  ],
+  [
+   "Before the first query, 10 logs (215 MB)",
+   "6 s to extract, 30 s with all metrics; store 134 MB",
+   "nothing (decodes on each call)"
+  ],
+  [
+   "Before the first query, 50 logs (747 MB)",
+   "20 s to extract, 143 s with all metrics; store 625 MB",
+   "nothing"
+  ],
+  [
+   "Before the first query, 200 logs (4.9 GB)",
+   "93 s to extract, 11.4 min with all metrics; store 2.9 GB",
+   "nothing"
+  ]
+ ]
+}
