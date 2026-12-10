@@ -1,0 +1,963 @@
+[
+ {
+  "log": "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.1412663020000764,
+   "warm_s": 0.11459691149980245,
+   "bytes": 93,
+   "error": false,
+   "value": [
+    [
+     23.546875
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.8915476070001205,
+   "warm_s": 0.15007877200014264,
+   "bytes": 23,
+   "error": false,
+   "value": {
+    "vmin": 23.546875
+   }
+  }
+ },
+ {
+  "log": "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.12918892399966353,
+   "warm_s": 0.1094388895000975,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     1.7858441
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.0289823769999202,
+   "warm_s": 0.15532772749998003,
+   "bytes": 30,
+   "error": false,
+   "value": {
+    "alt": 1.785844087600708
+   }
+  }
+ },
+ {
+  "log": "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.15962833499997942,
+   "warm_s": 0.11535675699997228,
+   "bytes": 91,
+   "error": false,
+   "value": [
+    [
+     6.970512
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.8775814059999902,
+   "warm_s": 0.13547741799993673,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vib": 6.9705119132995605
+   }
+  }
+ },
+ {
+  "log": "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.14942324399999052,
+   "warm_s": 0.1102494014999138,
+   "bytes": 96,
+   "error": false,
+   "value": []
+  },
+  "bagel": {
+   "first_s": 0.31856704299980265,
+   "warm_s": 0.12704327000005833,
+   "bytes": 1456,
+   "error": false,
+   "value": {
+    "INFO": 9
+   }
+  }
+ },
+ {
+  "log": "c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.12636485399980302,
+   "warm_s": 0.11056839149978259,
+   "bytes": 89,
+   "error": false,
+   "value": [
+    [
+     6.494
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.5440590499997597,
+   "warm_s": 0.8072371094997379,
+   "bytes": 30,
+   "error": false,
+   "value": {
+    "vmin": 6.49399995803833
+   }
+  }
+ },
+ {
+  "log": "c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.13078786999994918,
+   "warm_s": 0.11598444549986198,
+   "bytes": 91,
+   "error": false,
+   "value": [
+    [
+     18.81543
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.6369428660000267,
+   "warm_s": 0.8677150905000417,
+   "bytes": 26,
+   "error": false,
+   "value": {
+    "alt": 18.8154296875
+   }
+  }
+ },
+ {
+  "log": "c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.12953399599973636,
+   "warm_s": 0.111789859000055,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     2.7532902
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.5846580399997947,
+   "warm_s": 0.7889959029998863,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vib": 2.7532901763916016
+   }
+  }
+ },
+ {
+  "log": "c77c35f2-3a02-4569-9adb-5842264fa2d1.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.13087649600038276,
+   "warm_s": 0.11581699199996365,
+   "bytes": 121,
+   "error": false,
+   "value": [
+    [
+     "ERROR",
+     4
+    ],
+    [
+     "WARNING",
+     7
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.8560614689999966,
+   "warm_s": 0.6941232539998055,
+   "bytes": 2515,
+   "error": false,
+   "value": {
+    "INFO": 5,
+    "ERROR": 4,
+    "WARNING": 7
+   }
+  }
+ },
+ {
+  "log": "cff343da-b60c-4c27-8c02-783239716580.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.13734282699988398,
+   "warm_s": 0.11520731600012368,
+   "bytes": 93,
+   "error": false,
+   "value": [
+    [
+     21.439768
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.135958151000068,
+   "warm_s": 0.30708509950000007,
+   "bytes": 32,
+   "error": false,
+   "value": {
+    "vmin": 21.439767837524414
+   }
+  }
+ },
+ {
+  "log": "cff343da-b60c-4c27-8c02-783239716580.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.13393631700000697,
+   "warm_s": 0.12323845800028721,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     249.23006
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.0620380229997863,
+   "warm_s": 0.3370940260001589,
+   "bytes": 30,
+   "error": false,
+   "value": {
+    "alt": 249.2300567626953
+   }
+  }
+ },
+ {
+  "log": "cff343da-b60c-4c27-8c02-783239716580.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.13971562999995513,
+   "warm_s": 0.11914817999991101,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     5.4586244
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.0361408140001913,
+   "warm_s": 0.3094224970000141,
+   "bytes": 30,
+   "error": false,
+   "value": {
+    "vib": 5.458624362945557
+   }
+  }
+ },
+ {
+  "log": "cff343da-b60c-4c27-8c02-783239716580.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.1293008849997932,
+   "warm_s": 0.11441812849989219,
+   "bytes": 110,
+   "error": false,
+   "value": [
+    [
+     "WARNING",
+     10
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.45940108400009194,
+   "warm_s": 0.27211791800004903,
+   "bytes": 3457,
+   "error": false,
+   "value": {
+    "INFO": 11,
+    "WARNING": 10
+   }
+  }
+ },
+ {
+  "log": "d61f6542-503e-4a13-a960-9c78376579f1.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.1507187540000814,
+   "warm_s": 0.11447774700036462,
+   "bytes": 93,
+   "error": false,
+   "value": [
+    [
+     14.529634
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.2996064799999658,
+   "warm_s": 0.5683542290000787,
+   "bytes": 32,
+   "error": false,
+   "value": {
+    "vmin": 14.529634475708008
+   }
+  }
+ },
+ {
+  "log": "d61f6542-503e-4a13-a960-9c78376579f1.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.1344558710002275,
+   "warm_s": 0.12086626749987772,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     31.533783
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.266499678999935,
+   "warm_s": 0.5623051714999292,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "alt": 31.533782958984375
+   }
+  }
+ },
+ {
+  "log": "d61f6542-503e-4a13-a960-9c78376579f1.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.132789177000177,
+   "warm_s": 0.11215316749985504,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     12.531221
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.2622628809999696,
+   "warm_s": 0.584403485500161,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vib": 12.531221389770508
+   }
+  }
+ },
+ {
+  "log": "d61f6542-503e-4a13-a960-9c78376579f1.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.13090812700011156,
+   "warm_s": 0.11504801600017345,
+   "bytes": 96,
+   "error": false,
+   "value": []
+  },
+  "bagel": {
+   "first_s": 0.7112723089999236,
+   "warm_s": 0.5076222105001307,
+   "bytes": 987,
+   "error": false,
+   "value": {
+    "INFO": 7
+   }
+  }
+ },
+ {
+  "log": "d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.12735235900026964,
+   "warm_s": 0.11424881650009411,
+   "bytes": 93,
+   "error": false,
+   "value": [
+    [
+     21.961067
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.5328889329998674,
+   "warm_s": 0.7386107530003301,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vmin": 21.96106719970703
+   }
+  }
+ },
+ {
+  "log": "d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.21514979599987782,
+   "warm_s": 0.11057337650026966,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     16.578936
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.4655045019999307,
+   "warm_s": 0.717990724999936,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "alt": 16.578935623168945
+   }
+  }
+ },
+ {
+  "log": "d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.13282421399981104,
+   "warm_s": 0.12889985699985118,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     11.076459
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.4665057799998067,
+   "warm_s": 0.7523032129997773,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vib": 11.076458930969238
+   }
+  }
+ },
+ {
+  "log": "d8f105f5-0e98-4ac2-8381-84759bb9727f.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.14231547300005332,
+   "warm_s": 0.11513620100004118,
+   "bytes": 109,
+   "error": false,
+   "value": [
+    [
+     "WARNING",
+     7
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.8300428080001439,
+   "warm_s": 0.6556940645002669,
+   "bytes": 2570,
+   "error": false,
+   "value": {
+    "INFO": 11,
+    "WARNING": 7
+   }
+  }
+ },
+ {
+  "log": "d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.13663117600026453,
+   "warm_s": 0.1240439334999337,
+   "bytes": 93,
+   "error": false,
+   "value": [
+    [
+     19.015604
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.9086601359999804,
+   "warm_s": 0.18127508350016797,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vmin": 19.01560401916504
+   }
+  }
+ },
+ {
+  "log": "d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.13861833700002535,
+   "warm_s": 0.1140593700001773,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     24.267134
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.0721905049999805,
+   "warm_s": 0.17835960549996344,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "alt": 24.267133712768555
+   }
+  }
+ },
+ {
+  "log": "d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.13236737899978834,
+   "warm_s": 0.11739617600005658,
+   "bytes": 93,
+   "error": false,
+   "value": [
+    [
+     10.1334915
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.8669879970002512,
+   "warm_s": 0.14788884000017788,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vib": 10.133491516113281
+   }
+  }
+ },
+ {
+  "log": "d9a69dfb-e13f-400d-805c-d520a6ef27b3.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.1351524619999509,
+   "warm_s": 0.12109368850019564,
+   "bytes": 111,
+   "error": false,
+   "value": [
+    [
+     "WARNING",
+     761
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.36538501999984874,
+   "warm_s": 0.16527419749991168,
+   "bytes": 132892,
+   "error": false,
+   "value": {
+    "WARNING": 761,
+    "INFO": 3
+   }
+  }
+ },
+ {
+  "log": "e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.12752555100041718,
+   "warm_s": 0.11094608450002852,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     45.06099
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.0933449649996874,
+   "warm_s": 0.4362635725003656,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vmin": 45.06098937988281
+   }
+  }
+ },
+ {
+  "log": "e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.13583984600018084,
+   "warm_s": 0.11673563349995675,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     28.145235
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.1958480970001801,
+   "warm_s": 0.3575816410000243,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "alt": 28.145235061645508
+   }
+  }
+ },
+ {
+  "log": "e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.12979089899999963,
+   "warm_s": 0.11337087000015345,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     7.6700153
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.097950259999834,
+   "warm_s": 0.33718272249984693,
+   "bytes": 30,
+   "error": false,
+   "value": {
+    "vib": 7.670015335083008
+   }
+  }
+ },
+ {
+  "log": "e0ad4062-bd92-4cc1-b71a-7fb7e8838f31.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.1384136770002442,
+   "warm_s": 0.1206733125000028,
+   "bytes": 109,
+   "error": false,
+   "value": [
+    [
+     "WARNING",
+     2
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.5204433359999712,
+   "warm_s": 0.3137513219999164,
+   "bytes": 1287,
+   "error": false,
+   "value": {
+    "INFO": 7,
+    "WARNING": 2
+   }
+  }
+ },
+ {
+  "log": "eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.1388741119999395,
+   "warm_s": 0.11633897600017917,
+   "bytes": 93,
+   "error": false,
+   "value": [
+    [
+     21.150002
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.1407654939998793,
+   "warm_s": 0.40717506550004146,
+   "bytes": 32,
+   "error": false,
+   "value": {
+    "vmin": 21.150001525878906
+   }
+  }
+ },
+ {
+  "log": "eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.13791923799999495,
+   "warm_s": 0.12010644900010448,
+   "bytes": 91,
+   "error": false,
+   "value": [
+    [
+     70.11271
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.3974513590001152,
+   "warm_s": 0.401834092999934,
+   "bytes": 30,
+   "error": false,
+   "value": {
+    "alt": 70.11270904541016
+   }
+  }
+ },
+ {
+  "log": "eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.1371139109996875,
+   "warm_s": 0.11971933449990502,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     21.447517
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.1445889659999011,
+   "warm_s": 0.3776458989998446,
+   "bytes": 30,
+   "error": false,
+   "value": {
+    "vib": 21.44751739501953
+   }
+  }
+ },
+ {
+  "log": "eaea2a23-f4f4-4db9-9d06-9c72561ea1dc.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.13602126600017073,
+   "warm_s": 0.12094011199997112,
+   "bytes": 111,
+   "error": false,
+   "value": [
+    [
+     "WARNING",
+     227
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.5460038159999385,
+   "warm_s": 0.35248140499993497,
+   "bytes": 40480,
+   "error": false,
+   "value": {
+    "INFO": 21,
+    "WARNING": 227
+   }
+  }
+ },
+ {
+  "log": "ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.13831464700024299,
+   "warm_s": 0.11810430649984482,
+   "bytes": 93,
+   "error": false,
+   "value": [
+    [
+     11.514999
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.5192712140001277,
+   "warm_s": 0.3560532069998317,
+   "bytes": 32,
+   "error": false,
+   "value": {
+    "vmin": 11.514999389648438
+   }
+  }
+ },
+ {
+  "log": "ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.13839992100020027,
+   "warm_s": 0.11716283949999706,
+   "bytes": 91,
+   "error": false,
+   "value": [
+    [
+     120.4079
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.528634325999974,
+   "warm_s": 0.34842988450009216,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "alt": 120.40789794921875
+   }
+  }
+ },
+ {
+  "log": "ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.15033773600043787,
+   "warm_s": 0.11505288150010529,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     22.777746
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.1771747030002189,
+   "warm_s": 0.3421262755000498,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "vib": 22.777746200561523
+   }
+  }
+ },
+ {
+  "log": "ef3ea521-00e5-4e1c-96e0-57d46f1f5b05.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.13674211500028832,
+   "warm_s": 0.12680472900001405,
+   "bytes": 96,
+   "error": false,
+   "value": []
+  },
+  "bagel": {
+   "first_s": 0.4986629580002955,
+   "warm_s": 0.2942487355001049,
+   "bytes": 734,
+   "error": false,
+   "value": {
+    "INFO": 5
+   }
+  }
+ },
+ {
+  "log": "f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg",
+  "q": "min_battery_voltage",
+  "wb": {
+   "first_s": 0.1447505680002905,
+   "warm_s": 0.13080419499988238,
+   "bytes": 88,
+   "error": false,
+   "value": [
+    [
+     24.0
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.3205632369999876,
+   "warm_s": 0.1987799640000958,
+   "bytes": 18,
+   "error": false,
+   "value": {
+    "vmin": 24.0
+   }
+  }
+ },
+ {
+  "log": "f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg",
+  "q": "max_altitude",
+  "wb": {
+   "first_s": 0.14205943399974785,
+   "warm_s": 0.13090268749988354,
+   "bytes": 92,
+   "error": false,
+   "value": [
+    [
+     1.7636853
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 1.0632448979999936,
+   "warm_s": 0.16818062400011513,
+   "bytes": 31,
+   "error": false,
+   "value": {
+    "alt": 1.7636853456497192
+   }
+  }
+ },
+ {
+  "log": "f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg",
+  "q": "max_vibration",
+  "wb": {
+   "first_s": 0.13597220499968898,
+   "warm_s": 0.13292186499984382,
+   "bytes": 91,
+   "error": false,
+   "value": [
+    [
+     5.680047
+    ]
+   ]
+  },
+  "bagel": {
+   "first_s": 0.886066258000028,
+   "warm_s": 0.1419381840000824,
+   "bytes": 30,
+   "error": false,
+   "value": {
+    "vib": 5.680047035217285
+   }
+  }
+ },
+ {
+  "log": "f2cbb814-1ea5-46e0-8f75-1ba17fb0047b.ulg",
+  "q": "warnings_errors",
+  "wb": {
+   "first_s": 0.13925758899995344,
+   "warm_s": 0.11628043099995011,
+   "bytes": 96,
+   "error": false,
+   "value": []
+  },
+  "bagel": {
+   "first_s": 0.34010636800030625,
+   "warm_s": 0.12565021750015148,
+   "bytes": 1000,
+   "error": false,
+   "value": {
+    "INFO": 7
+   }
+  }
+ }
+]

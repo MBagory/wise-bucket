@@ -1,0 +1,1402 @@
+[
+ {
+  "id": "f2cbb814-1ea5-46e0-8f75-1ba17fb0047b",
+  "uploaded": "2026-12-09",
+  "hardware": "ZEROONE_X6",
+  "px4": "v1.17.0",
+  "duration_s": 183
+ },
+ {
+  "id": "ef3ea521-00e5-4e1c-96e0-57d46f1f5b05",
+  "uploaded": "2026-12-09",
+  "hardware": "HOLYBRO_KAKUTEH7",
+  "px4": "v1.17.0",
+  "duration_s": 131
+ },
+ {
+  "id": "eaea2a23-f4f4-4db9-9d06-9c72561ea1dc",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.29",
+  "duration_s": 466
+ },
+ {
+  "id": "e0ad4062-bd92-4cc1-b71a-7fb7e8838f31",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3",
+  "duration_s": 281
+ },
+ {
+  "id": "d9a69dfb-e13f-400d-805c-d520a6ef27b3",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.2",
+  "duration_s": 188
+ },
+ {
+  "id": "d8f105f5-0e98-4ac2-8381-84759bb9727f",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3 (78af9a)",
+  "duration_s": 307
+ },
+ {
+  "id": "d61f6542-503e-4a13-a960-9c78376579f1",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 247
+ },
+ {
+  "id": "cff343da-b60c-4c27-8c02-783239716580",
+  "uploaded": "2026-12-09",
+  "hardware": "MICOAIR_H743",
+  "px4": "v1.16.0 (55e38d)",
+  "duration_s": 423
+ },
+ {
+  "id": "c77c35f2-3a02-4569-9adb-5842264fa2d1",
+  "uploaded": "2026-12-09",
+  "hardware": "HKUST_NXT_DUAL",
+  "px4": "v1.18.0",
+  "duration_s": 286
+ },
+ {
+  "id": "b82714e4-8f7d-4518-ba41-8b3e87c9d3d1",
+  "uploaded": "2026-12-09",
+  "hardware": "ZEROONE_X6",
+  "px4": "v1.17.0",
+  "duration_s": 169
+ },
+ {
+  "id": "a82e1882-9fdf-459e-b7af-f2152549153f",
+  "uploaded": "2026-12-09",
+  "hardware": "CUAV_X25_MEGA",
+  "px4": "v1.18.0-rc",
+  "duration_s": 200
+ },
+ {
+  "id": "a15fc253-fac5-412e-99bd-8989e33a64c1",
+  "uploaded": "2026-12-09",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.15.2 (4817c0)",
+  "duration_s": 343
+ },
+ {
+  "id": "98d94f51-4d30-454a-b6f6-bb7423320453",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.17.0",
+  "duration_s": 143
+ },
+ {
+  "id": "96a06fa4-1cea-4667-b850-d5a17468a273",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 122
+ },
+ {
+  "id": "912a4589-b7af-463a-8250-7fc69a2200d1",
+  "uploaded": "2026-12-09",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 378
+ },
+ {
+  "id": "8e5723f2-5346-42dc-862f-67b0c4521075",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.18.0-rc",
+  "duration_s": 341
+ },
+ {
+  "id": "89d33350-528e-45ac-96ca-fef9d5c74d27",
+  "uploaded": "2026-12-09",
+  "hardware": "MICOAIR_H743",
+  "px4": "v1.16.0 (55e38d)",
+  "duration_s": 423
+ },
+ {
+  "id": "6fa593c2-e4a6-4bde-9b30-5607c4238085",
+  "uploaded": "2026-12-09",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 352
+ },
+ {
+  "id": "663f10ba-9f89-4687-a375-355883531e49",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 183
+ },
+ {
+  "id": "6514ec19-d0ab-4811-88d9-d636d7aa1f71",
+  "uploaded": "2026-12-09",
+  "hardware": "CUBEPILOT_CUBEORANGEPLUS",
+  "px4": "v1.18.0",
+  "duration_s": 259
+ },
+ {
+  "id": "5fd33eed-9d3e-480f-8eaf-80d81dd0ef10",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3",
+  "duration_s": 411
+ },
+ {
+  "id": "5b2bd023-b423-4fc6-ae66-90f79f5c0305",
+  "uploaded": "2026-12-09",
+  "hardware": "MICOAIR_H743",
+  "px4": "v1.16.0 (55e38d)",
+  "duration_s": 444
+ },
+ {
+  "id": "4f005ab2-c917-490e-97b1-9c29fb92db71",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 219
+ },
+ {
+  "id": "42ca1d6f-abdc-4f44-890d-b037f5ceba05",
+  "uploaded": "2026-12-09",
+  "hardware": "CUAV_7_NANO",
+  "px4": "v1.17.0",
+  "duration_s": 290
+ },
+ {
+  "id": "389262ee-0421-41df-9001-b79f32331f5e",
+  "uploaded": "2026-12-09",
+  "hardware": "HKUST_NXT_DUAL",
+  "px4": "v1.18.0",
+  "duration_s": 286
+ },
+ {
+  "id": "35128fc9-aec5-40f7-a2f0-8c0b55228525",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0",
+  "duration_s": 308
+ },
+ {
+  "id": "336480d4-cee9-4b7c-aa16-a9e272bfc2dc",
+  "uploaded": "2026-12-09",
+  "hardware": "ZEROONE_X6",
+  "px4": "v1.17.0",
+  "duration_s": 169
+ },
+ {
+  "id": "32319c42-8f61-4641-9c2a-db71d3e5944a",
+  "uploaded": "2026-12-09",
+  "hardware": "HOLYBRO_KAKUTEH7",
+  "px4": "v1.17.0",
+  "duration_s": 179
+ },
+ {
+  "id": "203e68a7-a21c-4ec0-9cb7-68245f66d6e5",
+  "uploaded": "2026-12-09",
+  "hardware": "CUAV_X7PRO",
+  "px4": "v1.17.0",
+  "duration_s": 763
+ },
+ {
+  "id": "1a289a04-6072-437c-9d0a-89de71837400",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.18.0",
+  "duration_s": 155
+ },
+ {
+  "id": "19f470cf-1d47-4ed5-adbe-9e49c2c93c4c",
+  "uploaded": "2026-12-09",
+  "hardware": "MICOAIR_H743",
+  "px4": "v1.16.0 (55e38d)",
+  "duration_s": 521
+ },
+ {
+  "id": "17e21e9b-4c87-42af-a3b2-4764288c4b14",
+  "uploaded": "2026-12-09",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.17.0 (d1eb7a)",
+  "duration_s": 250
+ },
+ {
+  "id": "1795131e-7e93-4320-b3ac-77c217cc160c",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 247
+ },
+ {
+  "id": "166f26d5-15a0-4fd2-8c56-f24f64fa84bd",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 138
+ },
+ {
+  "id": "0aca6b59-055f-4b5f-bad5-8382704fc73f",
+  "uploaded": "2026-12-09",
+  "hardware": "CUAV_FMU_V6X_NOIO",
+  "px4": "v1.17.0",
+  "duration_s": 686
+ },
+ {
+  "id": "0a37b806-1d13-441b-94e0-83199cd93a9e",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 171
+ },
+ {
+  "id": "0a0138bb-fdf2-4468-b581-6c58ccac65de",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.17.0",
+  "duration_s": 146
+ },
+ {
+  "id": "08927b15-47ca-4cdb-a674-8e9c5ccac124",
+  "uploaded": "2026-12-09",
+  "hardware": "MICOAIR_H743",
+  "px4": "v1.16.0 (55e38d)",
+  "duration_s": 263
+ },
+ {
+  "id": "021227b7-1bc8-48b2-aa62-1e03f3819951",
+  "uploaded": "2026-12-09",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0",
+  "duration_s": 129
+ },
+ {
+  "id": "fd91d00c-02d4-4e36-8c07-383372c49031",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 164
+ },
+ {
+  "id": "f93272d2-37f1-44c5-b856-9f260633d35c",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_X7PRO",
+  "px4": "v1.17.0",
+  "duration_s": 646
+ },
+ {
+  "id": "f73a5941-7d02-4843-8ba9-83882fa7f47d",
+  "uploaded": "2026-12-08",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 316
+ },
+ {
+  "id": "f4dc1e25-fe01-4117-9124-cfeabd79571c",
+  "uploaded": "2026-12-08",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 352
+ },
+ {
+  "id": "ef0f639d-c876-4055-b006-8cdaa86f7241",
+  "uploaded": "2026-12-08",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 352
+ },
+ {
+  "id": "ecc62dd5-abb7-4d41-8e6b-2492d1da773f",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.16.1-rc",
+  "duration_s": 210
+ },
+ {
+  "id": "ec1d3f79-7004-4623-83fb-030b0a79a865",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V3",
+  "px4": "v1.17.0",
+  "duration_s": 211
+ },
+ {
+  "id": "ebfaa628-cb47-45c1-8f4f-9251b4d6b3f7",
+  "uploaded": "2026-12-08",
+  "hardware": "cuav_x7pro",
+  "px4": "v1.15.0 (30e763)",
+  "duration_s": 246
+ },
+ {
+  "id": "e99f34bb-f892-4e4f-bf18-26ae300d7960",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_X7PRO",
+  "px4": "v1.17.0",
+  "duration_s": 655
+ },
+ {
+  "id": "e6b7f524-8ce2-43e1-977d-9a4a12a8cb82",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_X25_MEGA",
+  "px4": "v1.18.0",
+  "duration_s": 284
+ },
+ {
+  "id": "e62569d1-7319-4125-a487-5d2ef3f14eae",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.15.4",
+  "duration_s": 829
+ },
+ {
+  "id": "e28f7972-9b89-4148-9bd0-38b61df33bf9",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 164
+ },
+ {
+  "id": "e21f2d0c-7d2f-4bc8-8e8a-a1a51d8b6384",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3",
+  "duration_s": 173
+ },
+ {
+  "id": "e171e0b9-51a1-4b56-b801-88572e905a6f",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.16.1-rc",
+  "duration_s": 153
+ },
+ {
+  "id": "e0b1b0ac-0dd6-4edd-9481-de779e9be54a",
+  "uploaded": "2026-12-08",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 352
+ },
+ {
+  "id": "dfd30b01-a03f-40de-9b49-cdc6f3713b65",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 157
+ },
+ {
+  "id": "ddc51466-b8bc-44e6-a476-63ff7de7fe31",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 259
+ },
+ {
+  "id": "d6ac5f28-0b03-47ba-822a-d3bfc090c8c1",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.16.2",
+  "duration_s": 138
+ },
+ {
+  "id": "ce28ba72-880a-497f-a48e-a949cb09b9b0",
+  "uploaded": "2026-12-08",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 425
+ },
+ {
+  "id": "c9d54b9f-579c-492d-82dc-d3a42e7f35a8",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3 (1dacb4)",
+  "duration_s": 136
+ },
+ {
+  "id": "c4fa1ea6-7ead-4c8f-848a-eee7bda96f49",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 301
+ },
+ {
+  "id": "c4f129b7-a621-4946-8970-a562d7813812",
+  "uploaded": "2026-12-08",
+  "hardware": "AUTERION_FMU_V6S",
+  "px4": "v1.17.0",
+  "duration_s": 171
+ },
+ {
+  "id": "bbc61cdf-e173-41f5-b689-06bfa7e22c12",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.17.0 (536900)",
+  "duration_s": 233
+ },
+ {
+  "id": "b66cf3ad-fdb5-45a2-914c-b31a3efc20f7",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.16.2",
+  "duration_s": 810
+ },
+ {
+  "id": "b61e5845-85a4-4428-88ee-b8b986747c23",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 230
+ },
+ {
+  "id": "ac67ea1f-93fc-429a-99e9-d1e01bb60df9",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 157
+ },
+ {
+  "id": "aaca9e6d-4fb7-4636-96ab-d33ca372f928",
+  "uploaded": "2026-12-08",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 316
+ },
+ {
+  "id": "aaaeb7eb-00ed-4d41-87bd-a2fcd8306193",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_7_NANO",
+  "px4": "v1.17.0",
+  "duration_s": 145
+ },
+ {
+  "id": "a8ad2a26-3c4b-4cd2-8091-da6d968ab6b6",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743",
+  "px4": "v1.16.0 (55e38d)",
+  "duration_s": 454
+ },
+ {
+  "id": "a3f161b4-d1ba-4a96-a5dc-cfc0e488a192",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 235
+ },
+ {
+  "id": "99cf799d-7f94-444d-bf0a-e5d50c6e468d",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743",
+  "px4": "v1.16.0 (6bf1fa)",
+  "duration_s": 314
+ },
+ {
+  "id": "9588d26f-1078-4259-b0c3-6941a77bb4de",
+  "uploaded": "2026-12-08",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 362
+ },
+ {
+  "id": "8fdcc4d4-0ac3-4ae5-b63c-ede5b7ad819a",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3",
+  "duration_s": 281
+ },
+ {
+  "id": "8926c710-002d-47bf-9aea-5eb88adbc9a4",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743_AIO",
+  "px4": "v1.14.3 (71fd55)",
+  "duration_s": 248
+ },
+ {
+  "id": "86c1dd2b-d781-4581-bbd0-38d11565cf8e",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 301
+ },
+ {
+  "id": "81b7c1e1-4851-4d55-b457-9dd4638d3d87",
+  "uploaded": "2026-12-08",
+  "hardware": "CUBEPILOT_CUBEORANGEPLUS",
+  "px4": "v1.18.0-beta",
+  "duration_s": 152
+ },
+ {
+  "id": "7f9f8078-770e-458d-8873-62af81e2158d",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.15.4",
+  "duration_s": 257
+ },
+ {
+  "id": "7b8e3abc-325a-4aab-83ac-24413b775e28",
+  "uploaded": "2026-12-08",
+  "hardware": "AUTERION_FMU_V6X",
+  "px4": "v1.17.0 (6ad39d)",
+  "duration_s": 324
+ },
+ {
+  "id": "6ac4f95a-c9e0-42f6-acea-90933650971e",
+  "uploaded": "2026-12-08",
+  "hardware": "CUBEPILOT_CUBEORANGEPLUS",
+  "px4": "v1.18.0",
+  "duration_s": 194
+ },
+ {
+  "id": "6613cb89-b5b4-411c-8c7a-8298b737088c",
+  "uploaded": "2026-12-08",
+  "hardware": "cuav_x7pro",
+  "px4": "v1.15.0 (30e763)",
+  "duration_s": 140
+ },
+ {
+  "id": "5c6fc5ee-bfe3-4721-adc5-3ccf0a7ee8f5",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0",
+  "duration_s": 266
+ },
+ {
+  "id": "5c1ea038-a023-4c8f-82b4-9f177e2c6c2a",
+  "uploaded": "2026-12-08",
+  "hardware": "AUTERION_FMU_V6S",
+  "px4": "v1.17.0",
+  "duration_s": 204
+ },
+ {
+  "id": "5bbcd50b-5dce-44a4-85b4-9d7e50b6ac8e",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6XRT",
+  "px4": "v1.18.0",
+  "duration_s": 130
+ },
+ {
+  "id": "5b76234e-0051-4cf4-80fb-589673525779",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_X25_EVO",
+  "px4": "v1.17.0",
+  "duration_s": 144
+ },
+ {
+  "id": "513faae8-0483-4508-9948-ab42e9a5ffdf",
+  "uploaded": "2026-12-08",
+  "hardware": "CUBEPILOT_CUBEORANGEPLUS",
+  "px4": "v1.18.0",
+  "duration_s": 377
+ },
+ {
+  "id": "509d174a-d1d3-4587-b1ac-115d41f018a7",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_7_NANO",
+  "px4": "v1.17.0",
+  "duration_s": 145
+ },
+ {
+  "id": "4a593b49-c8ec-459d-94d7-e024d1e1c2db",
+  "uploaded": "2026-12-08",
+  "hardware": "NXP_IMX95",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 315
+ },
+ {
+  "id": "445f62f4-81f0-4b46-89e9-1b46d479afbb",
+  "uploaded": "2026-12-08",
+  "hardware": "CUBEPILOT_CUBEORANGEPLUS",
+  "px4": "v1.18.0",
+  "duration_s": 363
+ },
+ {
+  "id": "405e84ff-7770-4e36-ba9f-15e71dc61e74",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6XRT_CUSTOM1",
+  "px4": "v1.17.0",
+  "duration_s": 131
+ },
+ {
+  "id": "4018a5c6-225f-41d7-9211-51c83edabc7a",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_X25_EVO",
+  "px4": "v1.17.0",
+  "duration_s": 144
+ },
+ {
+  "id": "3fde426c-3cb7-4df1-8415-c1b2c5108f71",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.16.2 (c28eb4)",
+  "duration_s": 132
+ },
+ {
+  "id": "3b363d14-8afd-4c7a-903b-609c9d6cf10f",
+  "uploaded": "2026-12-08",
+  "hardware": "CIRC_PILOT4_C1",
+  "px4": "v1.16.0",
+  "duration_s": 242
+ },
+ {
+  "id": "39aaab1e-2ffc-4534-973c-3317bb701a6c",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 122
+ },
+ {
+  "id": "29f9887d-136d-45db-a343-db9c1f9c808d",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.17.0 (2857b9)",
+  "duration_s": 136
+ },
+ {
+  "id": "28472cd9-bb6e-44af-a9e0-326b955ca7ba",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_7_NANO",
+  "px4": "v1.17.0",
+  "duration_s": 145
+ },
+ {
+  "id": "2593f224-4519-46f9-b01a-7722f7fe62d8",
+  "uploaded": "2026-12-08",
+  "hardware": "ARK_PI6X",
+  "px4": "v1.17.0",
+  "duration_s": 134
+ },
+ {
+  "id": "217e8a73-eb0c-43b4-b5ac-7372ee7b7948",
+  "uploaded": "2026-12-08",
+  "hardware": "SDMODEL_H7V2",
+  "px4": "v1.17.0",
+  "duration_s": 306
+ },
+ {
+  "id": "1fde47d9-06dc-486c-8b1e-dfa76391db40",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.1 (9eabb0)",
+  "duration_s": 218
+ },
+ {
+  "id": "1e99e9a1-3180-4510-814d-2fd5f8edc8f8",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 146
+ },
+ {
+  "id": "1e77e6a9-bfa4-4c78-bd80-3f8bb11200aa",
+  "uploaded": "2026-12-08",
+  "hardware": "AUTERION_FMU_V6X",
+  "px4": "v1.17.0 (6ad39d)",
+  "duration_s": 282
+ },
+ {
+  "id": "1b3b29bb-10b8-409f-a5bf-71b919f73f36",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743_AIO",
+  "px4": "v1.14.3 (71fd55)",
+  "duration_s": 248
+ },
+ {
+  "id": "1a9d9786-1a68-4b49-934c-3429540e3f89",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.17.0",
+  "duration_s": 175
+ },
+ {
+  "id": "170c0dde-53bd-4a3b-a3d1-f8174fc96246",
+  "uploaded": "2026-12-08",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.16.2",
+  "duration_s": 164
+ },
+ {
+  "id": "1358658a-dbc3-4793-9919-8c907ccf5ff0",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.4 (5b589e)",
+  "duration_s": 166
+ },
+ {
+  "id": "100634a2-ff31-4170-9b4c-147b8012eda7",
+  "uploaded": "2026-12-08",
+  "hardware": "CUBEPILOT_CUBEORANGEPLUS",
+  "px4": "v1.18.0",
+  "duration_s": 158
+ },
+ {
+  "id": "09557761-6add-4c43-b3c5-5f50a0aa29f8",
+  "uploaded": "2026-12-08",
+  "hardware": "NXP_IMX95",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 662
+ },
+ {
+  "id": "05b743c4-903b-4721-9c25-9ce7252f90a5",
+  "uploaded": "2026-12-08",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 120
+ },
+ {
+  "id": "018d5211-b07f-4147-a3a0-ebe25b9d0f23",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_X25_EVO",
+  "px4": "v1.17.0",
+  "duration_s": 220
+ },
+ {
+  "id": "002a5f60-df07-46c7-bc8f-6e6c68562c49",
+  "uploaded": "2026-12-08",
+  "hardware": "ARK_FPV",
+  "px4": "v1.18.0-beta",
+  "duration_s": 202
+ },
+ {
+  "id": "002617e2-763b-4efc-bb59-34a2c4141594",
+  "uploaded": "2026-12-08",
+  "hardware": "CUAV_X7PRO",
+  "px4": "v1.16.1-rc",
+  "duration_s": 133
+ },
+ {
+  "id": "f76b70da-9195-4733-856e-a764663ea02f",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6XRT",
+  "px4": "v1.16.2",
+  "duration_s": 1169
+ },
+ {
+  "id": "f5afb4e5-819b-4b1d-9765-f116694217bb",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 152
+ },
+ {
+  "id": "f1c22062-2e68-4104-8f52-35765731fc8e",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.28",
+  "duration_s": 827
+ },
+ {
+  "id": "edb832fc-b156-4e13-9d94-0afa0389f44d",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.28",
+  "duration_s": 827
+ },
+ {
+  "id": "ea0a0c17-3f56-4354-9ca5-d0a3ec2f2f39",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0",
+  "duration_s": 336
+ },
+ {
+  "id": "e8d7412b-86cc-4cb2-bf56-717f38daa44d",
+  "uploaded": "2026-12-07",
+  "hardware": "CUBEPILOT_CUBEORANGEPLUS",
+  "px4": "v1.18.0-beta",
+  "duration_s": 152
+ },
+ {
+  "id": "d73b32e0-3d19-4651-a437-cf1a5006ba58",
+  "uploaded": "2026-12-07",
+  "hardware": "CUAV_X7PRO",
+  "px4": "v1.17.0",
+  "duration_s": 646
+ },
+ {
+  "id": "d21b02fa-d52e-492c-ba71-809b14925a26",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.31",
+  "duration_s": 248
+ },
+ {
+  "id": "d1cc86e7-6188-4c3b-a9e1-43c559b897f8",
+  "uploaded": "2026-12-07",
+  "hardware": "CUAV_X7PRO",
+  "px4": "v1.17.0",
+  "duration_s": 655
+ },
+ {
+  "id": "cba9c447-0360-4b3f-b5d9-91b1fa22194f",
+  "uploaded": "2026-12-07",
+  "hardware": "ZERODRAG_STRIX_H7_BARE",
+  "px4": "v1.16.2",
+  "duration_s": 230
+ },
+ {
+  "id": "c9451527-9b07-4e09-b589-27c92e3cee73",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 136
+ },
+ {
+  "id": "c6d1063d-16da-4c39-bd10-5d97d9a8e1f4",
+  "uploaded": "2026-12-07",
+  "hardware": "CUAV_X25_EVO",
+  "px4": "v1.17.0",
+  "duration_s": 230
+ },
+ {
+  "id": "b2758e6f-83cd-4831-abe5-449a97355705",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.29",
+  "duration_s": 600
+ },
+ {
+  "id": "aea3ec19-42d7-4868-9861-d066149626a5",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 129
+ },
+ {
+  "id": "ae925aa3-bcc7-4703-bcd0-81ab7a6031ba",
+  "uploaded": "2026-12-07",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.17.0",
+  "duration_s": 214
+ },
+ {
+  "id": "ae6fdf79-3a93-4851-983f-99b238fcdcde",
+  "uploaded": "2026-12-07",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.15.4",
+  "duration_s": 169
+ },
+ {
+  "id": "ad0203e5-d396-42fe-8181-c947ed15842b",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6XRT",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 315
+ },
+ {
+  "id": "acdae1c0-7809-4810-8b52-548a4b8f79a9",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 150
+ },
+ {
+  "id": "9bc6ed27-4926-4001-a019-4b06dc3bce85",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 161
+ },
+ {
+  "id": "9aa32c67-47ce-4da8-8d61-3a422e763b54",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6XRT",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 299
+ },
+ {
+  "id": "8d8b8d0c-edde-46d5-8706-53185278f2a4",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 120
+ },
+ {
+  "id": "8769c3ac-7eb0-4c5d-af57-a018336ee3a0",
+  "uploaded": "2026-12-07",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.15.4",
+  "duration_s": 172
+ },
+ {
+  "id": "8128a374-9237-4b78-bb5f-1cc025b3ee8c",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 534
+ },
+ {
+  "id": "7ed24f2a-ba7c-4d10-8a66-cf5c297d49ad",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 149
+ },
+ {
+  "id": "776081d1-ddcd-4335-9f22-59a74e8acbc2",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 121
+ },
+ {
+  "id": "76bb3f01-ac93-44e7-a5a8-6c1b47b3d3e9",
+  "uploaded": "2026-12-07",
+  "hardware": "CUBEPILOT_CUBEORANGE",
+  "px4": "v1.17.0",
+  "duration_s": 411
+ },
+ {
+  "id": "75a84f3b-ff4c-4ff1-8e77-75cadbd9659a",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3",
+  "duration_s": 219
+ },
+ {
+  "id": "7362039e-95d9-4443-9c1d-2c378afcef49",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 150
+ },
+ {
+  "id": "731dec71-19f3-44e7-b8d7-903fae7d5601",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.16.1-rc",
+  "duration_s": 210
+ },
+ {
+  "id": "72b9d5ce-4899-4061-abe7-829aec310bec",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.18.0-rc",
+  "duration_s": 402
+ },
+ {
+  "id": "6d25ddd4-8f12-41e7-8e8b-faae64f0d5ce",
+  "uploaded": "2026-12-07",
+  "hardware": "YOOXPLORE_GDA_FC",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 455
+ },
+ {
+  "id": "684f2b6e-c191-49f1-8ae0-4e4cd0b3b698",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.2",
+  "duration_s": 188
+ },
+ {
+  "id": "612ffc15-5237-40fa-8e61-9267e6d42039",
+  "uploaded": "2026-12-07",
+  "hardware": "BORAN_AUTOPILOT",
+  "px4": "v1.16.2 (ddfd9e)",
+  "duration_s": 246
+ },
+ {
+  "id": "60b23791-4b7f-45e9-bd55-57f00050e55e",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.28",
+  "duration_s": 827
+ },
+ {
+  "id": "6047d9aa-7c78-4a62-87a2-7a70bdb014de",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3",
+  "duration_s": 147
+ },
+ {
+  "id": "5a3d5695-180f-4b05-acab-4fa06e7d420b",
+  "uploaded": "2026-12-07",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.16.2",
+  "duration_s": 784
+ },
+ {
+  "id": "589e4cb0-cfbc-48ac-8649-bf8e3b9c5e22",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.16.0",
+  "duration_s": 211
+ },
+ {
+  "id": "5836910c-d37f-4127-a127-6e19b282d828",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3",
+  "duration_s": 219
+ },
+ {
+  "id": "5499f510-f71f-480d-b115-6a4a162bf471",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 152
+ },
+ {
+  "id": "518f753f-2cf6-48f7-a069-ed3d6b329b2c",
+  "uploaded": "2026-12-07",
+  "hardware": "CUAV_X7PRO",
+  "px4": "v1.17.0",
+  "duration_s": 185
+ },
+ {
+  "id": "4ea7b190-e0bb-4320-97de-d032ca477a70",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.18.0-rc",
+  "duration_s": 414
+ },
+ {
+  "id": "44aa3224-01e6-409f-ae3b-337812d244b8",
+  "uploaded": "2026-12-07",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.14.3 (33bdd2)",
+  "duration_s": 186
+ },
+ {
+  "id": "4483e456-3516-482c-b4b6-47804adb0341",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 320
+ },
+ {
+  "id": "443df9b4-9706-4fd7-adcd-1056177aac7a",
+  "uploaded": "2026-12-07",
+  "hardware": "ZEROONE_X6",
+  "px4": "v1.16.0",
+  "duration_s": 319
+ },
+ {
+  "id": "41ee46b5-e01d-423a-91eb-a2fe5f8f0cd8",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 166
+ },
+ {
+  "id": "4146c584-f913-42c2-ae2e-c2ed2b2f16bb",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.17.0",
+  "duration_s": 736
+ },
+ {
+  "id": "38f812b7-fe2d-4241-9a7e-0a229c5d11bd",
+  "uploaded": "2026-12-07",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.17.0",
+  "duration_s": 171
+ },
+ {
+  "id": "3373f84a-edb4-4b61-8a72-fdceca891262",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.15.28",
+  "duration_s": 827
+ },
+ {
+  "id": "2e243fe7-77e2-45f4-a6bf-6ecf7310f581",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.14.3",
+  "duration_s": 147
+ },
+ {
+  "id": "255d0a65-dfde-477c-aab4-0659c919f94a",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6XRT",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 296
+ },
+ {
+  "id": "1c72279b-8f94-40c4-9e7b-b0f0d1251e8e",
+  "uploaded": "2026-12-07",
+  "hardware": "HKUST_NXT_DUAL",
+  "px4": "v1.14.0-beta",
+  "duration_s": 229
+ },
+ {
+  "id": "0700e888-8cb3-4159-98f5-2d20fb740186",
+  "uploaded": "2026-12-07",
+  "hardware": "PX4_FMU_V6XRT",
+  "px4": "v1.17.0-alpha",
+  "duration_s": 642
+ },
+ {
+  "id": "fc6a9369-5056-4d5b-9970-fda6e5cbf607",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0 (f569f2)",
+  "duration_s": 153
+ },
+ {
+  "id": "eb8f7150-0570-41bc-b42e-8eb34e7cd909",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.16.1-rc",
+  "duration_s": 139
+ },
+ {
+  "id": "e8c96e3e-ad54-4b72-915c-8309f4c299a7",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.15.4",
+  "duration_s": 481
+ },
+ {
+  "id": "e873c55c-2705-4fa3-b11a-8a2da75adf8b",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 125
+ },
+ {
+  "id": "e003e41c-1a47-4602-8187-6bf8ae4ae3d4",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 143
+ },
+ {
+  "id": "dc6a799a-f931-43df-a074-a51467ef1233",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 177
+ },
+ {
+  "id": "cbf99fee-ccac-4b47-b81d-89c0d8e61172",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.16.0",
+  "duration_s": 313
+ },
+ {
+  "id": "bc51d7c9-4121-4f34-b6bd-297c07bd6367",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 125
+ },
+ {
+  "id": "b8b4ad42-4ada-4ec2-8635-0d1e3186160e",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 205
+ },
+ {
+  "id": "adbbf2d3-d515-4bf0-b817-271b205b283c",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 205
+ },
+ {
+  "id": "ab7c613d-a4f7-4cf5-9f77-7dbc7f435eb2",
+  "uploaded": "2026-12-06",
+  "hardware": "CUAV_X25_EVO",
+  "px4": "v1.15.4 (99c404)",
+  "duration_s": 131
+ },
+ {
+  "id": "ab4034b6-649c-44fa-b811-1ddac7f9208c",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 177
+ },
+ {
+  "id": "a222c2d5-8188-4be7-bb4c-5626cedb7b17",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.2",
+  "duration_s": 215
+ },
+ {
+  "id": "95cfbf6b-0a75-4bc9-9020-eae65dacfaf6",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V5",
+  "px4": "v1.17.0",
+  "duration_s": 293
+ },
+ {
+  "id": "8f8c1b7a-9bab-4034-bcdd-8bde8755af3a",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 121
+ },
+ {
+  "id": "84b7e4d3-20cd-44e9-b8e8-4bea4bab8bdd",
+  "uploaded": "2026-12-06",
+  "hardware": "CUBEPILOT_CUBEORANGEPLUS",
+  "px4": "v1.18.0",
+  "duration_s": 158
+ },
+ {
+  "id": "8295038e-b96f-4e2c-b85e-a7ba1e05233c",
+  "uploaded": "2026-12-06",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.15.4",
+  "duration_s": 369
+ },
+ {
+  "id": "7d90fc35-1a08-4d64-95df-f7df819a03ce",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.15.4",
+  "duration_s": 481
+ },
+ {
+  "id": "7283b8c4-afca-420e-8c14-f2f3fa11e043",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 222
+ },
+ {
+  "id": "717bec1d-824f-46ea-8755-0ca071b07c72",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.15.4",
+  "duration_s": 481
+ },
+ {
+  "id": "7048eeff-73f6-4540-8644-cbb9ee53e41d",
+  "uploaded": "2026-12-06",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.15.4",
+  "duration_s": 369
+ },
+ {
+  "id": "6ea2fb19-0293-44ca-af3d-ddea82bab35b",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 279
+ },
+ {
+  "id": "6a99021c-cb94-49b8-9657-e270f3e3a919",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 268
+ },
+ {
+  "id": "68531a70-d8e0-43b5-98af-0c4d8a4b1aec",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 177
+ },
+ {
+  "id": "6342c58b-c04f-47ce-9be1-1d5cea3444ff",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.0",
+  "duration_s": 186
+ },
+ {
+  "id": "626ced09-0f51-4858-af17-b9f2bfd5c658",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 198
+ },
+ {
+  "id": "5be6c78e-f495-429d-8c7b-17f43b5cc22f",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6X",
+  "px4": "v1.16.0",
+  "duration_s": 344
+ },
+ {
+  "id": "5630ca60-b4c4-4431-adf7-4757840b078a",
+  "uploaded": "2026-12-06",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.17.0",
+  "duration_s": 137
+ },
+ {
+  "id": "51e744a7-e61d-4247-8af5-836335a48cb1",
+  "uploaded": "2026-12-06",
+  "hardware": "MATEK_H743_SLIM",
+  "px4": "v1.15.4 (41f753)",
+  "duration_s": 210
+ },
+ {
+  "id": "4b7a91e5-bd27-40d3-8806-cf67f292f2d3",
+  "uploaded": "2026-12-06",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.15.4",
+  "duration_s": 163
+ },
+ {
+  "id": "48cecd3a-4a65-4257-8372-b859eec72dc3",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 608
+ },
+ {
+  "id": "42408c60-c252-46bc-98ac-842aa68df3eb",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 281
+ },
+ {
+  "id": "3c91a9fa-6713-4f06-8523-0730eec0aea0",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 268
+ },
+ {
+  "id": "3a104e31-550a-46c5-a9f6-8f3b84bb5c83",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 177
+ },
+ {
+  "id": "33ab1453-e407-435c-b073-c259b663c9e6",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 122
+ },
+ {
+  "id": "304f823a-4321-4699-ad69-42e55f71d9f1",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 608
+ },
+ {
+  "id": "2a54618d-9656-4549-998e-74534174a003",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_D_FC_V10",
+  "px4": "v1.16.0 (e487dc)",
+  "duration_s": 205
+ },
+ {
+  "id": "29d521ea-41df-4280-b47f-28b3df5a1108",
+  "uploaded": "2026-12-06",
+  "hardware": "MICOAIR_H743_V2",
+  "px4": "v1.17.0",
+  "duration_s": 146
+ },
+ {
+  "id": "29701487-5f04-4b3b-ba2b-aa08940092f0",
+  "uploaded": "2026-12-06",
+  "hardware": "PX4_FMU_V6C",
+  "px4": "v1.17.0 (f569f2)",
+  "duration_s": 153
+ }
+]
