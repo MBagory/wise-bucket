@@ -1,0 +1,56 @@
+#!/bin/sh
+# Launcher of the Wise Bucket MCP bundle (ADR 0043): declares the recording
+# folders picked in the client, then runs the binary for this CPU as the MCP
+# server. stdout belongs to the MCP protocol: everything else goes to stderr.
+set -eu
+
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+case "$(uname -m)" in
+  arm64 | aarch64) arch=aarch64 ;;
+  x86_64 | amd64) arch=x86_64 ;;
+  *)
+    echo "wise-bucket: no binary for this CPU ($(uname -m))" >&2
+    exit 1
+    ;;
+esac
+bin="$here/bin/$arch/wisebucket"
+
+# A root name from the folder's name: lowercase letters, digits, '-' and '_',
+# starting with a letter or digit, at most 32 characters.
+root_name() {
+  basename -- "$1" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_\n-' '-' \
+    | sed 's/^[-_]*//' | cut -c 1-28
+}
+
+for dir in "$@"; do
+  case "$dir" in
+    '' | '${'*) continue ;; # no folder picked: the client left the placeholder
+  esac
+  dir=${dir%/}
+  if [ ! -d "$dir" ]; then
+    echo "wise-bucket: not a folder, skipped: $dir" >&2
+    continue
+  fi
+  if "$bin" roots list --json 2>/dev/null | grep -Fq "\"path\": \"$dir\""; then
+    continue # declared already
+  fi
+  name=$(root_name "$dir")
+  [ -n "$name" ] || name=recordings
+  # A taken name gets a number: bags, bags-2, bags-3…
+  candidate=$name
+  n=1
+  while :; do
+    if out=$("$bin" roots add "$candidate" "$dir" 2>&1); then
+      echo "$out" >&2
+      break
+    fi
+    n=$((n + 1))
+    case "$out" in
+      *root_duplicate_name*) [ "$n" -le 9 ] && candidate="$name-$n" && continue ;;
+    esac
+    echo "wise-bucket: $dir not added: $out" >&2 # the server still starts
+    break
+  done
+done
+
+exec "$bin" serve

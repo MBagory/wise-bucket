@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.MBagory/wise-bucket",
+  "title": "Wise Bucket",
+  "description": "Local SQL over robot and vehicle recordings: ROS bags, MCAP, PX4 ULog, ArduPilot, CAN, NMEA.",
+  "version": "0.4.0",
+  "websiteUrl": "https://wisebucket.io",
+  "repository": {
+    "url": "https://github.com/MBagory/wise-bucket",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/MBagory/wise-bucket/main/site/favicon.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
+  "packages": []
+}

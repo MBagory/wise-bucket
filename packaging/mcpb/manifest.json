@@ -1,0 +1,46 @@
+{
+  "manifest_version": "0.3",
+  "name": "wise-bucket",
+  "display_name": "Wise Bucket",
+  "version": "0.4.0",
+  "description": "Fast & frugal MCP server for your time-series data: ROS 1 and ROS 2 bags, MCAP, PX4 ULog, ArduPilot, MAVLink, CAN, NMEA, CSV, queried with SQL.",
+  "long_description": "Wise Bucket decodes your recordings once, in the background, into a local columnar store, then answers your agent's questions with SQL in milliseconds. Your files stay on your machine: only the query results your agent reads reach its model. Pick the folders that hold your recordings; Wise Bucket only reads, never writes, them.",
+  "author": {
+    "name": "Matthieu Bagory",
+    "url": "https://github.com/MBagory"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MBagory/wise-bucket"
+  },
+  "homepage": "https://wisebucket.io",
+  "icon": "icon.png",
+  "documentation": "https://github.com/MBagory/wise-bucket/blob/main/docs/guide.md",
+  "support": "https://github.com/MBagory/wise-bucket/discussions",
+  "license": "Apache-2.0",
+  "keywords": ["robotics", "ros", "mcap", "px4", "ardupilot", "nmea", "time-series", "sql"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/wisebucket",
+    "mcp_config": {
+      "command": "${__dirname}/server/wisebucket",
+      "args": ["${user_config.recording_folders}"]
+    }
+  },
+  "tools": [
+    { "name": "server_info", "description": "The version, the store (recordings done, pending, failed) and the recording folders" },
+    { "name": "sql", "description": "One read-only SELECT over the decoded recordings, their streams, events and precomputed metrics" }
+  ],
+  "user_config": {
+    "recording_folders": {
+      "type": "directory",
+      "title": "Recording folders",
+      "description": "Folders holding your recordings, at any depth. Each is added as a recording folder the first time Wise Bucket starts; folders you declared with `wisebucket setup` are kept.",
+      "multiple": true,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["PLATFORMS"]
+  }
+}

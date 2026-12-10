@@ -29,7 +29,7 @@ Posts with a demo and a concrete finding get noticed; text-only announcements do
 - Each forum's and subreddit's rules on announcing tools are read before posting.
 - Each number posted comes with the SQL behind it, and metrics are measurements, never causes.
 - Growth artifacts (drafts, study logs and store, screenshots) live in a folder outside the repository.
-- Distribution through the official MCP registry and crates.io is a possible feature, not part of this plan.
+- Distribution through crates.io is a possible feature, not part of this plan. The official MCP Registry is part of step 3 ([ADR 0043](../decisions/0043-mcp-registry-with-mcp-bundles.md)).
 
 ## Steps
 
@@ -60,7 +60,7 @@ Nothing is posted from 2026-12-21 to 2027-01-01. Directories move ahead of the s
 
 ### Step 3: Directories
 
-A pull request to `punkpeye/awesome-mcp-servers`, listings on mcp.so and PulseMCP, the Glama listing claimed, and a "Known users" pull request to `apache/datafusion`. Each submission needs the maintainer's go.
+The official MCP Registry entry `io.github.MBagory/wise-bucket`, with the macOS and Linux MCP bundles of each release (the `MCP Registry` workflow; the first run, for 0.4.0, is started by hand). Then a pull request to `punkpeye/awesome-mcp-servers`, listings on mcp.so and PulseMCP, the Glama listing claimed, and a "Known users" pull request to `apache/datafusion`. Each submission needs the maintainer's go.
 
 ### Step 4: PX4 public-flights study
 
