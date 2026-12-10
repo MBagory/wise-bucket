@@ -30,6 +30,10 @@ The installer puts `wisebucket` and its short alias `wbk` in `~/.cargo/bin` and 
 | Windows | through [WSL2](#windows-wsl2) |
 | Disk | room for the store: a decoded copy of your recordings' signals (see [The store and SQL](#the-store-and-sql)) |
 
+### Claude Desktop and other MCP bundle clients
+
+On macOS (and on Linux, for a client that installs MCP bundles), you can install Wise Bucket as a one-click extension instead: download `wisebucket-mcp-macos.mcpb` (or `wisebucket-mcp-linux.mcpb`) from the [latest release](https://github.com/MBagory/wise-bucket/releases/latest) and open it with the client. Clients and directories that read the official [MCP Registry](https://registry.modelcontextprotocol.io) list it as `io.github.MBagory/wise-bucket`. In the extension's settings, pick your **Recording folders**: each is added as a [recording folder](#recording-folders) the first time Wise Bucket starts, and folders you declared with `setup` are kept. There is nothing else to set up. The bundle holds its own copy of the binary, so `wisebucket` is not on your `PATH`: use the installer above for the command line.
+
 ### Build from source
 
 You need [Rust](https://rustup.rs) 1.98 or newer and a C compiler:

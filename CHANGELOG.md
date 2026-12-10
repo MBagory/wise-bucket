@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **MCP Registry and MCP bundles:** each release attaches `wisebucket-mcp-macos.mcpb` and `wisebucket-mcp-linux.mcpb`, one-click extensions for Claude Desktop and other MCP bundle clients, and lists them in the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.MBagory/wise-bucket`. The recording folders picked in the client's settings are added as recording folders when the server starts ([ADR 0043](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0043-mcp-registry-with-mcp-bundles.md)).
+
 ## [0.4.0] - 2026-12-08
 
 Wise Bucket 0.4.0 reads ROS 1 bags, and finds the phases of a flight with their metrics already computed:
