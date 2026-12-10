@@ -36,10 +36,14 @@ jobs:
           node-version: lts/*
       - name: Check the launcher and the manifest
         run: |
-          sh -n packaging/mcpb/wisebucket packaging/mcpb/build.sh
+          sh -n packaging/mcpb/wisebucket
+          sh -n packaging/mcpb/build.sh
           npm install --global "@anthropic-ai/mcpb@$MCPB_VERSION"
-          jq '.compatibility.platforms = ["darwin"]' packaging/mcpb/manifest.json > "$RUNNER_TEMP/manifest.json"
-          mcpb validate "$RUNNER_TEMP/manifest.json"
+          # Validated next to its icon, with the platform build.sh fills in
+          mkdir "$RUNNER_TEMP/bundle"
+          cp packaging/mcpb/icon.png "$RUNNER_TEMP/bundle/"
+          jq '.compatibility.platforms = ["darwin"]' packaging/mcpb/manifest.json > "$RUNNER_TEMP/bundle/manifest.json"
+          mcpb validate "$RUNNER_TEMP/bundle/manifest.json"
           jq -e '.name == "io.github.MBagory/wise-bucket" and (.description | length) <= 100' server.json
 
   publish:
