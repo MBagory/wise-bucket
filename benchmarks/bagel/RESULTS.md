@@ -4,12 +4,16 @@ Run on 2026-12-10. Wise Bucket 0.4.0, bagel-mcp 2.5.6 (`[px4]` extra), pyulog 1.
 
 This compares the two MCP servers **at the tool level, without an LLM**: the same questions, asked through each server's own tools over MCP stdio, as an agent's harness would call them. It measures time per call, and the size of what each call returns, which is what lands in the agent's context. It doesn't measure an agent's own reasoning, turns or token bill.
 
-## In short
+## Summary
 
-- **One log, one question:** both answer correctly (40 of 40 against pyulog). Wise Bucket answers in about 0.12 s; Bagel in about 1.2 s the first time a log is read and 0.3 s after. Bagel's answers are smaller for a single number (31 bytes against 92: Wise Bucket also returns column names and types).
-- **Across many logs:** Wise Bucket answers "which flights vibrated most?" over 200 logs in one call (0.3 s from its precomputed metrics, 2.0 s from the raw samples). Bagel takes one call per log: 200 calls, 125 s of tool time, and the agent ranks the 200 answers itself.
-- **Context:** Bagel's first recommended call on a log, `describe_data_source`, returns 212 to 245 KB (about 58,000 tokens) on these logs, mostly the full parameter set. Counting log messages through `read_loggings` returned 1.8 MB over 200 logs; Wise Bucket's one query returned 3 KB.
-- **What Wise Bucket pays for this:** it decodes every log ahead of time. For 200 logs (4.9 GB): 93 s to extract, 11 min until all per-field metrics are computed, and a 2.9 GB store on disk. Bagel needs nothing ahead of time.
+Two metrics: **time to answer** (tool time until the agent has the answer) and **context consumed** (everything the question puts into the agent's context: tool definitions, the discovery calls each server's instructions ask for, and the answers; ≈ tokens = bytes ÷ 4).
+
+| | Time, 1 log | Time, 200 logs | Context, 1 log | Context, 200 logs |
+| --- | --- | --- | --- | --- |
+| Wise Bucket | 0.12 s | 2.0 s, 1 call | 19 KB ≈ 5k tokens | 22 KB ≈ 6k tokens |
+| Bagel | 1.2 s (0.3 s once cached) | 125 s, 200 calls | 284 KB ≈ 71k tokens | 2.1 MB ≈ 510k tokens |
+
+1 log: median of 3 single-value questions. Time, 200 logs: "which flights vibrated most?". Context, 200 logs: "which flights logged errors?", with Bagel describing one log only. All answers from both servers match pyulog. Install, disk use and Wise Bucket's indexing up front are in the sections below.
 
 ## Setup
 
