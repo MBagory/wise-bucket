@@ -27,7 +27,7 @@ done
 
 # 3. Wise Bucket in its own state folder (your own store and settings are not touched), extracted before the runs.
 export WB_STATE_DIR="$WORK/wb-state" WB_CONFIG="$WORK/wb-config.toml"
-[ -f "$WB_CONFIG" ] || "$WB" setup -y --root "robot=$WORK/bags" > /dev/null
+[ -f "$WB_CONFIG" ] || "$WB" setup -y --root "robot=$WORK/bags" > /dev/null 2>&1
 python3 - "$WB" "$WORK" <<'PY'
 import json, subprocess, sys, time
 wb, work = sys.argv[1], sys.argv[2]
