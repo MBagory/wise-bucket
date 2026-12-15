@@ -57,6 +57,22 @@ cat > configs/rosbag-mcp.json <<JSON
 {"mcpServers":{"rosbag":{"command":"$WORK/tools/rosbag/bin/rosbag-mcp","args":[]}}}
 JSON
 
-# 5. The runs: 5 questions x 4 tools x REPS.
-ALONE_PYTHON="$WORK/tools/alone/bin/python" python3 "$HERE/agents.py" "results/agents.jsonl" "$WORK/bags" "$WORK/configs" "$REPS"
-echo "Results: $WORK/results/agents.jsonl"
+# 5. How long each MCP server takes to answer its first request (cold start).
+INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"bench","version":"0"}}}'
+for s in "wisebucket:$WB serve" "mcap-mcp-server:$WORK/tools/mcap/bin/mcap-mcp-server" "rosbag-mcp:$WORK/tools/rosbag/bin/rosbag-mcp"; do
+  name=${s%%:*}; cmd=${s#*:}
+  python3 - "$name" $cmd <<PY
+import subprocess, sys, time, os
+env = {**os.environ, "WB_STATE_DIR": "$WORK/wb-state", "WB_CONFIG": "$WORK/wb-config.toml"}
+t0 = time.time()
+p = subprocess.Popen(sys.argv[2:], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+p.stdin.write(b'$INIT\n'); p.stdin.flush(); p.stdout.readline()
+print(f"{sys.argv[1]:16} starts in {time.time() - t0:.1f} s")
+p.kill()
+PY
+done
+
+# 6. The runs: 5 questions x 4 tools x REPS. BENCH_TOOLS limits the tools, BENCH_OUT the file.
+OUT="${BENCH_OUT:-results/agents.jsonl}"
+ALONE_PYTHON="$WORK/tools/alone/bin/python" python3 "$HERE/agents.py" "$OUT" "$WORK/bags" "$WORK/configs" "$REPS"
+echo "Results: $WORK/$OUT"

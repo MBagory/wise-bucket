@@ -10,6 +10,8 @@ import json, os, pathlib, subprocess, sys, tempfile, time
 
 MODEL = os.environ.get("BENCH_MODEL", "sonnet")
 MAX_TURNS = "40"
+# BENCH_TOOLS=rosbag-mcp,mcap-mcp-server re-runs only those tools.
+ONLY = [t for t in os.environ.get("BENCH_TOOLS", "").split(",") if t]
 
 QUESTIONS = {
     "peak_vertical_accel": "In run {single}, what was the peak vertical acceleration (IMU linear_acceleration.z)? Give the number in m/s².",
@@ -43,7 +45,9 @@ def run_one(tool, q, prompt, configs, alone_python):
         else:
             cmd += ["--mcp-config", '{"mcpServers":{}}']
             prompt_env = {"PATH": f"{pathlib.Path(alone_python).parent}:{os.environ['PATH']}"}
-        env = {**os.environ, **(prompt_env if not cfg else {})}
+        # Claude Code gives an MCP server 30 s to start by default. Python servers can
+        # take longer on a cold Mac, so allow 2 min: a slow start is timed, not a failure.
+        env = {"MCP_TIMEOUT": "120000", **os.environ, **(prompt_env if not cfg else {})}
         t0 = time.monotonic()
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env, timeout=1800)
         wall = time.monotonic() - t0
@@ -83,7 +87,7 @@ def main(out, bags, configs, reps="2"):
     with open(out, "a") as f:
         for r in range(int(reps)):
             for q, text in QUESTIONS.items():
-                for tool in TOOLS:
+                for tool in [t for t in TOOLS if not ONLY or t in ONLY]:
                     prompt = PREAMBLE.format(bags=bags) + text.format(single=single)
                     row = run_one(tool, q, prompt, configs, alone_python)
                     row["rep"] = r
