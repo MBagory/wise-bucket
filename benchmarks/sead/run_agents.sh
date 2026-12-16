@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # UAV-SEAD benchmark, real agent runs: Claude Code answers "Which flights aren't normal,
-# and why?" on 10, 50 and 200 real PX4 flights, with Wise Bucket, Bagel, and alone.
-# Runs on your own machine with your signed-in `claude`. Needs curl, uv, python3, about 5 GB free.
+# and why?" on 10, 100 and all 1,252 real PX4 flights, with Wise Bucket, Bagel, and alone.
+# Runs on your own machine with your signed-in `claude`. Needs curl, uv, python3, about 30 GB free.
 # Usage: benchmarks/sead/run_agents.sh [work_dir=~/wb-sead-bench] [reps=2]
 # Env: WB (wisebucket binary), BENCH_MODEL, BENCH_TOOLS, BENCH_N, BENCH_OUT.
 set -euo pipefail
@@ -16,15 +16,15 @@ mkdir -p flights configs results tools
 [ -x tools/alone/bin/python ] || { uv venv -q -p 3.12 tools/alone && uv pip install -q -p tools/alone/bin/python pyulog numpy pandas; }
 WB="${WB:-$(command -v wisebucket || echo "$HOME/.cargo/bin/wisebucket")}"
 
-# 2. Data: the 200 flights of manifest.json, from Hugging Face (CC BY 4.0).
+# 2. Data: the flights of manifest.json, from Hugging Face (CC BY 4.0).
 "$HERE/download.sh" "$WORK/flights"
 
 # 3. Wise Bucket in its own state folder, extracted before the runs (timed).
 export WB_STATE_DIR="$WORK/wb-state" WB_CONFIG="$WORK/wb-config.toml"
 [ -f "$WB_CONFIG" ] || "$WB" setup -y --root "sead=$WORK/flights" > /dev/null 2>&1
-python3 - "$WB" <<'PY'
+python3 - "$WB" "$(python3 -c "import json;print(len(json.load(open('$HERE/manifest.json'))['flights']))")" <<'PY'
 import subprocess, sys, time
-wb = sys.argv[1]
+wb, N = sys.argv[1], int(sys.argv[2])
 p = subprocess.Popen([wb, "serve"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 p.stdin.write(b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"bench","version":"1"}}}\n'
               b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
@@ -32,7 +32,7 @@ p.stdin.write(b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protoco
 t0 = time.time()
 while time.time() - t0 < 3600:
     out = subprocess.run([wb, "sql", "--json", "SELECT count(*) FILTER (WHERE status = 'done' AND notes NOT LIKE '%metrics pending%') FROM recordings"], capture_output=True, text=True).stdout
-    if '[200]' in ''.join(out.split()):
+    if f'[{N}]' in ''.join(out.split()):
         break
     time.sleep(5)
 p.terminate()

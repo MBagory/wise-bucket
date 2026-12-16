@@ -4,11 +4,11 @@ UAV-SEAD (Kabaoglu & Sariel, CC BY 4.0): 1,396 real PX4 flights, each labelled
 Normal or with an anomaly class by human experts.
 https://huggingface.co/datasets/aykutkabaoglu/uav-flight-anomaly-dataset
 
-Subset: 100 Normal flights + 100 anomalous flights, the anomalous ones split in
-proportion to the labelled classes. "Uncategorized" flights are left out: their
-label says something is off but not what, so they can't be scored. The order is
-shuffled once with a fixed seed and kept: the first 10, 50 and 200 flights are the
-three fleet sizes, each about half normal.
+Every scorable flight is kept: "Uncategorized" flights are left out (their label
+says something is off but not what, so they can't be scored), and so are the few
+empty files. The order is fixed with a seed: the first 200 are 100 Normal + 100
+anomalous, interleaved, so the 10 and 100 prefixes are each half normal;
+the rest follow in shuffled order, making the "all" size.
 
 Usage: python select_flights.py <mapping.json> <tree.json>   (both from the HF repo API)
 """
@@ -36,6 +36,9 @@ def main(mapping_path, tree_path):
     n, a = pick[:N_NORMAL], pick[N_NORMAL:]
     rnd.shuffle(n); rnd.shuffle(a)
     order = [x for pair in zip(n, a) for x in pair]
+    rest = sorted(set(flights) - set(order))
+    rnd.shuffle(rest)
+    order += rest
     out = [{"id": k, "file": f"ulg_files/{k}.ulg", **flights[k]} for k in order]
     json.dump({"dataset": "aykutkabaoglu/uav-flight-anomaly-dataset", "seed": SEED, "flights": out},
               open("manifest.json", "w"), indent=1)
