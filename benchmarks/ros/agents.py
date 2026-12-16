@@ -51,7 +51,9 @@ def run_one(tool, q, prompt, configs, alone_python):
         t0 = time.monotonic()
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env, timeout=1800)
         wall = time.monotonic() - t0
-    peak, turns, tool_calls, tool_result_bytes, final = 0, 0, 0, 0, None
+    # first = the first prompt: Claude Code's instructions, the tool definitions and the
+    # question, before any tool ran. peak - first = what the work itself added.
+    peak, first, turns, tool_calls, tool_result_bytes, final = 0, None, 0, 0, 0, None
     for line in p.stdout.splitlines():
         try:
             ev = json.loads(line)
@@ -61,6 +63,7 @@ def run_one(tool, q, prompt, configs, alone_python):
             u = ev["message"].get("usage", {})
             ctx = u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
             peak = max(peak, ctx)
+            first = ctx if first is None else first
             tool_calls += sum(1 for c in ev["message"].get("content", []) if c.get("type") == "tool_use")
         elif ev.get("type") == "user":
             for c in ev.get("message", {}).get("content", []):
@@ -74,6 +77,7 @@ def run_one(tool, q, prompt, configs, alone_python):
         "tool": tool, "q": q, "model": MODEL, "wall_s": round(wall, 2),
         "duration_ms": (final or {}).get("duration_ms"), "turns": (final or {}).get("num_turns"),
         "tool_calls": tool_calls, "tool_result_bytes": tool_result_bytes, "peak_context_tokens": peak,
+        "first_context_tokens": first, "work_context_tokens": peak - (first or 0),
         "input_tokens": u.get("input_tokens"), "cache_creation_input_tokens": u.get("cache_creation_input_tokens"),
         "cache_read_input_tokens": u.get("cache_read_input_tokens"), "output_tokens": u.get("output_tokens"),
         "cost_usd": (final or {}).get("total_cost_usd"), "is_error": (final or {}).get("is_error", True),
