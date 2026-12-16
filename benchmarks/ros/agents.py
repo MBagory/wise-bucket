@@ -29,7 +29,7 @@ PREAMBLE = ("The recordings are ROS 2 bags (MCAP) of a Unitree Go2 quadruped, on
 # runs the 5 precise questions above instead.
 TRIAGE_N = (1, 3, 6, 9)
 TRIAGE = ("Here {what} from a Unitree Go2 robot: ROS 2 bags (MCAP), one folder each: {paths}. "
-          "What happened in each, and is anything unusual? Back each claim with numbers.")
+          "What happened in these runs? Is it normal?")
 EXACT = ("The recordings are ROS 2 bags (MCAP) of a Unitree Go2 quadruped, one folder per run, in {bags}. "
          "The IMU topic is /imu_measurement. Answer with exact numbers computed from the data. Question: "
          + QUESTIONS["mean_yaw_rate_per_run"])
