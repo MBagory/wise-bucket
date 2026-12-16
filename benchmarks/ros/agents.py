@@ -9,7 +9,7 @@ only the MCP server under test (--strict-mcp-config), and only its tools; the
 import json, os, pathlib, subprocess, sys, tempfile, time
 
 MODEL = os.environ.get("BENCH_MODEL", "sonnet")
-MAX_TURNS = "40"
+MAX_TURNS = "60"
 # BENCH_TOOLS=rosbag-mcp,mcap-mcp-server re-runs only those tools.
 ONLY = [t for t in os.environ.get("BENCH_TOOLS", "").split(",") if t]
 
@@ -24,9 +24,30 @@ PREAMBLE = ("The recordings are ROS 2 bags (MCAP) of a Unitree Go2 quadruped, on
             "The IMU topic is /imu_measurement. Answer the question below with exact numbers computed from the data. "
             "Question: ")
 
+# The default set: one open question, asked on the first N runs (same wording, only
+# the list changes), and one exact question as a correctness anchor. BENCH_SET=precise
+# runs the 5 precise questions above instead.
+TRIAGE_N = (1, 3, 6, 9)
+TRIAGE = ("Here {what} from a Unitree Go2 robot: ROS 2 bags (MCAP), one folder each: {paths}. "
+          "What happened in each, and is anything unusual? Back each claim with numbers.")
+EXACT = ("The recordings are ROS 2 bags (MCAP) of a Unitree Go2 quadruped, one folder per run, in {bags}. "
+         "The IMU topic is /imu_measurement. Answer with exact numbers computed from the data. Question: "
+         + QUESTIONS["mean_yaw_rate_per_run"])
+
+
+def prompts(bags):
+    runs = sorted(p for p in pathlib.Path(bags).iterdir() if (p / "metadata.yaml").exists())
+    if os.environ.get("BENCH_SET") == "precise":
+        single = runs[2].name
+        return [(q, PREAMBLE.format(bags=bags) + t.format(single=single)) for q, t in QUESTIONS.items()]
+    out = [(f"triage@{n}", TRIAGE.format(what="is 1 recording" if n == 1 else f"are {n} recordings", paths=", ".join(str(r) for r in runs[:n]))) for n in TRIAGE_N if n <= len(runs)]
+    return out + [("mean_yaw_rate_per_run", EXACT.format(bags=bags))]
+
+
 TOOLS = {
     # name: (mcp config file or None, allowed tools)
     "wisebucket": ("wisebucket.json", "mcp__wb"),
+    "bagel": ("bagel.json", "mcp__bagel"),
     "mcap-mcp-server": ("mcap-mcp-server.json", "mcp__mcap"),
     "rosbag-mcp": ("rosbag-mcp.json", "mcp__rosbag"),
     "agent-alone": (None, "Bash,Read,Write"),
@@ -87,12 +108,10 @@ def run_one(tool, q, prompt, configs, alone_python):
 
 def main(out, bags, configs, reps="2"):
     alone_python = os.environ["ALONE_PYTHON"]
-    single = sorted(p.name for p in pathlib.Path(bags).iterdir() if (p / "metadata.yaml").exists())[2]
     with open(out, "a") as f:
         for r in range(int(reps)):
-            for q, text in QUESTIONS.items():
+            for q, prompt in prompts(bags):
                 for tool in [t for t in TOOLS if not ONLY or t in ONLY]:
-                    prompt = PREAMBLE.format(bags=bags) + text.format(single=single)
                     row = run_one(tool, q, prompt, configs, alone_python)
                     row["rep"] = r
                     f.write(json.dumps(row) + "\n"); f.flush()

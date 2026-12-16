@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Real agent runs for the ROS benchmark: Claude Code answers 5 questions with each tool.
+# Real agent runs for the ROS benchmark: Claude Code answers the same questions with each tool.
 # Runs on your own machine with your signed-in `claude`. Needs curl, uv, unzip, about 8 GB free.
 # Usage: benchmarks/ros/run_agents.sh [work_dir] [reps]
 set -euo pipefail
@@ -12,6 +12,7 @@ mkdir -p dl raw bags configs results tools
 # 1. Tools, pinned. Both competitors need mcp<2: with today's mcp 2.x they don't start.
 [ -x tools/mcap/bin/mcap-mcp-server ] || { uv venv -q -p 3.12 tools/mcap && uv pip install -q -p tools/mcap/bin/python "mcap-mcp-server[all]==0.5.1" "mcp<2"; }
 [ -x tools/rosbag/bin/rosbag-mcp ] || { uv venv -q -p 3.12 tools/rosbag && uv pip install -q -p tools/rosbag/bin/python "rosbag-mcp==0.2.0" "mcp<2"; }
+[ -x tools/bagel/bin/bagel-mcp ] || { uv venv -q -p 3.12 tools/bagel && uv pip install -q -p tools/bagel/bin/python "bagel-mcp[ros]==2.5.6"; }
 [ -x tools/alone/bin/python ] || { uv venv -q -p 3.12 tools/alone && uv pip install -q -p tools/alone/bin/python rosbags numpy; }
 WB="${WB:-$(command -v wisebucket || echo "$HOME/.cargo/bin/wisebucket")}"
 
@@ -50,6 +51,9 @@ unset WB_STATE_DIR WB_CONFIG
 cat > configs/wisebucket.json <<JSON
 {"mcpServers":{"wb":{"command":"$WB","args":["serve"],"env":{"WB_STATE_DIR":"$WORK/wb-state","WB_CONFIG":"$WORK/wb-config.toml"}}}}
 JSON
+cat > configs/bagel.json <<JSON
+{"mcpServers":{"bagel":{"command":"$WORK/tools/bagel/bin/bagel-mcp","args":["--transport","stdio"],"env":{"CACHE_DIRECTORY":"$WORK/bagel-cache"}}}}
+JSON
 cat > configs/mcap-mcp-server.json <<JSON
 {"mcpServers":{"mcap":{"command":"$WORK/tools/mcap/bin/mcap-mcp-server","args":[]}}}
 JSON
@@ -59,7 +63,7 @@ JSON
 
 # 5. How long each MCP server takes to answer its first request (cold start).
 INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"bench","version":"0"}}}'
-for s in "wisebucket:$WB serve" "mcap-mcp-server:$WORK/tools/mcap/bin/mcap-mcp-server" "rosbag-mcp:$WORK/tools/rosbag/bin/rosbag-mcp"; do
+for s in "wisebucket:$WB serve" "bagel:$WORK/tools/bagel/bin/bagel-mcp --transport stdio" "mcap-mcp-server:$WORK/tools/mcap/bin/mcap-mcp-server" "rosbag-mcp:$WORK/tools/rosbag/bin/rosbag-mcp"; do
   name=${s%%:*}; cmd=${s#*:}
   python3 - "$name" $cmd <<PY
 import subprocess, sys, time, os
