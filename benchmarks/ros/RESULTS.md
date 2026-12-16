@@ -8,7 +8,7 @@ Questions 1 to 3 are about run L03, questions 4 and 5 about all 9 runs.
 ## Summary
 
 Real agent runs: Claude Code (`claude -p`, model sonnet) answers each question with one
-tool, 2 repetitions, on a MacBook (Apple silicon). Medians.
+tool, 2 repetitions, on a Mac. Medians.
 
 | Tool | Time, 1 run | Time, 9 runs | Peak context, 1 run | Peak context, 9 runs |
 |---|---|---|---|---|
