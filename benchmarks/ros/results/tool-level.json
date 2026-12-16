@@ -1,6 +1,7 @@
 {
  "tool_defs_bytes": {
   "wisebucket": 17495,
+  "bagel": 30483,
   "mcap-mcp-server": 4834,
   "rosbag-mcp": 17974,
   "agent-alone": 0
@@ -10,11 +11,235 @@
  "questions": {
   "peak_vertical_accel": {
    "wisebucket": {
-    "s": 0.1202470099999573,
+    "s": 1.4820909609999262,
     "calls": 3,
     "bytes": 716,
     "errors": 0,
     "answer": "{\"columns\":[\"v\"],\"types\":[\"Float64\"],\"rows\":[[33.01005554199219]],\"row_count\":1,\"truncated\":false}",
+    "detail": [
+     [
+      "server_info",
+      0.009,
+      135
+     ],
+     [
+      "sql:columns",
+      1.269,
+      483
+     ],
+     [
+      "sql",
+      0.204,
+      98
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 13.94382707099993,
+    "calls": 3,
+    "bytes": 4734,
+    "errors": 0,
+    "answer": "{\n  \"v\": 33.01005554199219\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.729,
+      1520
+     ],
+     [
+      "describe_topic",
+      0.982,
+      3186
+     ],
+     [
+      "query_messages",
+      12.233,
+      28
+     ]
+    ]
+   },
+   "mcap-mcp-server": {
+    "s": 5.070202101000007,
+    "calls": 3,
+    "bytes": 2036,
+    "errors": 0,
+    "answer": "{\n  \"columns\": [\n    \"v\"\n  ],\n  \"types\": [\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      33.01005554199219\n    ]\n  ],\n  \"row_count\": 1,\n  \"truncated\": false,\n  \"execution_time_ms\": 10\n}",
+    "detail": [
+     [
+      "get_schema",
+      0.007,
+      1529
+     ],
+     [
+      "load_recording",
+      5.046,
+      326
+     ],
+     [
+      "query",
+      0.016,
+      181
+     ]
+    ]
+   },
+   "rosbag-mcp": {
+    "s": 4.104811191999943,
+    "calls": 2,
+    "bytes": 1090,
+    "errors": 0,
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 159823,\n  \"duration_s\": 161.187,\n  \"sample_rate_hz\": 991.54,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": -0.0923,\n      \"std\": 0.9924,\n      \"min\": -8.7388,\n      \"max\": 4.4257\n    },\n    \"y\": {\n      \"mean\": 0.0196,\n      \"std\": 1.548,\n      \"min\": -22.4528,\n      \"max\": 16.0196\n    },\n    \"z\": {\n      \"mean\": 9.565,\n      \"std\": 3.7283,\n      \"min\": -2.6121,\n      \"max\": 33.0101\n    },\n    \"magnitude\": {\n      \"mean\": 9.7194,\n      \"max\": 33.4739\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0021,\n      \"std\": 0.166,\n      \"max_abs\": 2.1849\n    },\n    \"y\": {\n      \"mean\": -0.0026,\n      \"std\": 0.1352,\n      \"max_abs\": 1.2197\n    },\n    \"z\": {\n      \"mean\": 0.1784,\n      \"std\": 0.2393,\n      \"max_abs\": 1.1366\n    }\n  }\n}",
+    "detail": [
+     [
+      "bag_info",
+      0.018,
+      283
+     ],
+     [
+      "analyze_imu",
+      4.087,
+      807
+     ]
+    ]
+   },
+   "agent-alone": {
+    "s": 1.4027467920000163,
+    "calls": 2,
+    "bytes": 685,
+    "errors": 0,
+    "answer": "33.01005554199219\n",
+    "detail": [
+     [
+      "script:topics",
+      0.11,
+      44
+     ],
+     [
+      "script:peak_vertical_accel",
+      1.292,
+      18
+     ]
+    ]
+   }
+  },
+  "max_yaw_rate": {
+   "wisebucket": {
+    "s": 0.1650102819999688,
+    "calls": 3,
+    "bytes": 717,
+    "errors": 0,
+    "answer": "{\"columns\":[\"v\"],\"types\":[\"Float64\"],\"rows\":[[1.1366369724273682]],\"row_count\":1,\"truncated\":false}",
+    "detail": [
+     [
+      "server_info",
+      0.009,
+      135
+     ],
+     [
+      "sql:columns",
+      0.011,
+      483
+     ],
+     [
+      "sql",
+      0.145,
+      99
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 13.414075083,
+    "calls": 3,
+    "bytes": 4735,
+    "errors": 0,
+    "answer": "{\n  \"v\": 1.1366369724273682\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.702,
+      1520
+     ],
+     [
+      "describe_topic",
+      0.909,
+      3186
+     ],
+     [
+      "query_messages",
+      11.804,
+      29
+     ]
+    ]
+   },
+   "mcap-mcp-server": {
+    "s": 4.94555386799999,
+    "calls": 3,
+    "bytes": 2036,
+    "errors": 0,
+    "answer": "{\n  \"columns\": [\n    \"v\"\n  ],\n  \"types\": [\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      1.1366369724273682\n    ]\n  ],\n  \"row_count\": 1,\n  \"truncated\": false,\n  \"execution_time_ms\": 6\n}",
+    "detail": [
+     [
+      "get_schema",
+      0.005,
+      1529
+     ],
+     [
+      "load_recording",
+      4.93,
+      326
+     ],
+     [
+      "query",
+      0.01,
+      181
+     ]
+    ]
+   },
+   "rosbag-mcp": {
+    "s": 3.938680965000003,
+    "calls": 2,
+    "bytes": 1090,
+    "errors": 0,
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 159823,\n  \"duration_s\": 161.187,\n  \"sample_rate_hz\": 991.54,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": -0.0923,\n      \"std\": 0.9924,\n      \"min\": -8.7388,\n      \"max\": 4.4257\n    },\n    \"y\": {\n      \"mean\": 0.0196,\n      \"std\": 1.548,\n      \"min\": -22.4528,\n      \"max\": 16.0196\n    },\n    \"z\": {\n      \"mean\": 9.565,\n      \"std\": 3.7283,\n      \"min\": -2.6121,\n      \"max\": 33.0101\n    },\n    \"magnitude\": {\n      \"mean\": 9.7194,\n      \"max\": 33.4739\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0021,\n      \"std\": 0.166,\n      \"max_abs\": 2.1849\n    },\n    \"y\": {\n      \"mean\": -0.0026,\n      \"std\": 0.1352,\n      \"max_abs\": 1.2197\n    },\n    \"z\": {\n      \"mean\": 0.1784,\n      \"std\": 0.2393,\n      \"max_abs\": 1.1366\n    }\n  }\n}",
+    "detail": [
+     [
+      "bag_info",
+      0.017,
+      283
+     ],
+     [
+      "analyze_imu",
+      3.922,
+      807
+     ]
+    ]
+   },
+   "agent-alone": {
+    "s": 1.3853915999999913,
+    "calls": 2,
+    "bytes": 681,
+    "errors": 0,
+    "answer": "1.1366369724273682\n",
+    "detail": [
+     [
+      "script:topics",
+      0.095,
+      44
+     ],
+     [
+      "script:max_yaw_rate",
+      1.291,
+      19
+     ]
+    ]
+   }
+  },
+  "longest_imu_gap": {
+   "wisebucket": {
+    "s": 0.2143731400000206,
+    "calls": 3,
+    "bytes": 720,
+    "errors": 0,
+    "answer": "{\"columns\":[\"v\"],\"types\":[\"Duration(ns)\"],\"rows\":[[\"PT0.016089955S\"]],\"row_count\":1,\"truncated\":false}",
     "detail": [
      [
       "server_info",
@@ -23,110 +248,46 @@
      ],
      [
       "sql:columns",
-      0.092,
+      0.007,
       483
      ],
      [
       "sql",
-      0.021,
-      98
+      0.2,
+      102
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 13.94792559800004,
+    "calls": 3,
+    "bytes": 4738,
+    "errors": 0,
+    "answer": "{\n  \"v_ms\": 16.089916229248047\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.739,
+      1520
+     ],
+     [
+      "describe_topic",
+      0.888,
+      3186
+     ],
+     [
+      "query_messages",
+      12.32,
+      32
      ]
     ]
    },
    "mcap-mcp-server": {
-    "s": 4.972939470999961,
+    "s": 5.005953313999953,
     "calls": 3,
-    "bytes": 2035,
+    "bytes": 2024,
     "errors": 0,
-    "answer": "{\n  \"columns\": [\n    \"v\"\n  ],\n  \"types\": [\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      33.01005554199219\n    ]\n  ],\n  \"row_count\": 1,\n  \"truncated\": false,\n  \"execution_time_ms\": 6\n}",
-    "detail": [
-     [
-      "get_schema",
-      0.009,
-      1529
-     ],
-     [
-      "load_recording",
-      4.953,
-      326
-     ],
-     [
-      "query",
-      0.01,
-      180
-     ]
-    ]
-   },
-   "rosbag-mcp": {
-    "s": 3.750165989999971,
-    "calls": 2,
-    "bytes": 1090,
-    "errors": 0,
-    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 159823,\n  \"duration_s\": 161.187,\n  \"sample_rate_hz\": 991.54,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": -0.0923,\n      \"std\": 0.9924,\n      \"min\": -8.7388,\n      \"max\": 4.4257\n    },\n    \"y\": {\n      \"mean\": 0.0196,\n      \"std\": 1.548,\n      \"min\": -22.4528,\n      \"max\": 16.0196\n    },\n    \"z\": {\n      \"mean\": 9.565,\n      \"std\": 3.7283,\n      \"min\": -2.6121,\n      \"max\": 33.0101\n    },\n    \"magnitude\": {\n      \"mean\": 9.7194,\n      \"max\": 33.4739\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0021,\n      \"std\": 0.166,\n      \"max_abs\": 2.1849\n    },\n    \"y\": {\n      \"mean\": -0.0026,\n      \"std\": 0.1352,\n      \"max_abs\": 1.2197\n    },\n    \"z\": {\n      \"mean\": 0.1784,\n      \"std\": 0.2393,\n      \"max_abs\": 1.1366\n    }\n  }\n}",
-    "detail": [
-     [
-      "bag_info",
-      0.015,
-      283
-     ],
-     [
-      "analyze_imu",
-      3.735,
-      807
-     ]
-    ]
-   },
-   "agent-alone": {
-    "s": 1.3760875090000013,
-    "calls": 2,
-    "bytes": 685,
-    "errors": 0,
-    "answer": "33.01005554199219\n",
-    "detail": [
-     [
-      "script:topics",
-      0.097,
-      44
-     ],
-     [
-      "script:peak_vertical_accel",
-      1.279,
-      18
-     ]
-    ]
-   }
-  },
-  "max_yaw_rate": {
-   "wisebucket": {
-    "s": 0.021880855999995674,
-    "calls": 3,
-    "bytes": 717,
-    "errors": 0,
-    "answer": "{\"columns\":[\"v\"],\"types\":[\"Float64\"],\"rows\":[[1.1366369724273682]],\"row_count\":1,\"truncated\":false}",
-    "detail": [
-     [
-      "server_info",
-      0.006,
-      135
-     ],
-     [
-      "sql:columns",
-      0.005,
-      483
-     ],
-     [
-      "sql",
-      0.01,
-      99
-     ]
-    ]
-   },
-   "mcap-mcp-server": {
-    "s": 4.959211155999981,
-    "calls": 3,
-    "bytes": 2036,
-    "errors": 0,
-    "answer": "{\n  \"columns\": [\n    \"v\"\n  ],\n  \"types\": [\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      1.1366369724273682\n    ]\n  ],\n  \"row_count\": 1,\n  \"truncated\": false,\n  \"execution_time_ms\": 5\n}",
+    "answer": "{\n  \"columns\": [\n    \"v\"\n  ],\n  \"types\": [\n    \"BIGINT\"\n  ],\n  \"rows\": [\n    [\n      16090\n    ]\n  ],\n  \"row_count\": 1,\n  \"truncated\": false,\n  \"execution_time_ms\": 16\n}",
     "detail": [
      [
       "get_schema",
@@ -135,62 +296,62 @@
      ],
      [
       "load_recording",
-      4.944,
+      4.98,
       326
      ],
      [
       "query",
-      0.009,
-      181
+      0.02,
+      169
      ]
     ]
    },
    "rosbag-mcp": {
-    "s": 3.7639463079999587,
+    "s": 0.2735461789999363,
     "calls": 2,
-    "bytes": 1090,
+    "bytes": 754,
     "errors": 0,
-    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 159823,\n  \"duration_s\": 161.187,\n  \"sample_rate_hz\": 991.54,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": -0.0923,\n      \"std\": 0.9924,\n      \"min\": -8.7388,\n      \"max\": 4.4257\n    },\n    \"y\": {\n      \"mean\": 0.0196,\n      \"std\": 1.548,\n      \"min\": -22.4528,\n      \"max\": 16.0196\n    },\n    \"z\": {\n      \"mean\": 9.565,\n      \"std\": 3.7283,\n      \"min\": -2.6121,\n      \"max\": 33.0101\n    },\n    \"magnitude\": {\n      \"mean\": 9.7194,\n      \"max\": 33.4739\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0021,\n      \"std\": 0.166,\n      \"max_abs\": 2.1849\n    },\n    \"y\": {\n      \"mean\": -0.0026,\n      \"std\": 0.1352,\n      \"max_abs\": 1.2197\n    },\n    \"z\": {\n      \"mean\": 0.1784,\n      \"std\": 0.2393,\n      \"max_abs\": 1.1366\n    }\n  }\n}",
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 159823,\n  \"duration_s\": 161.187,\n  \"first_timestamp\": 1727184189.2249348,\n  \"last_timestamp\": 1727184350.4121253,\n  \"frequency\": {\n    \"mean_hz\": 991.53,\n    \"std_hz\": 5314.04,\n    \"min_hz\": 62.15,\n    \"max_hz\": 97541.95\n  },\n  \"interval\": {\n    \"mean_ms\": 1.009,\n    \"std_ms\": 0.39,\n    \"min_ms\": 0.01,\n    \"max_ms\": 16.09\n  },\n  \"gaps\": {\n    \"count\": 944,\n    \"threshold_ms\": 3.026,\n    \"largest_gap_ms\": 16.09\n  }\n}",
     "detail": [
      [
       "bag_info",
-      0.026,
+      0.016,
       283
      ],
      [
-      "analyze_imu",
-      3.738,
-      807
+      "analyze_topic_stats",
+      0.257,
+      471
      ]
     ]
    },
    "agent-alone": {
-    "s": 1.3847844480000049,
+    "s": 1.3887706900000012,
     "calls": 2,
-    "bytes": 681,
+    "bytes": 714,
     "errors": 0,
-    "answer": "1.1366369724273682\n",
+    "answer": "16.089955 ms\n",
     "detail": [
      [
       "script:topics",
-      0.096,
+      0.093,
       44
      ],
      [
-      "script:max_yaw_rate",
-      1.289,
-      19
+      "script:longest_imu_gap",
+      1.296,
+      13
      ]
     ]
    }
   },
-  "longest_imu_gap": {
+  "run_with_peak_accel@1": {
    "wisebucket": {
-    "s": 0.04342279600001575,
+    "s": 1.0165855819998342,
     "calls": 3,
-    "bytes": 720,
+    "bytes": 748,
     "errors": 0,
-    "answer": "{\"columns\":[\"v\"],\"types\":[\"Duration(ns)\"],\"rows\":[[\"PT0.016089955S\"]],\"row_count\":1,\"truncated\":false}",
+    "answer": "{\"columns\":[\"recording\",\"v\"],\"types\":[\"Utf8\",\"Float64\"],\"rows\":[[\"robot:L01\",31.219192504882812]],\"row_count\":1,\"truncated\":false}",
     "detail": [
      [
       "server_info",
@@ -199,82 +360,435 @@
      ],
      [
       "sql:columns",
-      0.004,
+      0.008,
       483
      ],
      [
       "sql",
-      0.031,
-      102
+      1.001,
+      130
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 8.975891985999965,
+    "calls": 3,
+    "bytes": 4731,
+    "errors": 0,
+    "answer": "{\n  \"v\": 31.219192504882812\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.818,
+      1517
+     ],
+     [
+      "describe_topic",
+      0.98,
+      3185
+     ],
+     [
+      "query_messages",
+      7.178,
+      29
      ]
     ]
    },
    "mcap-mcp-server": {
-    "s": 4.93574728699997,
+    "s": 2.93474175200015,
     "calls": 3,
-    "bytes": 2024,
+    "bytes": 2077,
     "errors": 0,
-    "answer": "{\n  \"columns\": [\n    \"v\"\n  ],\n  \"types\": [\n    \"BIGINT\"\n  ],\n  \"rows\": [\n    [\n      16090\n    ]\n  ],\n  \"row_count\": 1,\n  \"truncated\": false,\n  \"execution_time_ms\": 12\n}",
+    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L01\",\n      31.219192504882812\n    ]\n  ],\n  \"row_count\": 1,\n  \"truncated\": false,\n  \"execution_time_ms\": 9\n}",
     "detail": [
      [
       "get_schema",
       0.006,
-      1529
+      1528
      ],
      [
       "load_recording",
-      4.914,
-      326
+      2.916,
+      329
      ],
      [
       "query",
-      0.016,
-      169
+      0.013,
+      220
      ]
     ]
    },
    "rosbag-mcp": {
-    "s": 0.2591533669999535,
+    "s": 2.7876072999999906,
     "calls": 2,
-    "bytes": 754,
+    "bytes": 1083,
     "errors": 0,
-    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 159823,\n  \"duration_s\": 161.187,\n  \"first_timestamp\": 1727184189.2249348,\n  \"last_timestamp\": 1727184350.4121253,\n  \"frequency\": {\n    \"mean_hz\": 991.53,\n    \"std_hz\": 5314.04,\n    \"min_hz\": 62.15,\n    \"max_hz\": 97541.95\n  },\n  \"interval\": {\n    \"mean_ms\": 1.009,\n    \"std_ms\": 0.39,\n    \"min_ms\": 0.01,\n    \"max_ms\": 16.09\n  },\n  \"gaps\": {\n    \"count\": 944,\n    \"threshold_ms\": 3.026,\n    \"largest_gap_ms\": 16.09\n  }\n}",
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 95483,\n  \"duration_s\": 96.222,\n  \"sample_rate_hz\": 992.32,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": 0.0692,\n      \"std\": 0.7856,\n      \"min\": -4.9596,\n      \"max\": 3.978\n    },\n    \"y\": {\n      \"mean\": 0.0988,\n      \"std\": 1.2119,\n      \"min\": -13.9654,\n      \"max\": 12.6641\n    },\n    \"z\": {\n      \"mean\": 9.5622,\n      \"std\": 3.5251,\n      \"min\": -2.229,\n      \"max\": 31.2192\n    },\n    \"magnitude\": {\n      \"mean\": 9.6692,\n      \"max\": 32.2085\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0008,\n      \"std\": 0.133,\n      \"max_abs\": 1.6288\n    },\n    \"y\": {\n      \"mean\": -0.0006,\n      \"std\": 0.1106,\n      \"max_abs\": 0.8362\n    },\n    \"z\": {\n      \"mean\": -0.0892,\n      \"std\": 0.233,\n      \"max_abs\": 0.9236\n    }\n  }\n}",
     "detail": [
      [
       "bag_info",
       0.015,
-      283
+      279
      ],
      [
-      "analyze_topic_stats",
-      0.244,
-      471
+      "analyze_imu",
+      2.772,
+      804
      ]
     ]
    },
    "agent-alone": {
-    "s": 1.369833889000006,
+    "s": 0.9265978800000312,
     "calls": 2,
-    "bytes": 714,
+    "bytes": 796,
     "errors": 0,
-    "answer": "16.089955 ms\n",
+    "answer": "L01 31.219192504882812\n",
     "detail": [
      [
       "script:topics",
-      0.095,
-      44
+      0.116,
+      43
      ],
      [
-      "script:longest_imu_gap",
-      1.275,
-      13
+      "script:run_with_peak_accel",
+      0.811,
+      23
      ]
     ]
    }
   },
-  "run_with_peak_accel": {
+  "run_with_peak_accel@3": {
    "wisebucket": {
-    "s": 0.05474204400002236,
+    "s": 0.196690311999987,
+    "calls": 3,
+    "bytes": 812,
+    "errors": 0,
+    "answer": "{\"columns\":[\"recording\",\"v\"],\"types\":[\"Utf8\",\"Float64\"],\"rows\":[[\"robot:L02\",33.91147232055664],[\"robot:L03\",33.01005554199219],[\"robot:L01\",31.219192504882812]],\"row_count\":3,\"truncated\":false}",
+    "detail": [
+     [
+      "server_info",
+      0.008,
+      135
+     ],
+     [
+      "sql:columns",
+      0.007,
+      483
+     ],
+     [
+      "sql",
+      0.181,
+      194
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 29.000425139000072,
+    "calls": 5,
+    "bytes": 4787,
+    "errors": 0,
+    "answer": "{\n  \"v\": 33.01005554199219\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.784,
+      1517
+     ],
+     [
+      "describe_topic",
+      0.922,
+      3185
+     ],
+     [
+      "query_messages",
+      7.154,
+      29
+     ],
+     [
+      "query_messages",
+      8.507,
+      28
+     ],
+     [
+      "query_messages",
+      11.632,
+      28
+     ]
+    ]
+   },
+   "mcap-mcp-server": {
+    "s": 11.760527859000149,
+    "calls": 5,
+    "bytes": 2839,
+    "errors": 0,
+    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L02\",\n      33.91147232055664\n    ],\n    [\n      \"L03\",\n      33.01005554199219\n    ],\n    [\n      \"L01\",\n      31.219192504882812\n    ]\n  ],\n  \"row_count\": 3,\n  \"truncated\": false,\n  \"execution_time_ms\": 8\n}",
+    "detail": [
+     [
+      "get_schema",
+      0.006,
+      1528
+     ],
+     [
+      "load_recording",
+      3.095,
+      329
+     ],
+     [
+      "load_recording",
+      3.572,
+      331
+     ],
+     [
+      "load_recording",
+      5.075,
+      331
+     ],
+     [
+      "query",
+      0.012,
+      320
+     ]
+    ]
+   },
+   "rosbag-mcp": {
+    "s": 10.766304428000126,
+    "calls": 4,
+    "bytes": 2700,
+    "errors": 0,
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 159823,\n  \"duration_s\": 161.187,\n  \"sample_rate_hz\": 991.54,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": -0.0923,\n      \"std\": 0.9924,\n      \"min\": -8.7388,\n      \"max\": 4.4257\n    },\n    \"y\": {\n      \"mean\": 0.0196,\n      \"std\": 1.548,\n      \"min\": -22.4528,\n      \"max\": 16.0196\n    },\n    \"z\": {\n      \"mean\": 9.565,\n      \"std\": 3.7283,\n      \"min\": -2.6121,\n      \"max\": 33.0101\n    },\n    \"magnitude\": {\n      \"mean\": 9.7194,\n      \"max\": 33.4739\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0021,\n      \"std\": 0.166,\n      \"max_abs\": 2.1849\n    },\n    \"y\": {\n      \"mean\": -0.0026,\n      \"std\": 0.1352,\n      \"max_abs\": 1.2197\n    },\n    \"z\": {\n      \"mean\": 0.1784,\n      \"std\": 0.2393,\n      \"max_abs\": 1.1366\n    }\n  }\n}",
+    "detail": [
+     [
+      "bag_info",
+      0.015,
+      279
+     ],
+     [
+      "analyze_imu",
+      2.861,
+      804
+     ],
+     [
+      "analyze_imu",
+      3.478,
+      810
+     ],
+     [
+      "analyze_imu",
+      4.412,
+      807
+     ]
+    ]
+   },
+   "agent-alone": {
+    "s": 2.898441864000006,
+    "calls": 2,
+    "bytes": 840,
+    "errors": 0,
+    "answer": "L02 33.91147232055664\nL03 33.01005554199219\nL01 31.219192504882812\n",
+    "detail": [
+     [
+      "script:topics",
+      0.097,
+      43
+     ],
+     [
+      "script:run_with_peak_accel",
+      2.801,
+      67
+     ]
+    ]
+   }
+  },
+  "run_with_peak_accel@6": {
+   "wisebucket": {
+    "s": 0.09061502800000198,
+    "calls": 3,
+    "bytes": 909,
+    "errors": 0,
+    "answer": "{\"columns\":[\"recording\",\"v\"],\"types\":[\"Utf8\",\"Float64\"],\"rows\":[[\"robot:L06\",37.234622955322266],[\"robot:L05\",36.19434356689453],[\"robot:L04\",34.23469161987305],[\"robot:L02\",33.91147232055664],[\"robot:L03\",33.01005554199219],[\"robot:L01\",31.219192504882812]],\"row_count\":6,\"truncated\":false}",
+    "detail": [
+     [
+      "server_info",
+      0.013,
+      135
+     ],
+     [
+      "sql:columns",
+      0.006,
+      483
+     ],
+     [
+      "sql",
+      0.071,
+      291
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 61.08363153899995,
+    "calls": 8,
+    "bytes": 4872,
+    "errors": 0,
+    "answer": "{\n  \"v\": 37.234622955322266\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.696,
+      1517
+     ],
+     [
+      "describe_topic",
+      0.982,
+      3185
+     ],
+     [
+      "query_messages",
+      7.368,
+      29
+     ],
+     [
+      "query_messages",
+      8.259,
+      28
+     ],
+     [
+      "query_messages",
+      11.558,
+      28
+     ],
+     [
+      "query_messages",
+      14.578,
+      28
+     ],
+     [
+      "query_messages",
+      8.76,
+      28
+     ],
+     [
+      "query_messages",
+      8.884,
+      29
+     ]
+    ]
+   },
+   "mcap-mcp-server": {
+    "s": 24.924102504999837,
+    "calls": 8,
+    "bytes": 3986,
+    "errors": 0,
+    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L06\",\n      37.234622955322266\n    ],\n    [\n      \"L05\",\n      36.19434356689453\n    ],\n    [\n      \"L04\",\n      34.23469161987305\n    ],\n    [\n      \"L02\",\n      33.91147232055664\n    ],\n    [\n      \"L03\",\n      33.01005554199219\n    ],\n    [\n      \"L01\",\n      31.219192504882812\n    ]\n  ],\n  \"row_count\": 6,\n  \"truncated\": false,\n  \"execution_time_ms\": 9\n}",
+    "detail": [
+     [
+      "get_schema",
+      0.006,
+      1528
+     ],
+     [
+      "load_recording",
+      2.93,
+      329
+     ],
+     [
+      "load_recording",
+      3.521,
+      331
+     ],
+     [
+      "load_recording",
+      4.959,
+      331
+     ],
+     [
+      "load_recording",
+      6.067,
+      332
+     ],
+     [
+      "load_recording",
+      3.615,
+      332
+     ],
+     [
+      "load_recording",
+      3.813,
+      332
+     ],
+     [
+      "query",
+      0.013,
+      471
+     ]
+    ]
+   },
+   "rosbag-mcp": {
+    "s": 20.2847629150001,
+    "calls": 7,
+    "bytes": 5125,
+    "errors": 0,
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 123311,\n  \"duration_s\": 124.15,\n  \"sample_rate_hz\": 993.24,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": -0.0795,\n      \"std\": 1.2255,\n      \"min\": -15.433,\n      \"max\": 6.59\n    },\n    \"y\": {\n      \"mean\": 0.1377,\n      \"std\": 1.6046,\n      \"min\": -19.3056,\n      \"max\": 23.9935\n    },\n    \"z\": {\n      \"mean\": 9.561,\n      \"std\": 2.9634,\n      \"min\": -3.4237,\n      \"max\": 37.2346\n    },\n    \"magnitude\": {\n      \"mean\": 9.7349,\n      \"max\": 40.4093\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0022,\n      \"std\": 0.2267,\n      \"max_abs\": 2.7708\n    },\n    \"y\": {\n      \"mean\": 0.0002,\n      \"std\": 0.1798,\n      \"max_abs\": 1.8653\n    },\n    \"z\": {\n      \"mean\": 0.0163,\n      \"std\": 0.2977,\n      \"max_abs\": 1.1526\n    }\n  }\n}",
+    "detail": [
+     [
+      "bag_info",
+      0.015,
+      279
+     ],
+     [
+      "analyze_imu",
+      2.884,
+      804
+     ],
+     [
+      "analyze_imu",
+      3.539,
+      810
+     ],
+     [
+      "analyze_imu",
+      4.248,
+      807
+     ],
+     [
+      "analyze_imu",
+      3.309,
+      811
+     ],
+     [
+      "analyze_imu",
+      3.224,
+      809
+     ],
+     [
+      "analyze_imu",
+      3.065,
+      805
+     ]
+    ]
+   },
+   "agent-alone": {
+    "s": 6.227461441999935,
+    "calls": 2,
+    "bytes": 907,
+    "errors": 0,
+    "answer": "L06 37.234622955322266\nL05 36.19434356689453\nL04 34.23469161987305\nL02 33.91147232055664\nL03 33.01005554199219\nL01 31.219192504882812\n",
+    "detail": [
+     [
+      "script:topics",
+      0.1,
+      43
+     ],
+     [
+      "script:run_with_peak_accel",
+      6.127,
+      134
+     ]
+    ]
+   }
+  },
+  "run_with_peak_accel@9": {
+   "wisebucket": {
+    "s": 0.09642505299996174,
     "calls": 3,
     "bytes": 1005,
     "errors": 0,
@@ -282,87 +796,151 @@
     "detail": [
      [
       "server_info",
-      0.007,
+      0.011,
       135
      ],
      [
       "sql:columns",
-      0.005,
+      0.018,
       483
      ],
      [
       "sql",
-      0.043,
+      0.067,
       387
      ]
     ]
    },
+   "bagel": {
+    "s": 150.52509810100014,
+    "calls": 11,
+    "bytes": 4956,
+    "errors": 0,
+    "answer": "{\n  \"v\": 38.23300552368164\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.828,
+      1517
+     ],
+     [
+      "describe_topic",
+      1.041,
+      3185
+     ],
+     [
+      "query_messages",
+      7.212,
+      29
+     ],
+     [
+      "query_messages",
+      8.188,
+      28
+     ],
+     [
+      "query_messages",
+      11.464,
+      28
+     ],
+     [
+      "query_messages",
+      14.113,
+      28
+     ],
+     [
+      "query_messages",
+      8.571,
+      28
+     ],
+     [
+      "query_messages",
+      9.017,
+      29
+     ],
+     [
+      "query_messages",
+      31.852,
+      28
+     ],
+     [
+      "query_messages",
+      25.285,
+      28
+     ],
+     [
+      "query_messages",
+      32.955,
+      28
+     ]
+    ]
+   },
    "mcap-mcp-server": {
-    "s": 63.60584550399983,
+    "s": 65.5087748730001,
     "calls": 11,
     "bytes": 5138,
     "errors": 0,
-    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L09\",\n      38.23300552368164\n    ],\n    [\n      \"L07\",\n      38.09414291381836\n    ],\n    [\n      \"L06\",\n      37.234622955322266\n    ],\n    [\n      \"L08\",\n      36.87190246582031\n    ],\n    [\n      \"L05\",\n      36.19434356689453\n    ],\n    [\n      \"L04\",\n      34.23469161987305\n    ],\n    [\n      \"L02\",\n      33.91147232055664\n    ],\n    [\n      \"L03\",\n      33.01005554199219\n    ],\n    [\n      \"L01\",\n      31.219192504882812\n    ]\n  ],\n  \"row_count\": 9,\n  \"truncated\": false,\n  \"execution_time_ms\": 12\n}",
+    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L09\",\n      38.23300552368164\n    ],\n    [\n      \"L07\",\n      38.09414291381836\n    ],\n    [\n      \"L06\",\n      37.234622955322266\n    ],\n    [\n      \"L08\",\n      36.87190246582031\n    ],\n    [\n      \"L05\",\n      36.19434356689453\n    ],\n    [\n      \"L04\",\n      34.23469161987305\n    ],\n    [\n      \"L02\",\n      33.91147232055664\n    ],\n    [\n      \"L03\",\n      33.01005554199219\n    ],\n    [\n      \"L01\",\n      31.219192504882812\n    ]\n  ],\n  \"row_count\": 9,\n  \"truncated\": false,\n  \"execution_time_ms\": 16\n}",
     "detail": [
      [
       "get_schema",
-      0.005,
+      0.007,
       1528
      ],
      [
       "load_recording",
-      2.793,
+      2.94,
       329
      ],
      [
       "load_recording",
-      3.533,
+      3.446,
       331
      ],
      [
       "load_recording",
-      4.858,
+      4.958,
       331
      ],
      [
       "load_recording",
-      5.815,
+      6.087,
       332
      ],
      [
       "load_recording",
-      3.482,
+      3.63,
       332
      ],
      [
       "load_recording",
-      3.631,
+      3.787,
       332
      ],
      [
       "load_recording",
-      14.121,
+      14.213,
       334
      ],
      [
       "load_recording",
-      10.97,
+      11.449,
       333
      ],
      [
       "load_recording",
-      14.382,
+      14.971,
       334
      ],
      [
       "query",
-      0.015,
+      0.021,
       622
      ]
     ]
    },
    "rosbag-mcp": {
-    "s": 43.095797293999794,
+    "s": 44.21042965300012,
     "calls": 10,
     "bytes": 7550,
     "errors": 0,
@@ -370,58 +948,58 @@
     "detail": [
      [
       "bag_info",
-      0.016,
+      0.018,
       279
      ],
      [
       "analyze_imu",
-      2.665,
+      3.05,
       804
      ],
      [
       "analyze_imu",
-      3.45,
+      3.627,
       810
      ],
      [
       "analyze_imu",
-      4.239,
+      4.335,
       807
      ],
      [
       "analyze_imu",
-      3.159,
+      3.329,
       811
      ],
      [
       "analyze_imu",
-      3.209,
+      3.174,
       809
      ],
      [
       "analyze_imu",
-      3.07,
+      3.171,
       805
      ],
      [
       "analyze_imu",
-      8.06,
+      8.228,
       806
      ],
      [
       "analyze_imu",
-      6.67,
+      6.693,
       808
      ],
      [
       "analyze_imu",
-      8.558,
+      8.585,
       811
      ]
     ]
    },
    "agent-alone": {
-    "s": 15.006228955999973,
+    "s": 15.492010985999968,
     "calls": 2,
     "bytes": 973,
     "errors": 0,
@@ -434,43 +1012,67 @@
      ],
      [
       "script:run_with_peak_accel",
-      14.907,
+      15.393,
       200
      ]
     ]
    }
   },
-  "mean_yaw_rate_per_run": {
+  "mean_yaw_rate_per_run@1": {
    "wisebucket": {
-    "s": 0.07941427699995529,
+    "s": 0.05318409400001656,
     "calls": 3,
-    "bytes": 1018,
+    "bytes": 748,
     "errors": 0,
-    "answer": "{\"columns\":[\"recording\",\"v\"],\"types\":[\"Utf8\",\"Float64\"],\"rows\":[[\"robot:L01\",0.1826494474073521],[\"robot:L02\",0.2428489747220373],[\"robot:L03\",0.23083912358410277],[\"robot:L04\",0.22557592250016456],[\"robot:L05\",0.18431220444244617],[\"robot:L06\",0.23381294307076217],[\"robot:L07\",0.21780292604147916],[\"robot:L08\",0.33337329822495193],[\"robot:L09\",0.2165658003509332]],\"row_count\":9,\"truncated\":false}",
+    "answer": "{\"columns\":[\"recording\",\"v\"],\"types\":[\"Utf8\",\"Float64\"],\"rows\":[[\"robot:L01\",0.1826494474073521]],\"row_count\":1,\"truncated\":false}",
     "detail": [
      [
       "server_info",
-      0.019,
+      0.008,
       135
      ],
      [
       "sql:columns",
-      0.006,
+      0.008,
       483
      ],
      [
       "sql",
-      0.055,
-      400
+      0.037,
+      130
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 9.17449175000013,
+    "calls": 3,
+    "bytes": 4731,
+    "errors": 0,
+    "answer": "{\n  \"v\": 0.1826494474073521\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.736,
+      1517
+     ],
+     [
+      "describe_topic",
+      1.049,
+      3185
+     ],
+     [
+      "query_messages",
+      7.389,
+      29
      ]
     ]
    },
    "mcap-mcp-server": {
-    "s": 62.53430982899988,
-    "calls": 11,
-    "bytes": 5151,
+    "s": 2.9245427760000666,
+    "calls": 3,
+    "bytes": 2077,
     "errors": 0,
-    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L01\",\n      0.1826494474073521\n    ],\n    [\n      \"L02\",\n      0.2428489747220373\n    ],\n    [\n      \"L03\",\n      0.23083912358410277\n    ],\n    [\n      \"L04\",\n      0.22557592250016456\n    ],\n    [\n      \"L05\",\n      0.18431220444244614\n    ],\n    [\n      \"L06\",\n      0.23381294307076217\n    ],\n    [\n      \"L07\",\n      0.21780292604147916\n    ],\n    [\n      \"L08\",\n      0.33337329822495193\n    ],\n    [\n      \"L09\",\n      0.2165658003509332\n    ]\n  ],\n  \"row_count\": 9,\n  \"truncated\": false,\n  \"execution_time_ms\": 12\n}",
+    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L01\",\n      0.1826494474073521\n    ]\n  ],\n  \"row_count\": 1,\n  \"truncated\": false,\n  \"execution_time_ms\": 6\n}",
     "detail": [
      [
       "get_schema",
@@ -479,58 +1081,539 @@
      ],
      [
       "load_recording",
-      2.856,
+      2.909,
+      329
+     ],
+     [
+      "query",
+      0.009,
+      220
+     ]
+    ]
+   },
+   "rosbag-mcp": {
+    "s": 2.817697702999908,
+    "calls": 2,
+    "bytes": 1083,
+    "errors": 0,
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 95483,\n  \"duration_s\": 96.222,\n  \"sample_rate_hz\": 992.32,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": 0.0692,\n      \"std\": 0.7856,\n      \"min\": -4.9596,\n      \"max\": 3.978\n    },\n    \"y\": {\n      \"mean\": 0.0988,\n      \"std\": 1.2119,\n      \"min\": -13.9654,\n      \"max\": 12.6641\n    },\n    \"z\": {\n      \"mean\": 9.5622,\n      \"std\": 3.5251,\n      \"min\": -2.229,\n      \"max\": 31.2192\n    },\n    \"magnitude\": {\n      \"mean\": 9.6692,\n      \"max\": 32.2085\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0008,\n      \"std\": 0.133,\n      \"max_abs\": 1.6288\n    },\n    \"y\": {\n      \"mean\": -0.0006,\n      \"std\": 0.1106,\n      \"max_abs\": 0.8362\n    },\n    \"z\": {\n      \"mean\": -0.0892,\n      \"std\": 0.233,\n      \"max_abs\": 0.9236\n    }\n  }\n}",
+    "detail": [
+     [
+      "bag_info",
+      0.015,
+      279
+     ],
+     [
+      "analyze_imu",
+      2.802,
+      804
+     ]
+    ]
+   },
+   "agent-alone": {
+    "s": 0.9460123940000358,
+    "calls": 2,
+    "bytes": 758,
+    "errors": 0,
+    "answer": "L01 0.1826494474073521\n",
+    "detail": [
+     [
+      "script:topics",
+      0.106,
+      43
+     ],
+     [
+      "script:mean_yaw_rate_per_run",
+      0.84,
+      23
+     ]
+    ]
+   }
+  },
+  "mean_yaw_rate_per_run@3": {
+   "wisebucket": {
+    "s": 0.05702208000002429,
+    "calls": 3,
+    "bytes": 815,
+    "errors": 0,
+    "answer": "{\"columns\":[\"recording\",\"v\"],\"types\":[\"Utf8\",\"Float64\"],\"rows\":[[\"robot:L01\",0.1826494474073521],[\"robot:L02\",0.2428489747220373],[\"robot:L03\",0.23083912358410277]],\"row_count\":3,\"truncated\":false}",
+    "detail": [
+     [
+      "server_info",
+      0.015,
+      135
+     ],
+     [
+      "sql:columns",
+      0.007,
+      483
+     ],
+     [
+      "sql",
+      0.035,
+      197
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 28.286794434999933,
+    "calls": 5,
+    "bytes": 4790,
+    "errors": 0,
+    "answer": "{\n  \"v\": 0.23083912358410277\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.667,
+      1517
+     ],
+     [
+      "describe_topic",
+      0.928,
+      3185
+     ],
+     [
+      "query_messages",
+      7.193,
+      29
+     ],
+     [
+      "query_messages",
+      8.053,
+      29
+     ],
+     [
+      "query_messages",
+      11.446,
+      30
+     ]
+    ]
+   },
+   "mcap-mcp-server": {
+    "s": 11.29002491999995,
+    "calls": 5,
+    "bytes": 2842,
+    "errors": 0,
+    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L01\",\n      0.1826494474073521\n    ],\n    [\n      \"L02\",\n      0.2428489747220373\n    ],\n    [\n      \"L03\",\n      0.23083912358410277\n    ]\n  ],\n  \"row_count\": 3,\n  \"truncated\": false,\n  \"execution_time_ms\": 8\n}",
+    "detail": [
+     [
+      "get_schema",
+      0.005,
+      1528
+     ],
+     [
+      "load_recording",
+      2.908,
       329
      ],
      [
       "load_recording",
-      3.59,
+      3.474,
       331
      ],
      [
       "load_recording",
-      4.78,
+      4.891,
+      331
+     ],
+     [
+      "query",
+      0.011,
+      323
+     ]
+    ]
+   },
+   "rosbag-mcp": {
+    "s": 10.581816327999832,
+    "calls": 4,
+    "bytes": 2700,
+    "errors": 0,
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 159823,\n  \"duration_s\": 161.187,\n  \"sample_rate_hz\": 991.54,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": -0.0923,\n      \"std\": 0.9924,\n      \"min\": -8.7388,\n      \"max\": 4.4257\n    },\n    \"y\": {\n      \"mean\": 0.0196,\n      \"std\": 1.548,\n      \"min\": -22.4528,\n      \"max\": 16.0196\n    },\n    \"z\": {\n      \"mean\": 9.565,\n      \"std\": 3.7283,\n      \"min\": -2.6121,\n      \"max\": 33.0101\n    },\n    \"magnitude\": {\n      \"mean\": 9.7194,\n      \"max\": 33.4739\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0021,\n      \"std\": 0.166,\n      \"max_abs\": 2.1849\n    },\n    \"y\": {\n      \"mean\": -0.0026,\n      \"std\": 0.1352,\n      \"max_abs\": 1.2197\n    },\n    \"z\": {\n      \"mean\": 0.1784,\n      \"std\": 0.2393,\n      \"max_abs\": 1.1366\n    }\n  }\n}",
+    "detail": [
+     [
+      "bag_info",
+      0.015,
+      279
+     ],
+     [
+      "analyze_imu",
+      2.71,
+      804
+     ],
+     [
+      "analyze_imu",
+      3.449,
+      810
+     ],
+     [
+      "analyze_imu",
+      4.408,
+      807
+     ]
+    ]
+   },
+   "agent-alone": {
+    "s": 2.9794316170000457,
+    "calls": 2,
+    "bytes": 805,
+    "errors": 0,
+    "answer": "L01 0.1826494474073521\nL02 0.2428489747220373\nL03 0.23083912358410277\n",
+    "detail": [
+     [
+      "script:topics",
+      0.095,
+      43
+     ],
+     [
+      "script:mean_yaw_rate_per_run",
+      2.884,
+      70
+     ]
+    ]
+   }
+  },
+  "mean_yaw_rate_per_run@6": {
+   "wisebucket": {
+    "s": 0.07961331700016672,
+    "calls": 3,
+    "bytes": 917,
+    "errors": 0,
+    "answer": "{\"columns\":[\"recording\",\"v\"],\"types\":[\"Utf8\",\"Float64\"],\"rows\":[[\"robot:L01\",0.1826494474073521],[\"robot:L02\",0.2428489747220373],[\"robot:L03\",0.23083912358410277],[\"robot:L04\",0.22557592250016456],[\"robot:L05\",0.18431220444244617],[\"robot:L06\",0.23381294307076217]],\"row_count\":6,\"truncated\":false}",
+    "detail": [
+     [
+      "server_info",
+      0.009,
+      135
+     ],
+     [
+      "sql:columns",
+      0.007,
+      483
+     ],
+     [
+      "sql",
+      0.064,
+      299
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 60.026296844999706,
+    "calls": 8,
+    "bytes": 4880,
+    "errors": 0,
+    "answer": "{\n  \"v\": 0.23381294307076217\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.704,
+      1517
+     ],
+     [
+      "describe_topic",
+      0.922,
+      3185
+     ],
+     [
+      "query_messages",
+      7.216,
+      29
+     ],
+     [
+      "query_messages",
+      8.198,
+      29
+     ],
+     [
+      "query_messages",
+      11.598,
+      30
+     ],
+     [
+      "query_messages",
+      13.978,
+      30
+     ],
+     [
+      "query_messages",
+      8.587,
+      30
+     ],
+     [
+      "query_messages",
+      8.823,
+      30
+     ]
+    ]
+   },
+   "mcap-mcp-server": {
+    "s": 24.740396730000157,
+    "calls": 8,
+    "bytes": 3995,
+    "errors": 0,
+    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L01\",\n      0.1826494474073521\n    ],\n    [\n      \"L02\",\n      0.2428489747220373\n    ],\n    [\n      \"L03\",\n      0.23083912358410277\n    ],\n    [\n      \"L04\",\n      0.22557592250016456\n    ],\n    [\n      \"L05\",\n      0.18431220444244614\n    ],\n    [\n      \"L06\",\n      0.23381294307076217\n    ]\n  ],\n  \"row_count\": 6,\n  \"truncated\": false,\n  \"execution_time_ms\": 10\n}",
+    "detail": [
+     [
+      "get_schema",
+      0.006,
+      1528
+     ],
+     [
+      "load_recording",
+      2.916,
+      329
+     ],
+     [
+      "load_recording",
+      3.434,
       331
      ],
      [
       "load_recording",
-      5.808,
+      4.923,
+      331
+     ],
+     [
+      "load_recording",
+      6.092,
       332
      ],
      [
       "load_recording",
-      3.422,
+      3.632,
       332
      ],
      [
       "load_recording",
-      3.717,
+      3.724,
+      332
+     ],
+     [
+      "query",
+      0.014,
+      480
+     ]
+    ]
+   },
+   "rosbag-mcp": {
+    "s": 20.152480286000355,
+    "calls": 7,
+    "bytes": 5125,
+    "errors": 0,
+    "answer": "{\n  \"topic\": \"/imu_measurement\",\n  \"message_count\": 123311,\n  \"duration_s\": 124.15,\n  \"sample_rate_hz\": 993.24,\n  \"linear_acceleration\": {\n    \"x\": {\n      \"mean\": -0.0795,\n      \"std\": 1.2255,\n      \"min\": -15.433,\n      \"max\": 6.59\n    },\n    \"y\": {\n      \"mean\": 0.1377,\n      \"std\": 1.6046,\n      \"min\": -19.3056,\n      \"max\": 23.9935\n    },\n    \"z\": {\n      \"mean\": 9.561,\n      \"std\": 2.9634,\n      \"min\": -3.4237,\n      \"max\": 37.2346\n    },\n    \"magnitude\": {\n      \"mean\": 9.7349,\n      \"max\": 40.4093\n    }\n  },\n  \"angular_velocity\": {\n    \"x\": {\n      \"mean\": 0.0022,\n      \"std\": 0.2267,\n      \"max_abs\": 2.7708\n    },\n    \"y\": {\n      \"mean\": 0.0002,\n      \"std\": 0.1798,\n      \"max_abs\": 1.8653\n    },\n    \"z\": {\n      \"mean\": 0.0163,\n      \"std\": 0.2977,\n      \"max_abs\": 1.1526\n    }\n  }\n}",
+    "detail": [
+     [
+      "bag_info",
+      0.015,
+      279
+     ],
+     [
+      "analyze_imu",
+      2.81,
+      804
+     ],
+     [
+      "analyze_imu",
+      3.374,
+      810
+     ],
+     [
+      "analyze_imu",
+      4.187,
+      807
+     ],
+     [
+      "analyze_imu",
+      3.337,
+      811
+     ],
+     [
+      "analyze_imu",
+      3.332,
+      809
+     ],
+     [
+      "analyze_imu",
+      3.097,
+      805
+     ]
+    ]
+   },
+   "agent-alone": {
+    "s": 6.160868253999979,
+    "calls": 2,
+    "bytes": 877,
+    "errors": 0,
+    "answer": "L01 0.1826494474073521\nL02 0.2428489747220373\nL03 0.23083912358410277\nL04 0.22557592250016456\nL05 0.18431220444244614\nL06 0.23381294307076217\n",
+    "detail": [
+     [
+      "script:topics",
+      0.094,
+      43
+     ],
+     [
+      "script:mean_yaw_rate_per_run",
+      6.067,
+      142
+     ]
+    ]
+   }
+  },
+  "mean_yaw_rate_per_run@9": {
+   "wisebucket": {
+    "s": 0.07804628200005936,
+    "calls": 3,
+    "bytes": 1018,
+    "errors": 0,
+    "answer": "{\"columns\":[\"recording\",\"v\"],\"types\":[\"Utf8\",\"Float64\"],\"rows\":[[\"robot:L01\",0.1826494474073521],[\"robot:L02\",0.2428489747220373],[\"robot:L03\",0.23083912358410277],[\"robot:L04\",0.22557592250016456],[\"robot:L05\",0.18431220444244617],[\"robot:L06\",0.23381294307076217],[\"robot:L07\",0.21780292604147916],[\"robot:L08\",0.33337329822495193],[\"robot:L09\",0.2165658003509332]],\"row_count\":9,\"truncated\":false}",
+    "detail": [
+     [
+      "server_info",
+      0.008,
+      135
+     ],
+     [
+      "sql:columns",
+      0.007,
+      483
+     ],
+     [
+      "sql",
+      0.063,
+      400
+     ]
+    ]
+   },
+   "bagel": {
+    "s": 149.47719680799992,
+    "calls": 11,
+    "bytes": 4969,
+    "errors": 0,
+    "answer": "{\n  \"v\": 0.2165658003509332\n}",
+    "detail": [
+     [
+      "describe_data_source",
+      0.681,
+      1517
+     ],
+     [
+      "describe_topic",
+      1.002,
+      3185
+     ],
+     [
+      "query_messages",
+      7.306,
+      29
+     ],
+     [
+      "query_messages",
+      8.153,
+      29
+     ],
+     [
+      "query_messages",
+      11.628,
+      30
+     ],
+     [
+      "query_messages",
+      14.457,
+      30
+     ],
+     [
+      "query_messages",
+      8.527,
+      30
+     ],
+     [
+      "query_messages",
+      8.978,
+      30
+     ],
+     [
+      "query_messages",
+      31.415,
+      30
+     ],
+     [
+      "query_messages",
+      25.011,
+      30
+     ],
+     [
+      "query_messages",
+      32.319,
+      29
+     ]
+    ]
+   },
+   "mcap-mcp-server": {
+    "s": 63.96165989800011,
+    "calls": 11,
+    "bytes": 5151,
+    "errors": 0,
+    "answer": "{\n  \"columns\": [\n    \"run\",\n    \"v\"\n  ],\n  \"types\": [\n    \"VARCHAR\",\n    \"DOUBLE\"\n  ],\n  \"rows\": [\n    [\n      \"L01\",\n      0.1826494474073521\n    ],\n    [\n      \"L02\",\n      0.2428489747220373\n    ],\n    [\n      \"L03\",\n      0.23083912358410277\n    ],\n    [\n      \"L04\",\n      0.22557592250016456\n    ],\n    [\n      \"L05\",\n      0.18431220444244614\n    ],\n    [\n      \"L06\",\n      0.23381294307076217\n    ],\n    [\n      \"L07\",\n      0.21780292604147916\n    ],\n    [\n      \"L08\",\n      0.33337329822495193\n    ],\n    [\n      \"L09\",\n      0.2165658003509332\n    ]\n  ],\n  \"row_count\": 9,\n  \"truncated\": false,\n  \"execution_time_ms\": 11\n}",
+    "detail": [
+     [
+      "get_schema",
+      0.006,
+      1528
+     ],
+     [
+      "load_recording",
+      2.865,
+      329
+     ],
+     [
+      "load_recording",
+      3.512,
+      331
+     ],
+     [
+      "load_recording",
+      4.877,
+      331
+     ],
+     [
+      "load_recording",
+      6.13,
       332
      ],
      [
       "load_recording",
-      13.574,
+      3.523,
+      332
+     ],
+     [
+      "load_recording",
+      3.707,
+      332
+     ],
+     [
+      "load_recording",
+      14.025,
       334
      ],
      [
       "load_recording",
-      10.423,
+      10.915,
       333
      ],
      [
       "load_recording",
-      14.344,
+      14.387,
       334
      ],
      [
       "query",
-      0.016,
+      0.015,
       635
      ]
     ]
    },
    "rosbag-mcp": {
-    "s": 44.492565319000164,
+    "s": 44.31025309000029,
     "calls": 10,
     "bytes": 7550,
     "errors": 0,
@@ -543,53 +1626,53 @@
      ],
      [
       "analyze_imu",
-      2.633,
+      2.78,
       804
      ],
      [
       "analyze_imu",
-      3.463,
+      3.989,
       810
      ],
      [
       "analyze_imu",
-      4.287,
+      4.176,
       807
      ],
      [
       "analyze_imu",
-      3.249,
+      3.246,
       811
      ],
      [
       "analyze_imu",
-      3.41,
+      3.383,
       809
      ],
      [
       "analyze_imu",
-      3.318,
+      3.191,
       805
      ],
      [
       "analyze_imu",
-      8.309,
+      8.175,
       806
      ],
      [
       "analyze_imu",
-      6.843,
+      6.692,
       808
      ],
      [
       "analyze_imu",
-      8.963,
+      8.662,
       811
      ]
     ]
    },
    "agent-alone": {
-    "s": 15.396486417999995,
+    "s": 15.3661542440002,
     "calls": 2,
     "bytes": 948,
     "errors": 0,
@@ -597,12 +1680,12 @@
     "detail": [
      [
       "script:topics",
-      0.121,
+      0.096,
       43
      ],
      [
       "script:mean_yaw_rate_per_run",
-      15.275,
+      15.271,
       213
      ]
     ]
