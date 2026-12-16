@@ -9,7 +9,8 @@ only the MCP server under test (--strict-mcp-config), and only its tools; the
 import json, os, pathlib, subprocess, sys, tempfile, time
 
 MODEL = os.environ.get("BENCH_MODEL", "sonnet")
-MAX_TURNS = "60"
+MAX_TURNS = os.environ.get("BENCH_MAX_TURNS", "60")
+TIMEOUT_S = int(os.environ.get("BENCH_TIMEOUT_S", "1800"))
 # BENCH_TOOLS=rosbag-mcp,mcap-mcp-server re-runs only those tools.
 ONLY = [t for t in os.environ.get("BENCH_TOOLS", "").split(",") if t]
 
@@ -70,7 +71,12 @@ def run_one(tool, q, prompt, configs, alone_python):
         # take longer on a cold Mac, so allow 2 min: a slow start is timed, not a failure.
         env = {"MCP_TIMEOUT": "120000", **os.environ, **(prompt_env if not cfg else {})}
         t0 = time.monotonic()
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env, timeout=1800)
+        try:
+            p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env, timeout=TIMEOUT_S)
+        except subprocess.TimeoutExpired as e:
+            # Keep what was streamed so far; the row is marked as an error (no result record).
+            p = subprocess.CompletedProcess(cmd, -1, (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""),
+                                            f"timeout after {TIMEOUT_S} s")
         wall = time.monotonic() - t0
     # first = the first prompt: Claude Code's instructions, the tool definitions and the
     # question, before any tool ran. peak - first = what the work itself added.

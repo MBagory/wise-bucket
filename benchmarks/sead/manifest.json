@@ -1,0 +1,3386 @@
+{
+ "dataset": "aykutkabaoglu/uav-flight-anomaly-dataset",
+ "seed": 20261216,
+ "flights": [
+  {
+   "id": "2018-09-03/2018-09-03/13_13_56",
+   "file": "ulg_files/2018-09-03/2018-09-03/13_13_56.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2915267,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-07/13_10_36",
+   "file": "ulg_files/2018-09-07/13_10_36.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 4118984,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       122956000,
+       135942000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2022-09-06/14_28_22",
+   "file": "ulg_files/2023-08/2022-09-06/14_28_22.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2169221,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-08/18_03_08",
+   "file": "ulg_files/2018-09-08/18_03_08.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 4444134,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       53028000,
+       57604000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-10-01/08_46_57",
+   "file": "ulg_files/2018-10-01/08_46_57.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 8110732,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-16/08_28_05",
+   "file": "ulg_files/2019-01-16/08_28_05.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 12507798,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       190554000,
+       239124000
+      ],
+      [
+       257730000,
+       321765000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-11/08_07_20",
+   "file": "ulg_files/2018-09-11/08_07_20.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 9321019,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-18/08_44_30",
+   "file": "ulg_files/2019-01-18/08_44_30.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 5265464,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       186012000,
+       232804000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-21/20_24_01",
+   "file": "ulg_files/2018-09-21/20_24_01.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 47366060,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-06/13_41_28",
+   "file": "ulg_files/2018-09-06/13_41_28.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 5423765,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       129819000,
+       221886000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-19/16_16_36",
+   "file": "ulg_files/2018-09-19/16_16_36.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 23635767,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-25/16_38_11",
+   "file": "ulg_files/2019-01-25/16_38_11.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 4237603,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       95634000,
+       183513000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-12/08_26_49",
+   "file": "ulg_files/2019-02-12/08_26_49.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2222560,
+   "ranges": []
+  },
+  {
+   "id": "2018-12-12/07_55_44",
+   "file": "ulg_files/2018-12-12/07_55_44.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 5103607,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       749935000,
+       761356000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-27/07_53_27",
+   "file": "ulg_files/2019-02-27/07_53_27.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 10290129,
+   "ranges": []
+  },
+  {
+   "id": "2018-07-09/19_52_37",
+   "file": "ulg_files/2018-07-09/19_52_37.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 3266699,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       103207810,
+       125376400
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-10-03/18_26_20",
+   "file": "ulg_files/2018-10-03/18_26_20.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 10155159,
+   "ranges": []
+  },
+  {
+   "id": "2019-02-14/08_31_15",
+   "file": "ulg_files/2019-02-14/08_31_15.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 3195306,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       174353000,
+       180301000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2022-10-07/03_44_01",
+   "file": "ulg_files/2022-10-07/03_44_01.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 19150296,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-08/18_01_14",
+   "file": "ulg_files/2018-09-08/18_01_14.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 5423349,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       79519000,
+       89883000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-25/16_32_19",
+   "file": "ulg_files/2019-01-25/16_32_19.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 3282860,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-27/08_08_56",
+   "file": "ulg_files/2018-09-27/08_08_56.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 16192235,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       153728000,
+       161045000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-21/07_49_14",
+   "file": "ulg_files/2019-01-21/07_49_14.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 12300182,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-18/08_26_38",
+   "file": "ulg_files/2019-01-18/08_26_38.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 3162758,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       213247000,
+       236809000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2023-04-14/11_32_12",
+   "file": "ulg_files/2023-08/2023-04-14/11_32_12.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 3892582,
+   "ranges": []
+  },
+  {
+   "id": "2018-11-23/08_40_43",
+   "file": "ulg_files/2018-11-23/08_40_43.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 7721257,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       309418000,
+       324004000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/sess057/log001",
+   "file": "ulg_files/2023-08/sess057/log001.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11086848,
+   "ranges": []
+  },
+  {
+   "id": "2019-02-15/08_29_18",
+   "file": "ulg_files/2019-02-15/08_29_18.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 7701435,
+   "ranges": [
+    [
+     "Actuator Thrust",
+     [
+      [
+       272789000,
+       278740000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-10/07_41_13",
+   "file": "ulg_files/2018-09-10/07_41_13.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 9783428,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-21/19_36_27",
+   "file": "ulg_files/2018-09-21/19_36_27.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 45817783,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       243780000,
+       455612000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-31/17_19_54",
+   "file": "ulg_files/2019-01-31/17_19_54.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 4488328,
+   "ranges": []
+  },
+  {
+   "id": "2018-07-09/19_09_44",
+   "file": "ulg_files/2018-07-09/19_09_44.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2806543,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       39307927,
+       93258331
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-18/07_27_21",
+   "file": "ulg_files/2019-03-18/07_27_21.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 9990035,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-25/07_34_04",
+   "file": "ulg_files/2018-09-25/07_34_04.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 18120598,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       154647000,
+       177748000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-19/08_49_56",
+   "file": "ulg_files/2018-09-19/08_49_56.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 20288709,
+   "ranges": []
+  },
+  {
+   "id": "2019-03-04/08_38_53",
+   "file": "ulg_files/2019-03-04/08_38_53.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 3323002,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       39302000,
+       44100000
+      ],
+      [
+       48333000,
+       51578000
+      ],
+      [
+       59832000,
+       62371000
+      ],
+      [
+       74576000,
+       77892000
+      ],
+      [
+       90873000,
+       93977000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-18/07_19_34",
+   "file": "ulg_files/2019-01-18/07_19_34.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 1150990,
+   "ranges": []
+  },
+  {
+   "id": "2019-04-17/07_56_36",
+   "file": "ulg_files/2019-04-17/07_56_36.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 6144820,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       245110000,
+       247989000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/sess017/log002",
+   "file": "ulg_files/2023-08/sess017/log002.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 9879515,
+   "ranges": []
+  },
+  {
+   "id": "2023-08/2022-09-06/14_15_05",
+   "file": "ulg_files/2023-08/2022-09-06/14_15_05.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 2180661,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       419563000,
+       420867000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2021-10-04/02_07_16",
+   "file": "ulg_files/2023-08/2021-10-04/02_07_16.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 3376477,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-15/18_27_16",
+   "file": "ulg_files/2018-09-15/18_27_16.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 17623491,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       103548000,
+       106671000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-03/2018-09-03/13_31_17",
+   "file": "ulg_files/2018-09-03/2018-09-03/13_31_17.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 4713609,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-07/13_39_11",
+   "file": "ulg_files/2018-09-07/13_39_11.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 4302150,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       132811000,
+       139734000
+      ]
+     ]
+    ],
+    [
+     "Position.X",
+     [
+      [
+       87328000,
+       94412000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-05/07_44_26",
+   "file": "ulg_files/2019-03-05/07_44_26.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2406566,
+   "ranges": []
+  },
+  {
+   "id": "2019-04-17/08_03_14",
+   "file": "ulg_files/2019-04-17/08_03_14.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 5635099,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       204543000,
+       206955000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/sess032/log001",
+   "file": "ulg_files/2023-08/sess032/log001.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 8444631,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-15/18_36_56",
+   "file": "ulg_files/2018-09-15/18_36_56.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 8988590,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       61172000,
+       69598000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-04-03/10_48_51",
+   "file": "ulg_files/2019-04-03/10_48_51.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 6697599,
+   "ranges": []
+  },
+  {
+   "id": "2019-05-28/07_32_34",
+   "file": "ulg_files/2019-05-28/07_32_34.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 5567118,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       199115000,
+       257480000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-05-29/07_30_42",
+   "file": "ulg_files/2019-05-29/07_30_42.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 3162233,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-08/09_05_30",
+   "file": "ulg_files/2019-01-08/09_05_30.ulg",
+   "classes": [
+    "External Position",
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 4684157,
+   "ranges": [
+    [
+     "Actuator Outputs",
+     [
+      [
+       317880000,
+       327556000
+      ]
+     ]
+    ],
+    [
+     "Position.X",
+     [
+      [
+       329341000,
+       352639000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/sess024/log001",
+   "file": "ulg_files/2023-08/sess024/log001.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 8705924,
+   "ranges": []
+  },
+  {
+   "id": "2019-03-04/08_31_08",
+   "file": "ulg_files/2019-03-04/08_31_08.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 3053506,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       34529000,
+       38977000
+      ],
+      [
+       50775000,
+       54836000
+      ],
+      [
+       57608000,
+       60638000
+      ],
+      [
+       82105000,
+       86940000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-11/10_20_38",
+   "file": "ulg_files/2019-02-11/10_20_38.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11526194,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-19/09_05_21",
+   "file": "ulg_files/2018-09-19/09_05_21.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 9189367,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       309173000,
+       311591000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-10/08_10_16",
+   "file": "ulg_files/2018-09-10/08_10_16.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 9847254,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-16/07_21_48",
+   "file": "ulg_files/2019-01-16/07_21_48.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 12015919,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       456594000,
+       535425000
+      ],
+      [
+       571130000,
+       633500000
+      ]
+     ]
+    ],
+    [
+     "Position.Y",
+     [
+      [
+       559306000,
+       573913000
+      ],
+      [
+       410918000,
+       426684000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-07/13_07_23",
+   "file": "ulg_files/2018-09-07/13_07_23.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 3335548,
+   "ranges": []
+  },
+  {
+   "id": "2018-05-30/18_19_18",
+   "file": "ulg_files/2018-05-30/18_19_18.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 38113516,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       1722881903,
+       1727144846
+      ],
+      [
+       1719471529,
+       1740786293
+      ]
+     ]
+    ],
+    [
+     "Position.Y",
+     [
+      [
+       1722881903,
+       1739081106
+      ]
+     ]
+    ],
+    [
+     "Velocity",
+     [
+      [
+       1729702603,
+       1815814275
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-31/17_26_14",
+   "file": "ulg_files/2019-01-31/17_26_14.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 1566166,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-07/08_35_59",
+   "file": "ulg_files/2019-01-07/08_35_59.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 4861480,
+   "ranges": [
+    [
+     "Raw Acceleration",
+     [
+      [
+       194389000,
+       195439000
+      ]
+     ]
+    ],
+    [
+     "Actuator Outputs",
+     [
+      [
+       188380000,
+       195725000
+      ],
+      [
+       196583000,
+       202688000
+      ],
+      [
+       204786000,
+       205836000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2022-06-16/00_29_52",
+   "file": "ulg_files/2023-08/2022-06-16/00_29_52.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 21941678,
+   "ranges": []
+  },
+  {
+   "id": "2018-08-31-09.01/2016-02-11/19_37_50",
+   "file": "ulg_files/2018-08-31-09.01/2016-02-11/19_37_50.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2240534,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       870908486,
+       926814958
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-12/18_46_47",
+   "file": "ulg_files/2018-09-12/18_46_47.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2838527,
+   "ranges": []
+  },
+  {
+   "id": "2018-07-25/sess008/log001",
+   "file": "ulg_files/2018-07-25/sess008/log001.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 249404,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       62135477,
+       82192615
+      ]
+     ]
+    ],
+    [
+     "Position.Y",
+     [
+      [
+       62787739,
+       97520832
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-06-04/18_36_56",
+   "file": "ulg_files/2018-06-04/18_36_56.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 7771441,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-07/13_02_17",
+   "file": "ulg_files/2018-09-07/13_02_17.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2963851,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       47389000,
+       112158000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-01/14_44_02",
+   "file": "ulg_files/2019-01-01/14_44_02.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2375697,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-19/08_02_15",
+   "file": "ulg_files/2018-09-19/08_02_15.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 8863775,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       85869000,
+       86775000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-15/17_01_53",
+   "file": "ulg_files/2018-09-15/17_01_53.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11476163,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-19/07_57_41",
+   "file": "ulg_files/2018-09-19/07_57_41.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 15884225,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       240716000,
+       249968000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-05/10_15_24",
+   "file": "ulg_files/2019-02-05/10_15_24.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11880144,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-08/18_40_19",
+   "file": "ulg_files/2018-09-08/18_40_19.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 6462870,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       91968000,
+       99176000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-10-27/15_57_23",
+   "file": "ulg_files/2018-10-27/15_57_23.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 4173123,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-03/2018-09-03/14_09_02",
+   "file": "ulg_files/2018-09-03/2018-09-03/14_09_02.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 7037428,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       403730000,
+       414956000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/sess051/log003",
+   "file": "ulg_files/2023-08/sess051/log003.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 26665513,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-04/08_52_38",
+   "file": "ulg_files/2019-01-04/08_52_38.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 11649174,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       289090000,
+       292235000
+      ],
+      [
+       288416000,
+       292010000
+      ]
+     ]
+    ],
+    [
+     "Position.Y",
+     [
+      [
+       154988000,
+       188457000
+      ],
+      [
+       210470000,
+       239447000
+      ],
+      [
+       268649000,
+       292459000
+      ],
+      [
+       308857000,
+       340530000
+      ],
+      [
+       309980000,
+       340305000
+      ],
+      [
+       265729000,
+       292235000
+      ],
+      [
+       208673000,
+       239672000
+      ],
+      [
+       167342000,
+       188457000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-13/08_00_31",
+   "file": "ulg_files/2019-02-13/08_00_31.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 5744902,
+   "ranges": []
+  },
+  {
+   "id": "2019-02-13/08_10_10",
+   "file": "ulg_files/2019-02-13/08_10_10.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 6693745,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       276828000,
+       282416000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/sess047/log001",
+   "file": "ulg_files/2023-08/sess047/log001.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 4353291,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-16/07_42_54",
+   "file": "ulg_files/2019-01-16/07_42_54.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 12083801,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       225444000,
+       226852000
+      ]
+     ]
+    ],
+    [
+     "Position.Y",
+     [
+      [
+       129684000,
+       169349000
+      ],
+      [
+       177798000,
+       226852000
+      ],
+      [
+       247741000,
+       286467000
+      ],
+      [
+       298907000,
+       351481000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-07-02/08_01_53",
+   "file": "ulg_files/2019-07-02/08_01_53.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 3588582,
+   "ranges": []
+  },
+  {
+   "id": "2018-12-12/08_24_39",
+   "file": "ulg_files/2018-12-12/08_24_39.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 19038178,
+   "ranges": [
+    [
+     "Actuator Controls",
+     [
+      [
+       591256000,
+       600579000
+      ],
+      [
+       616602000,
+       620098000
+      ],
+      [
+       621991000,
+       627235000
+      ],
+      [
+       629566000,
+       634227000
+      ],
+      [
+       602764000,
+       604803000
+      ]
+     ]
+    ],
+    [
+     "Actuator Outputs",
+     [
+      [
+       576398000,
+       585575000
+      ],
+      [
+       613106000,
+       617330000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-06-05/12_42_00",
+   "file": "ulg_files/2019-06-05/12_42_00.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 10715299,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-07/13_29_47",
+   "file": "ulg_files/2018-09-07/13_29_47.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2406821,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       65641000,
+       70724000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-08-26-29/sess004/log001",
+   "file": "ulg_files/2018-08-26-29/sess004/log001.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 348135,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-07/14_10_59",
+   "file": "ulg_files/2018-09-07/14_10_59.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 3150887,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       92554000,
+       160997000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2021-10-06/00_51_33",
+   "file": "ulg_files/2023-08/2021-10-06/00_51_33.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 4750957,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-30/18_07_38",
+   "file": "ulg_files/2019-01-30/18_07_38.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 3775739,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       84545000,
+       91443000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-18/07_55_26",
+   "file": "ulg_files/2018-09-18/07_55_26.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 25397895,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-07/13_20_12",
+   "file": "ulg_files/2018-09-07/13_20_12.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 1913617,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       49645000,
+       70023000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-05-23/07_24_17",
+   "file": "ulg_files/2019-05-23/07_24_17.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 7872048,
+   "ranges": []
+  },
+  {
+   "id": "2018-11-20/15_29_13",
+   "file": "ulg_files/2018-11-20/15_29_13.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 14025070,
+   "ranges": [
+    [
+     "Magnetometer",
+     [
+      [
+       903957000,
+       905987000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-28/07_43_04",
+   "file": "ulg_files/2019-02-28/07_43_04.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 10045264,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-08/18_37_09",
+   "file": "ulg_files/2018-09-08/18_37_09.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 5584762,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       61501000,
+       73212000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-07-09/19_50_38",
+   "file": "ulg_files/2018-07-09/19_50_38.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 1882729,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-04/09_24_22",
+   "file": "ulg_files/2019-01-04/09_24_22.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 1868889,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       89600000,
+       94070000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-11-05/09_57_44",
+   "file": "ulg_files/2019-11-05/09_57_44.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 1177403,
+   "ranges": []
+  },
+  {
+   "id": "2019-05-21/07_40_35",
+   "file": "ulg_files/2019-05-21/07_40_35.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 5089126,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       303029000,
+       350913000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-18/08_03_03",
+   "file": "ulg_files/2019-03-18/08_03_03.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 4708930,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-10/07_36_58",
+   "file": "ulg_files/2018-09-10/07_36_58.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 3439501,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       85832000,
+       90529000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-08-26-29/sess003/log002",
+   "file": "ulg_files/2018-08-26-29/sess003/log002.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 367772,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-29/17_37_45",
+   "file": "ulg_files/2019-01-29/17_37_45.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 9365544,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       546491000,
+       548555000
+      ],
+      [
+       695681000,
+       697303000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2021-10-06--/12_47_03",
+   "file": "ulg_files/2021-10-06--/12_47_03.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 6635026,
+   "ranges": []
+  },
+  {
+   "id": "2018-07-__/sess006/log001",
+   "file": "ulg_files/2018-07-__/sess006/log001.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 1323401,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       180393562,
+       204748502
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-14/07_55_09",
+   "file": "ulg_files/2018-09-14/07_55_09.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 7731429,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-27/08_20_24",
+   "file": "ulg_files/2018-09-27/08_20_24.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 17445287,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       265240000,
+       275761000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-27/08_01_35",
+   "file": "ulg_files/2018-09-27/08_01_35.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 30282207,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-09/08_32_29",
+   "file": "ulg_files/2019-01-09/08_32_29.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 8265921,
+   "ranges": [
+    [
+     "Actuator Outputs",
+     [
+      [
+       323085000,
+       335030000
+      ],
+      [
+       352302000,
+       358113000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-08-26-29/sess012/log002",
+   "file": "ulg_files/2018-08-26-29/sess012/log002.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 284487,
+   "ranges": []
+  },
+  {
+   "id": "2018-05-26/16_48_10",
+   "file": "ulg_files/2018-05-26/16_48_10.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 6435523,
+   "ranges": [
+    [
+     "Velocity",
+     [
+      [
+       778595432,
+       869927364
+      ]
+     ]
+    ],
+    [
+     "Position.X",
+     [
+      [
+       773752073,
+       784822609
+      ]
+     ]
+    ],
+    [
+     "Position.Y",
+     [
+      [
+       778318668,
+       784407463
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-05/07_50_02",
+   "file": "ulg_files/2019-03-05/07_50_02.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2815337,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-15/07_28_00",
+   "file": "ulg_files/2019-01-15/07_28_00.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 2108930,
+   "ranges": [
+    [
+     "Actuator Outputs",
+     [
+      [
+       427243000,
+       437713000
+      ],
+      [
+       438042000,
+       439027000
+      ],
+      [
+       439191000,
+       440259000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-12/07_33_49",
+   "file": "ulg_files/2019-02-12/07_33_49.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11303974,
+   "ranges": []
+  },
+  {
+   "id": "2018-05-26/16_50_01",
+   "file": "ulg_files/2018-05-26/16_50_01.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 1983808,
+   "ranges": [
+    [
+     "Velocity",
+     [
+      [
+       876323982,
+       906334859
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-07-__/sess014/log003",
+   "file": "ulg_files/2018-07-__/sess014/log003.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 1782042,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-12/18_42_41",
+   "file": "ulg_files/2018-09-12/18_42_41.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2623383,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       67214000,
+       72371000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-07/08_08_23",
+   "file": "ulg_files/2019-01-07/08_08_23.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 12489136,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-03/2016-02-11/19_36_59",
+   "file": "ulg_files/2018-09-03/2016-02-11/19_36_59.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2682325,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       656234705,
+       704526070
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2022-06-16/00_51_19",
+   "file": "ulg_files/2023-08/2022-06-16/00_51_19.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2831973,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-07/13_23_31",
+   "file": "ulg_files/2018-09-07/13_23_31.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 1755556,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       56571000,
+       64647000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2023-05-24/00_20_45",
+   "file": "ulg_files/2023-08/2023-05-24/00_20_45.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 15984898,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-04/09_05_55",
+   "file": "ulg_files/2019-01-04/09_05_55.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 1214918,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       48766000,
+       50365000
+      ]
+     ]
+    ],
+    [
+     "Position.Y",
+     [
+      [
+       53198000,
+       65718000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-04/07_46_06",
+   "file": "ulg_files/2019-03-04/07_46_06.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 9996408,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-04/08_41_03",
+   "file": "ulg_files/2019-01-04/08_41_03.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 7956448,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       233754000,
+       236997000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-15/08_39_35",
+   "file": "ulg_files/2019-02-15/08_39_35.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 13871527,
+   "ranges": []
+  },
+  {
+   "id": "2019-03-07/07_52_21",
+   "file": "ulg_files/2019-03-07/07_52_21.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2664810,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       486838000,
+       493384000
+      ]
+     ]
+    ],
+    [
+     "Position.Y",
+     [
+      [
+       480568000,
+       493164000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-12-19/09_24_29",
+   "file": "ulg_files/2018-12-19/09_24_29.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 14737350,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-15/18_45_33",
+   "file": "ulg_files/2018-09-15/18_45_33.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 9765932,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       216344000,
+       219939000
+      ],
+      [
+       228077000,
+       229230000
+      ],
+      [
+       239743000,
+       241913000
+      ],
+      [
+       244693000,
+       245982000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2022-09-11/02_58_17",
+   "file": "ulg_files/2023-08/2022-09-11/02_58_17.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2563214,
+   "ranges": []
+  },
+  {
+   "id": "2019-02-14/08_56_46",
+   "file": "ulg_files/2019-02-14/08_56_46.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 14519562,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       418838000,
+       451731000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-05/10_30_25",
+   "file": "ulg_files/2019-02-05/10_30_25.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11954179,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-06/14_03_07",
+   "file": "ulg_files/2018-09-06/14_03_07.ulg",
+   "classes": [
+    "Altitude",
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2495191,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       227719000,
+       230247000
+      ]
+     ]
+    ],
+    [
+     "Position.X",
+     [
+      [
+       222469000,
+       270889000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-08-19/sess073/log001",
+   "file": "ulg_files/2018-08-19/sess073/log001.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 243413,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-17/18_40_08",
+   "file": "ulg_files/2018-09-17/18_40_08.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 13738708,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       80210000,
+       82659000
+      ],
+      [
+       92162000,
+       93729000
+      ],
+      [
+       96178000,
+       97942000
+      ],
+      [
+       114988000,
+       115968000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-26/07_24_58",
+   "file": "ulg_files/2019-02-26/07_24_58.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11839690,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-25/07_52_26",
+   "file": "ulg_files/2018-09-25/07_52_26.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 19163166,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       137642000,
+       187124000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/sess002/log001",
+   "file": "ulg_files/2023-08/sess002/log001.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2237483,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-10/07_33_01",
+   "file": "ulg_files/2018-09-10/07_33_01.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 3459664,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       140183000,
+       149058000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2023-04-14/12_28_58",
+   "file": "ulg_files/2023-08/2023-04-14/12_28_58.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 25891137,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-06/14_36_29",
+   "file": "ulg_files/2018-09-06/14_36_29.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 1897589,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       52285000,
+       69819000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-05-16/07_26_53",
+   "file": "ulg_files/2019-05-16/07_26_53.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2079252,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-11/07_31_37",
+   "file": "ulg_files/2018-09-11/07_31_37.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 4424481,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       55739000,
+       56554000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-10-01/08_48_32",
+   "file": "ulg_files/2018-10-01/08_48_32.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11758450,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-10/19_19_16",
+   "file": "ulg_files/2018-09-10/19_19_16.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 6465531,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       93793000,
+       97130000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-05-26/16_45_09",
+   "file": "ulg_files/2018-05-26/16_45_09.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 3693511,
+   "ranges": []
+  },
+  {
+   "id": "2019-03-15/11_14_48",
+   "file": "ulg_files/2019-03-15/11_14_48.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 4589283,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       285859000,
+       290875000
+      ],
+      [
+       313450000,
+       320107000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2022-09-08/01_16_01",
+   "file": "ulg_files/2023-08/2022-09-08/01_16_01.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 23718797,
+   "ranges": []
+  },
+  {
+   "id": "2019-02-26/08_24_30",
+   "file": "ulg_files/2019-02-26/08_24_30.ulg",
+   "classes": [
+    "External Position",
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 2093168,
+   "ranges": [
+    [
+     "Actuator Controls",
+     [
+      [
+       105833000,
+       108917000
+      ],
+      [
+       111915000,
+       113243000
+      ]
+     ]
+    ],
+    [
+     "Position.X",
+     [
+      [
+       106947000,
+       108874000
+      ],
+      [
+       102149000,
+       103862000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-21/07_39_01",
+   "file": "ulg_files/2019-02-21/07_39_01.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11997921,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-04/09_10_41",
+   "file": "ulg_files/2019-01-04/09_10_41.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 9704250,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       284693000,
+       286752000
+      ],
+      [
+       312585000,
+       316890000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-15/17_22_19",
+   "file": "ulg_files/2018-09-15/17_22_19.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 3608705,
+   "ranges": []
+  },
+  {
+   "id": "2018-10-04/07_14_51",
+   "file": "ulg_files/2018-10-04/07_14_51.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 8277441,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       211103000,
+       217674000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-12-19/08_53_47",
+   "file": "ulg_files/2018-12-19/08_53_47.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 5251759,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-18/09_07_45",
+   "file": "ulg_files/2019-01-18/09_07_45.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 3435326,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       105385000,
+       112496000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-18/07_52_56",
+   "file": "ulg_files/2019-02-18/07_52_56.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 13369995,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-06/14_21_27",
+   "file": "ulg_files/2018-09-06/14_21_27.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 1325808,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       94191000,
+       102791000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-12/18_38_27",
+   "file": "ulg_files/2018-09-12/18_38_27.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 8048409,
+   "ranges": []
+  },
+  {
+   "id": "2018-11-28/07_56_05",
+   "file": "ulg_files/2018-11-28/07_56_05.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 21435644,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       205849000,
+       208652000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-29/17_48_31",
+   "file": "ulg_files/2019-01-29/17_48_31.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11583977,
+   "ranges": []
+  },
+  {
+   "id": "2018-12-19/08_51_09",
+   "file": "ulg_files/2018-12-19/08_51_09.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 3209413,
+   "ranges": [
+    [
+     "Actuator Controls",
+     [
+      [
+       200846000,
+       201739000
+      ]
+     ]
+    ],
+    [
+     "Position.X",
+     [
+      [
+       200846000,
+       204193000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-04/07_34_50",
+   "file": "ulg_files/2019-03-04/07_34_50.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 5812103,
+   "ranges": []
+  },
+  {
+   "id": "2018-12-20/07_25_57",
+   "file": "ulg_files/2018-12-20/07_25_57.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 4914692,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       124012000,
+       126909000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-08/08_56_03",
+   "file": "ulg_files/2019-01-08/08_56_03.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 12170526,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-06/14_18_57",
+   "file": "ulg_files/2018-09-06/14_18_57.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 1432103,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       78588000,
+       86320000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-31/17_42_41",
+   "file": "ulg_files/2019-01-31/17_42_41.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 1673891,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-03/2018-09-03/14_14_46",
+   "file": "ulg_files/2018-09-03/2018-09-03/14_14_46.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2259340,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       60467000,
+       66842000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-10/07_47_58",
+   "file": "ulg_files/2018-09-10/07_47_58.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 9616317,
+   "ranges": []
+  },
+  {
+   "id": "2019-03-04/08_07_05",
+   "file": "ulg_files/2019-03-04/08_07_05.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 4615333,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       187631000,
+       189891000
+      ],
+      [
+       200798000,
+       203451000
+      ],
+      [
+       225854000,
+       229588000
+      ],
+      [
+       233813000,
+       235582000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-12-18/07_52_04",
+   "file": "ulg_files/2018-12-18/07_52_04.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 16050312,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-08/18_07_55",
+   "file": "ulg_files/2018-09-08/18_07_55.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 11325435,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       187152000,
+       210131000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-14/07_48_57",
+   "file": "ulg_files/2019-02-14/07_48_57.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 15181809,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-07/12_59_34",
+   "file": "ulg_files/2018-09-07/12_59_34.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 2744905,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       60842000,
+       99382000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-22/07_33_37",
+   "file": "ulg_files/2019-01-22/07_33_37.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 12180351,
+   "ranges": []
+  },
+  {
+   "id": "2018-12-28/08_13_51",
+   "file": "ulg_files/2018-12-28/08_13_51.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 23850016,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       79738000,
+       92767000
+      ],
+      [
+       156497000,
+       167956000
+      ],
+      [
+       186165000,
+       193071000
+      ],
+      [
+       196054000,
+       199664000
+      ],
+      [
+       206885000,
+       212379000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-15/10_58_58",
+   "file": "ulg_files/2019-03-15/10_58_58.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 9431618,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-17/07_58_08",
+   "file": "ulg_files/2018-09-17/07_58_08.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 13088706,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       117508000,
+       128468000
+      ],
+      [
+       180018000,
+       184197000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-14/07_52_46",
+   "file": "ulg_files/2018-09-14/07_52_46.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 5484759,
+   "ranges": []
+  },
+  {
+   "id": "2018-12-12/08_33_25",
+   "file": "ulg_files/2018-12-12/08_33_25.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 14681246,
+   "ranges": [
+    [
+     "Actuator Outputs",
+     [
+      [
+       262047000,
+       334427000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-31/18_04_39",
+   "file": "ulg_files/2019-01-31/18_04_39.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 12263103,
+   "ranges": []
+  },
+  {
+   "id": "2019-05-21/07_54_18",
+   "file": "ulg_files/2019-05-21/07_54_18.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 7760690,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       180560000,
+       224721000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-22/07_31_15",
+   "file": "ulg_files/2019-03-22/07_31_15.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 1745862,
+   "ranges": []
+  },
+  {
+   "id": "2019-02-15/09_15_54",
+   "file": "ulg_files/2019-02-15/09_15_54.ulg",
+   "classes": [
+    "Altitude"
+   ],
+   "normal": false,
+   "bytes": 2452541,
+   "ranges": [
+    [
+     "Position.Z",
+     [
+      [
+       226171000,
+       239186000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2023-08/2021-10-05/15_10_10",
+   "file": "ulg_files/2023-08/2021-10-05/15_10_10.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 11617895,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-15/18_21_12",
+   "file": "ulg_files/2018-09-15/18_21_12.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 14499813,
+   "ranges": [
+    [
+     "Position.X",
+     [
+      [
+       130514000,
+       139399000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-31/17_56_00",
+   "file": "ulg_files/2019-01-31/17_56_00.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 12068448,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-25/17_29_58",
+   "file": "ulg_files/2019-01-25/17_29_58.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 7708302,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       261470000,
+       273768000
+      ],
+      [
+       331418000,
+       341104000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2022-08-07/log_11_2022-8-7-20-58-34_v1.13_offboard",
+   "file": "ulg_files/2022-08-07/log_11_2022-8-7-20-58-34_v1.13_offboard.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 7213628,
+   "ranges": []
+  },
+  {
+   "id": "2018-06-04/19_00_07",
+   "file": "ulg_files/2018-06-04/19_00_07.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 3658061,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       148541166,
+       153813436
+      ],
+      [
+       159378609,
+       160843128
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-19/07_53_55",
+   "file": "ulg_files/2019-03-19/07_53_55.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 1334004,
+   "ranges": []
+  },
+  {
+   "id": "2018-09-10/19_07_23",
+   "file": "ulg_files/2018-09-10/19_07_23.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 18274666,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       418645000,
+       428269000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-01-30/17_35_02",
+   "file": "ulg_files/2019-01-30/17_35_02.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 12218956,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-18/08_58_39",
+   "file": "ulg_files/2019-01-18/08_58_39.ulg",
+   "classes": [
+    "Global Position"
+   ],
+   "normal": false,
+   "bytes": 12470148,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       113074000,
+       163526000
+      ],
+      [
+       291949000,
+       338056000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-02-22/07_43_56",
+   "file": "ulg_files/2019-02-22/07_43_56.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 10488387,
+   "ranges": []
+  },
+  {
+   "id": "2019-02-13/07_45_23",
+   "file": "ulg_files/2019-02-13/07_45_23.ulg",
+   "classes": [
+    "External Position"
+   ],
+   "normal": false,
+   "bytes": 11738576,
+   "ranges": [
+    [
+     "Position.Y",
+     [
+      [
+       141087000,
+       149540000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2018-09-17/07_34_37",
+   "file": "ulg_files/2018-09-17/07_34_37.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 31199536,
+   "ranges": []
+  },
+  {
+   "id": "2019-01-08/08_30_41",
+   "file": "ulg_files/2019-01-08/08_30_41.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 7105254,
+   "ranges": [
+    [
+     "Actuator Outputs",
+     [
+      [
+       244708000,
+       251968000
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "2019-03-05/07_29_30",
+   "file": "ulg_files/2019-03-05/07_29_30.ulg",
+   "classes": [
+    "Normal"
+   ],
+   "normal": true,
+   "bytes": 2373921,
+   "ranges": []
+  },
+  {
+   "id": "2019-02-26/08_17_55",
+   "file": "ulg_files/2019-02-26/08_17_55.ulg",
+   "classes": [
+    "Mechanical"
+   ],
+   "normal": false,
+   "bytes": 8413147,
+   "ranges": [
+    [
+     "Actuator Controls",
+     [
+      [
+       222385000,
+       228578000
+      ],
+      [
+       240275000,
+       246811000
+      ],
+      [
+       251112000,
+       256960000
+      ]
+     ]
+    ]
+   ]
+  }
+ ]
+}
