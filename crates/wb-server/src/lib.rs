@@ -18,8 +18,22 @@ use wb_core::Result;
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-#[tokio::main]
-pub async fn main() -> ExitCode {
+pub fn main() -> ExitCode {
+    let runtime = match tokio::runtime::Runtime::new() {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("wisebucket: cannot start the async runtime: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let code = runtime.block_on(main_async());
+    // A query stopped by its timeout may still be planning on a thread of its own, and
+    // would only stop at its next await: exit without waiting for it.
+    runtime.shutdown_background();
+    code
+}
+
+async fn main_async() -> ExitCode {
     let cli = Cli::parse();
     let serving = matches!(cli.command, None | Some(Command::Serve));
     if !serving {
