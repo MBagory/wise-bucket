@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **Queries over many recordings are fast again:** `stream()` over a thousand recordings took minutes to plan (1,252 PX4 flights: 44 s to over 2 minutes, growing with the square of the count), even with a `WHERE recording` filter. Its recordings now form one union instead of one nested level each: the same query takes under 2 seconds.
+- **The 30 s query limit is kept:** a query that was still being planned when its 30 seconds ran out kept going, and was only reported as stopped when planning ended. The `sql` and `rerun` tools and commands now answer at 30 seconds.
+
 ## [0.4.0] - 2026-12-08
 
 Wise Bucket 0.4.0 reads ROS 1 bags, and finds the phases of a flight with their metrics already computed:
