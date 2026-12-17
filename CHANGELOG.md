@@ -5,9 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-17
+
 ### Fixed
 
-- **Queries over many recordings are fast again:** `stream()` over a thousand recordings took minutes to plan (1,252 PX4 flights: 44 s to over 2 minutes, growing with the square of the count), even with a `WHERE recording` filter. Its recordings now form one union instead of one nested level each: the same query takes under 2 seconds.
+- **Queries over many recordings are fast:** `stream()` over a thousand recordings took minutes to plan (1,252 PX4 flights: 44 s to over 2 minutes, growing with the square of the count), even with a `WHERE recording` filter. Its recordings now form one union instead of one nested level each: the same query takes under 2 seconds.
 - **The 30 s query limit is kept:** a query that was still being planned when its 30 seconds ran out kept going, and was only reported as stopped when planning ended. The `sql` and `rerun` tools and commands now answer at 30 seconds.
 
 ## [0.4.0] - 2026-12-08
@@ -120,7 +122,8 @@ Wise Bucket 0.2.0 reads the logs of vehicles, test benches, drones and boats:
 - Documentation as plain Markdown: the README with Wise Bucket's principles, the user guide (with compatible [viewers](https://github.com/MBagory/wise-bucket/blob/main/docs/guide.md#viewers)), troubleshooting and FAQ, generated references (CLI, configuration, errors, tables), [decision records](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/README.md) with the list of possible features that replaces a roadmap, and privacy notes in `SECURITY.md`.
 - Tests: acceptance tests drive the real binary through a real MCP client; format tests check exact values on generated fixtures; per-format sample tests (`cargo test -p wisebucket --test samples -- --ignored`) run in a dedicated CI job per format.
 
-[Unreleased]: https://github.com/MBagory/wise-bucket/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/MBagory/wise-bucket/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/MBagory/wise-bucket/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/MBagory/wise-bucket/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/MBagory/wise-bucket/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/MBagory/wise-bucket/compare/v0.2.0...v0.2.1
