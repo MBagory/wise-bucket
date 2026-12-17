@@ -8,6 +8,8 @@ use std::time::Duration;
 
 use datafusion::arrow::array::{Float64Array, RecordBatch};
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
+use datafusion::logical_expr::LogicalPlan;
 use serde_json::{Value, json};
 use wb_core::ErrorKind;
 use wb_core::config::Origin;
@@ -824,6 +826,63 @@ async fn every_format_is_extracted_and_queryable() {
         md.row_group(0).column(t).statistics().is_some(),
         "no statistics on t"
     );
+}
+
+/// A stream in many recordings is one flat union: nested one level per recording, the
+/// optimizer took minutes over a thousand of them.
+#[tokio::test(flavor = "multi_thread")]
+async fn stream_over_many_recordings() {
+    const N: usize = 300;
+    let dir = tempfile::tempdir().unwrap();
+    let bags = dir.path().join("bags");
+    std::fs::create_dir_all(&bags).unwrap();
+    for i in 0..N {
+        // Integers in some recordings, decimals in others: compared as Float64.
+        let v = if i % 2 == 0 { "1" } else { "1.5" };
+        std::fs::write(
+            bags.join(format!("log{i:03}.csv")),
+            format!("time_s;v\n0;{v}\n1;{v}\n"),
+        )
+        .unwrap();
+    }
+    let f = Fixture {
+        root: Root {
+            name: "bags".into(),
+            path: dunce_like(&bags),
+            include: vec![],
+            exclude: vec![],
+            origin: Origin::Default,
+        },
+        store: Store::new(&dir.path().join("state")),
+        bags,
+        _dir: dir,
+    };
+    ingest_all(&f).await;
+    let plan = sql::dataframe(&f.store, "SELECT * FROM stream('table')")
+        .await
+        .unwrap()
+        .into_unoptimized_plan();
+    let mut widest = 0;
+    plan.apply(|p| {
+        if let LogicalPlan::Union(u) = p {
+            widest = widest.max(u.inputs.len());
+        }
+        Ok(TreeNodeRecursion::Continue)
+    })
+    .unwrap();
+    assert_eq!(widest, N, "{}", plan.display_indent());
+    let r = one(
+        &f,
+        "SELECT count(*) AS n, sum(v) AS total, count(DISTINCT recording) AS recs FROM stream('table')",
+    )
+    .await;
+    assert_eq!(r, json!({"n": 2 * N, "total": 2.5 * N as f64, "recs": N}));
+    let r = one(
+        &f,
+        "SELECT count(*) AS n FROM stream('table') WHERE recording IN ('bags:log007.csv', 'bags:log100.csv')",
+    )
+    .await;
+    assert_eq!(r, json!({"n": 4}));
 }
 
 #[tokio::test(flavor = "multi_thread")]

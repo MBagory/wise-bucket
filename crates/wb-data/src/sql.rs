@@ -20,11 +20,11 @@ use datafusion::datasource::MemTable;
 use datafusion::execution::disk_manager::{DiskManagerBuilder, DiskManagerMode};
 use datafusion::execution::runtime_env::RuntimeEnvBuilder;
 use datafusion::functions::core::expr_fn::get_field;
-use datafusion::logical_expr::{Expr, cast, ident, lit};
+use datafusion::logical_expr::{Expr, LogicalPlan, Union, cast, ident, lit};
 use datafusion::prelude::{
     DataFrame, ParquetReadOptions, SQLOptions, SessionConfig, SessionContext,
 };
-use futures::StreamExt;
+use futures::{StreamExt, TryStreamExt};
 use serde::Serialize;
 use wb_core::error::{ErrorKind, Result, WbError, err};
 
@@ -41,6 +41,8 @@ pub const MAX_BYTES: usize = 60_000;
 const MAX_CELL: usize = 1000;
 /// Longest a query may run.
 pub const TIMEOUT: Duration = Duration::from_secs(30);
+/// Parquet footers `stream()` reads at the same time while planning.
+const FOOTERS_AT_ONCE: usize = 16;
 /// Memory a query may use (no spilling to disk).
 const MEMORY: usize = 1 << 30;
 
@@ -71,8 +73,9 @@ enum Cut {
 /// Runs one read-only query over the store, returning at most `limit` rows and
 /// [`MAX_BYTES`] of them.
 pub async fn query(store: &Store, sql: &str, limit: Option<usize>) -> Result<QueryResult> {
-    let run = async {
-        let mut df = dataframe(store, sql).await?;
+    let (store, sql) = (store.clone(), sql.to_string());
+    let run = async move {
+        let mut df = dataframe(&store, &sql).await?;
         if let Some(n) = limit {
             // One more row tells whether more exist.
             df = df.limit(0, Some(n + 1)).map_err(query_err)?;
@@ -104,13 +107,7 @@ pub async fn query(store: &Store, sql: &str, limit: Option<usize>) -> Result<Que
         }
         Ok::<_, WbError>((columns, types, rows, None))
     };
-    let (columns, types, rows, cut) =
-        tokio::time::timeout(TIMEOUT, run).await.map_err(|_| {
-            query_err(format!(
-                "the query ran for more than {} s and was stopped",
-                TIMEOUT.as_secs()
-            ))
-        })??;
+    let (columns, types, rows, cut) = within_timeout(run).await?;
     let hint = cut.map(|cut| {
         // The next rows start after the last `t` returned, when the result has one,
         // unless the last rows share it: `t > last` would skip the rest of them.
@@ -153,6 +150,37 @@ pub async fn query(store: &Store, sql: &str, limit: Option<usize>) -> Result<Que
         truncated: hint.is_some(),
         hint,
     })
+}
+
+/// Runs `work` (planning included) for at most [`TIMEOUT`].
+///
+/// The work runs as a task of its own: planning a query is synchronous (`stream()` reads
+/// Parquet footers, the optimizer rewrites the plan) and never yields, so a timer polled
+/// in the same task only fired once it was over. Here the timer runs elsewhere, the
+/// error comes on time, and the task is dropped at its next await.
+pub async fn within_timeout<T: Send + 'static>(
+    work: impl Future<Output = Result<T>> + Send + 'static,
+) -> Result<T> {
+    within(TIMEOUT, work).await
+}
+
+async fn within<T: Send + 'static>(
+    limit: Duration,
+    work: impl Future<Output = Result<T>> + Send + 'static,
+) -> Result<T> {
+    let mut task = tokio::spawn(work);
+    match tokio::time::timeout(limit, &mut task).await {
+        Ok(Ok(result)) => result,
+        Ok(Err(e)) if e.is_panic() => std::panic::resume_unwind(e.into_panic()),
+        Ok(Err(e)) => Err(query_err(e)),
+        Err(_) => {
+            task.abort();
+            Err(query_err(format!(
+                "the query ran for more than {} s and was stopped",
+                limit.as_secs()
+            )))
+        }
+    }
 }
 
 /// Plans one read-only query over the store, in a locked-down session.
@@ -617,14 +645,26 @@ async fn union_of(
     let ctx = SessionContext::new();
     let mut parts = Vec::new();
     let mut columns: Vec<FlatColumn> = Vec::new();
-    for (rec, path) in members {
-        // Each file as a table of its own name: DataFusion compares scans by name, not by
-        // source, so two streams read as `?table?` made one query's subqueries the same scan.
-        let file = path.to_string_lossy().to_string();
-        let table = TableReference::bare(file.clone());
-        ctx.register_parquet(table.clone(), &file, ParquetReadOptions::default())
-            .await?;
-        let df = ctx.table(table).await?;
+    // The footers are read a few at a time: one after the other, a thousand of them took
+    // seconds.
+    let tables: Vec<(String, DataFrame)> = futures::stream::iter(members)
+        .map(|(rec, path)| {
+            let ctx = &ctx;
+            async move {
+                // Each file as a table of its own name: DataFusion compares scans by name, not
+                // by source, so two streams read as `?table?` made one query's subqueries the
+                // same scan.
+                let file = path.to_string_lossy().to_string();
+                let table = TableReference::bare(file.clone());
+                ctx.register_parquet(table.clone(), &file, ParquetReadOptions::default())
+                    .await?;
+                Ok::<_, datafusion::error::DataFusionError>((rec, ctx.table(table).await?))
+            }
+        })
+        .buffered(FOOTERS_AT_ONCE)
+        .try_collect()
+        .await?;
+    for (rec, df) in tables {
         let own = flat_columns(df.schema().as_arrow());
         for c in &own {
             match columns.iter_mut().find(|x| x.name == c.name) {
@@ -651,7 +691,7 @@ async fn union_of(
         }
         parts.push((rec, df, own));
     }
-    let mut union: Option<DataFrame> = None;
+    let mut inputs = Vec::with_capacity(parts.len());
     for (rec, df, own) in parts {
         let mut exprs = vec![lit(rec).alias("recording")];
         for c in &columns {
@@ -671,18 +711,39 @@ async fn union_of(
             };
             exprs.push(e.alias(&c.name));
         }
-        let part = df.select(exprs)?;
-        union = Some(match union {
-            None => part,
-            Some(u) => u.union(part)?,
-        });
+        inputs.push(Arc::new(df.select(exprs)?.into_unoptimized_plan()));
     }
-    Ok(union.expect("at least one member").into_view())
+    // One flat union of every member: chaining `DataFrame::union` nests them one level per
+    // recording, and the optimizer then flattens them again at every level, which took
+    // minutes over a thousand recordings.
+    let plan = match inputs.len() {
+        1 => Arc::unwrap_or_clone(inputs.pop().expect("one member")),
+        _ => LogicalPlan::Union(Union::try_new_with_loose_types(inputs)?),
+    };
+    Ok(DataFrame::new(ctx.state(), plan).into_view())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::like;
+    use super::{like, within};
+    use std::time::{Duration, Instant};
+
+    /// Planning never yields: the timeout must fire anyway, on time.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn timeout_stops_work_that_never_yields() {
+        let start = Instant::now();
+        let r = within(Duration::from_millis(200), async {
+            std::thread::sleep(Duration::from_secs(3));
+            Ok(())
+        })
+        .await;
+        assert!(r.unwrap_err().to_string().contains("was stopped"));
+        assert!(
+            start.elapsed() < Duration::from_secs(2),
+            "{:?}",
+            start.elapsed()
+        );
+    }
 
     #[test]
     fn like_patterns() {

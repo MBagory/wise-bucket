@@ -51,15 +51,17 @@ pub async fn send(store: &Store, query: &str, entity: Option<&str>, url: &str) -
         .recording_id(RECORDING)
         .connect_grpc_opts(url)
         .map_err(|e| unreachable(&e))?;
-    let df = sql::dataframe(store, query).await?;
-    let mut sent = tokio::time::timeout(sql::TIMEOUT, send_rows(&rec, df, entity))
-        .await
-        .map_err(|_| {
-            query_err(format!(
-                "the query ran for more than {} s and was stopped",
-                sql::TIMEOUT.as_secs()
-            ))
-        })??;
+    let (store, query, entity, stream) = (
+        store.clone(),
+        query.to_string(),
+        entity.map(str::to_string),
+        rec.clone(),
+    );
+    let mut sent = sql::within_timeout(async move {
+        let df = sql::dataframe(&store, &query).await?;
+        send_rows(&stream, df, entity.as_deref()).await
+    })
+    .await?;
     tokio::task::spawn_blocking(move || rec.flush_with_timeout(sql::TIMEOUT))
         .await
         .map_err(|e| err(ErrorKind::Internal, e.to_string()))?
