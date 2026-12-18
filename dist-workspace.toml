@@ -24,6 +24,10 @@ unix-archive = ".tar.gz"
 # Dry run: build the release artifacts on pull requests, without publishing
 pr-run-mode = "upload"
 cache-builds = false
+# Releases start from a workflow_dispatch with the tag as input (tag-release.yml
+# dispatches it when a release or hotfix pull request merges into main); the
+# host job creates the tag. A pushed tag no longer starts a release.
+dispatch-releases = true
 
 # Archives hold `wisebucket` only; the installer links `wbk` to it (ADR 0028)
 [dist.binaries]

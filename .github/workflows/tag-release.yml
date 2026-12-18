@@ -1,0 +1,88 @@
+# Tags a release and starts the `release` workflow when a release or hotfix
+# pull request merges into main (ADR 0043). The tag is vX.Y.Z, X.Y.Z being the
+# version in the root Cargo.toml, on the merge commit.
+#
+# A tag pushed with GITHUB_TOKEN starts no workflow, so this workflow
+# dispatches `release` itself (dist's `dispatch-releases`); workflow_dispatch is
+# an event GITHUB_TOKEN may trigger. Run it by hand on main to release main's
+# head, or to retry after a failure: an existing tag on the same commit is kept,
+# and a tag that already has a GitHub release is left alone.
+name: Tag release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.merged &&
+       (startsWith(github.event.pull_request.head.ref, 'release/') ||
+        startsWith(github.event.pull_request.head.ref, 'hotfix/')))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      COMMIT: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [ -z "$version" ]; then
+            echo "::error::No version under [workspace.package] in Cargo.toml"; exit 1
+          fi
+          # release/X.Y.Z and hotfix/X.Y.Z must carry the version they name
+          branch_version=${HEAD_REF#*/}
+          if [ -n "$HEAD_REF" ] && [ "$branch_version" != "$version" ]; then
+            echo "::error::Branch $HEAD_REF but Cargo.toml says $version"; exit 1
+          fi
+          grep -q "^## \[$version\]" CHANGELOG.md || {
+            echo "::error::CHANGELOG.md has no ## [$version] section"; exit 1
+          }
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Create the tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          existing=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
+          [ -n "$existing" ] || existing=$(git ls-remote origin "refs/tags/$TAG" | cut -f1)
+          if [ -n "$existing" ]; then
+            if [ "$existing" != "$COMMIT" ]; then
+              echo "::error::$TAG already exists on $existing, not on $COMMIT"; exit 1
+            fi
+            echo "$TAG already on $COMMIT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Wise Bucket $VERSION" "$COMMIT"
+          git push origin "refs/tags/$TAG"
+
+      - name: Start the release workflow
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$TAG already has a GitHub release"; exit 0
+          fi
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG" -f tag="$TAG"
+          echo "Release workflow started for $TAG: https://github.com/$GITHUB_REPOSITORY/actions/workflows/release.yml" >> "$GITHUB_STEP_SUMMARY"
