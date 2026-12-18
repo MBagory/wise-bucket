@@ -5,7 +5,9 @@ subscription, copies the results back, and deletes the instance, its throwaway k
 pair and security group (also on error or Ctrl-C). Nothing is public.
 
 Once:
-- AWS CLI v2, configured: `aws configure` (access key, region).
+- AWS CLI v2 and a dedicated IAM user with only the rights in `iam-policy.json`
+  (EC2 instances, key pairs, security groups, and reading the public Ubuntu image ID):
+  `aws configure --profile wb-bench`, then `export AWS_PROFILE=wb-bench` before each run.
 - `claude setup-token` on your Mac: prints a long-lived token for your subscription.
 
 Each run:
