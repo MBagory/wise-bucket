@@ -59,8 +59,15 @@ done
 # 4. Wait for the end, showing the last log line every minute.
 while true; do
   sleep 60
-  if "${SSH[@]}" "ubuntu@$IP" "test -f bench-results.tar.gz" 2> /dev/null; then break; fi
-  if ! "${SSH[@]}" "ubuntu@$IP" "pgrep -f 'bash run.sh' > /dev/null" 2> /dev/null; then
+  # One call: 0 = results ready, 1 = still running, 2 = run.sh gone; 255 = SSH itself
+  # failed (network down, e.g. just after the Mac wakes up): just try again later.
+  set +e
+  "${SSH[@]}" "ubuntu@$IP" "test -f bench-results.tar.gz && exit 0; pgrep -f 'bash run.sh' > /dev/null && exit 1; exit 2" 2> /dev/null
+  st=$?
+  set -e
+  if [ "$st" = 0 ]; then break; fi
+  if [ "$st" = 255 ]; then echo "$(date +%H:%M) (VM not reachable, retrying)"; continue; fi
+  if [ "$st" = 2 ]; then
     echo "run.sh stopped without results. Last lines:"; "${SSH[@]}" "ubuntu@$IP" "tail -20 run.out" || true
     scp -q -i "$KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "ubuntu@$IP:run.out" "${OUT%.tar.gz}.log" || true
     exit 1
