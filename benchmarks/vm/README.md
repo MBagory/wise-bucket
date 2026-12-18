@@ -1,21 +1,26 @@
 # Benchmarks on a short-lived AWS VM
 
-Runs a benchmark on a fresh EC2 instance with your Claude subscription, then you
-copy one tarball back and delete the instance. Nothing is public.
+One command on your Mac starts an EC2 instance, runs the benchmark with your Claude
+subscription, copies the results back, and deletes the instance, its throwaway key
+pair and security group (also on error or Ctrl-C). Nothing is public.
 
-1. On your Mac, once: `claude setup-token` (prints a long-lived token for your
-   subscription; revoke it later from your Claude account settings).
-2. Launch an instance: Ubuntu 24.04, **m7i.xlarge** (4 vCPU, 16 GB), **60 GB gp3** disk,
-   SSH from your IP only.
-3. SSH in, then:
-   ```
-   export CLAUDE_CODE_OAUTH_TOKEN=<token>
-   export BENCH_MODEL=claude-opus-5-5          # optional
-   curl -fsSLO https://raw.githubusercontent.com/MBagory/wise-bucket/claude/ros-benchmark/benchmarks/vm/run.sh
-   nohup bash run.sh > /dev/null 2>&1 &        # survives a dropped SSH session; log in ~/bench/run.log
-   ```
-4. When `~/bench/run.log` ends with `Done`, copy `~/bench-results.tar.gz` back
-   (`scp ubuntu@<ip>:bench-results.tar.gz .`) and terminate the instance.
+Once:
+- AWS CLI v2, configured: `aws configure` (access key, region).
+- `claude setup-token` on your Mac: prints a long-lived token for your subscription.
 
-`out/env.txt` in the tarball records the instance type, CPU, RAM, OS, and the
-Wise Bucket, benchmark-script and Claude Code versions.
+Each run:
+```
+export CLAUDE_CODE_OAUTH_TOKEN=<token>
+export BENCH_MODEL=claude-opus-5-5             # optional; also BENCH_N, REPS, INSTANCE_TYPE…
+benchmarks/vm/launch.sh
+```
+It prints the last log line every minute and ends with `Results: ./wb-bench-<date>.tar.gz`.
+Keep the Mac awake while it runs (`caffeinate -i benchmarks/vm/launch.sh`). If the Mac
+sleeps or the script is killed, the instance still powers itself off and is terminated
+after `MAX_HOURS` (10 by default); the key pair and security group then stay behind
+(named `wb-bench-…`, delete them in the EC2 console).
+
+Defaults: Ubuntu 24.04, m7i.xlarge (4 vCPU, 16 GB), 60 GB gp3. `out/env.txt` in the
+tarball records the instance type, CPU, RAM, OS and every version used.
+
+`run.sh` is what runs on the instance; it also works by hand on any fresh Ubuntu VM.

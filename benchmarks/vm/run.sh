@@ -10,12 +10,12 @@
 # Env (all optional):
 #   BENCH       sead (default)              which benchmark to run
 #   BENCH_REF   claude/ros-benchmark        git ref of the benchmark scripts
-#   WB_REF      develop                     git ref of Wise Bucket to build
+#   WB_REF      main                        git ref of Wise Bucket to build (main has the 0.4.1 fix)
 #   CLAUDE_VERSION  (latest)                Claude Code version to install
 #   BENCH_MODEL, BENCH_N, BENCH_TOOLS, REPS (default 2)   passed to the benchmark
 set -euo pipefail
 : "${CLAUDE_CODE_OAUTH_TOKEN:?export CLAUDE_CODE_OAUTH_TOKEN first (claude setup-token)}"
-BENCH="${BENCH:-sead}" BENCH_REF="${BENCH_REF:-claude/ros-benchmark}" WB_REF="${WB_REF:-develop}" REPS="${REPS:-2}"
+BENCH="${BENCH:-sead}" BENCH_REF="${BENCH_REF:-claude/ros-benchmark}" WB_REF="${WB_REF:-main}" REPS="${REPS:-2}"
 REPO=https://github.com/MBagory/wise-bucket
 W="$HOME/bench"; mkdir -p "$W"; cd "$W"
 exec > >(tee -a "$W/run.log") 2>&1
