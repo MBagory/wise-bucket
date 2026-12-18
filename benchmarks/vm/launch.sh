@@ -62,7 +62,7 @@ while true; do
   # One call: 0 = results ready, 1 = still running, 2 = run.sh gone; 255 = SSH itself
   # failed (network down, e.g. just after the Mac wakes up): just try again later.
   set +e
-  "${SSH[@]}" "ubuntu@$IP" "test -f bench-results.tar.gz && exit 0; pgrep -f 'bash run.sh' > /dev/null && exit 1; exit 2" 2> /dev/null
+  "${SSH[@]}" "ubuntu@$IP" "test -f bench-results.tar.gz && exit 0; pgrep -f '[b]ash run.sh' > /dev/null && exit 1; exit 2" 2> /dev/null
   st=$?
   set -e
   if [ "$st" = 0 ]; then break; fi
