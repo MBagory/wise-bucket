@@ -48,6 +48,9 @@ cat > configs/bagel.json <<JSON
 {"mcpServers":{"bagel":{"command":"$WORK/tools/bagel/bin/bagel-mcp","args":["--transport","stdio"],"env":{"CACHE_DIRECTORY":"$WORK/bagel-cache"}}}}
 JSON
 
+# The flights are read-only for the runs: no agent can leave notes or scripts beside them.
+chmod -R a-w "$WORK/flights"
+
 # 5. The runs: 3 fleet sizes x 3 tools x REPS. Long answers allowed: up to 150 turns, 1 h each.
 OUT="${BENCH_OUT:-results/agents.jsonl}"
 BENCH_MAX_TURNS="${BENCH_MAX_TURNS:-150}" BENCH_TIMEOUT_S="${BENCH_TIMEOUT_S:-3600}" \

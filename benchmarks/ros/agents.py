@@ -57,7 +57,9 @@ TOOLS = {
 
 def run_one(tool, q, prompt, configs, alone_python):
     cfg, allowed = TOOLS[tool]
-    with tempfile.TemporaryDirectory() as cwd:
+    # Every run starts blank: a new working dir and a new Claude Code config dir, so no
+    # memory, session history, settings or files from an earlier run can carry over.
+    with tempfile.TemporaryDirectory() as cwd, tempfile.TemporaryDirectory() as config_dir:
         cmd = ["claude", "-p", prompt, "--model", MODEL, "--max-turns", MAX_TURNS,
                "--output-format", "stream-json", "--verbose", "--allowedTools", allowed,
                "--strict-mcp-config"]
@@ -69,7 +71,8 @@ def run_one(tool, q, prompt, configs, alone_python):
             prompt_env = {"PATH": f"{pathlib.Path(alone_python).parent}:{os.environ['PATH']}"}
         # Claude Code gives an MCP server 30 s to start by default. Python servers can
         # take longer on a cold Mac, so allow 2 min: a slow start is timed, not a failure.
-        env = {"MCP_TIMEOUT": "120000", **os.environ, **(prompt_env if not cfg else {})}
+        env = {"MCP_TIMEOUT": "120000", **os.environ, **(prompt_env if not cfg else {}),
+               "CLAUDE_CONFIG_DIR": config_dir}
         t0 = time.monotonic()
         try:
             p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env, timeout=TIMEOUT_S)
