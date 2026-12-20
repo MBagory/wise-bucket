@@ -6,7 +6,7 @@ Needs `claude` on PATH, signed in. Each run uses a fresh empty working directory
 only the MCP server under test (--strict-mcp-config), and only its tools; the
 "agent alone" run gets Bash, Read and Write and a Python with rosbags instead.
 """
-import json, os, pathlib, subprocess, sys, tempfile, time
+import json, os, pathlib, re, subprocess, sys, tempfile, time
 
 MODEL = os.environ.get("BENCH_MODEL", "sonnet")
 MAX_TURNS = os.environ.get("BENCH_MAX_TURNS", "60")
@@ -122,13 +122,13 @@ def run_one(tool, q, prompt, configs, alone_python):
 
 
 LIMIT_WAIT_S, LIMIT_MAX_WAIT_S = 900, 8 * 3600
-LIMIT_WORDS = ("usage limit", "hit your limit", "limit reached", "rate limit", "rate_limit", "overloaded")
+# e.g. "You've hit your 5-hour limit · resets 8:10pm (UTC)", "Claude AI usage limit reached".
+LIMIT_RE = re.compile(r"hit your .{0,20}limit|usage limit|limit reached|rate.?limit|overloaded", re.I)
 
 
 def hit_limit(text):
     """True when Claude refused for quota or capacity, not because the task failed."""
-    t = (text or "").lower()
-    return any(w in t for w in LIMIT_WORDS)
+    return bool(LIMIT_RE.search(text or ""))
 
 
 def run_until_answered(*args):
