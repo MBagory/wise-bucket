@@ -2,12 +2,12 @@
 # UAV-SEAD benchmark, real agent runs: Claude Code answers "Which flights aren't normal,
 # and why?" on 1, 626 (half) and all 1,252 real PX4 flights, with Wise Bucket, Bagel, and alone.
 # Runs on your own machine with your signed-in `claude`. Needs curl, uv, python3, about 30 GB free.
-# Usage: benchmarks/sead/run_agents.sh [work_dir=~/wb-sead-bench] [reps=2]
+# Usage: benchmarks/sead/run_agents.sh [work_dir=~/wb-sead-bench] [reps=1]
 # Env: WB (wisebucket binary), BENCH_MODEL, BENCH_TOOLS, BENCH_N, BENCH_OUT.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mkdir -p "${1:-$HOME/wb-sead-bench}" && cd "${1:-$HOME/wb-sead-bench}" && pwd)"
-REPS="${2:-2}"
+REPS="${2:-1}"
 cd "$WORK"
 mkdir -p flights configs results tools
 
