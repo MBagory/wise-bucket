@@ -115,6 +115,30 @@ def run_one(tool, q, prompt, configs, alone_python):
     }
 
 
+LIMIT_WAIT_S, LIMIT_MAX_WAIT_S = 900, 8 * 3600
+LIMIT_WORDS = ("usage limit", "hit your limit", "limit reached", "rate limit", "rate_limit", "overloaded")
+
+
+def hit_limit(text):
+    """True when Claude refused for quota or capacity, not because the task failed."""
+    t = (text or "").lower()
+    return any(w in t for w in LIMIT_WORDS)
+
+
+def run_until_answered(*args):
+    """run_one, but a run stopped by the subscription's usage limit is thrown away and
+    started again after a pause (every 15 min, for up to 8 h), so it is never scored."""
+    waited = 0
+    while True:
+        row = run_one(*args)
+        if not (row["is_error"] and hit_limit(row["result"])) or waited >= LIMIT_MAX_WAIT_S:
+            row["limit_wait_s"] = waited
+            return row
+        print(f"  usage limit hit ({row['result'][:120]!r}); retrying in {LIMIT_WAIT_S // 60} min", flush=True)
+        time.sleep(LIMIT_WAIT_S)
+        waited += LIMIT_WAIT_S
+
+
 def main(out, bags, configs, reps="2"):
     alone_python = os.environ["ALONE_PYTHON"]
     with open(out, "a") as f:

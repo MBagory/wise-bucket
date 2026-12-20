@@ -10,9 +10,12 @@ normal. Against the labels (Normal vs any anomaly class):
   false alarm = flagged normal / all normal
 A flight the answer doesn't mention counts as not flagged.
 
-Usage: python grade.py <agents.jsonl> <graded.jsonl>   (needs `claude` signed in)
+Usage: python grade.py <agents.jsonl> <graded.jsonl> [--redo tool:n,...]   (needs `claude` signed in)
+Rows already in graded.jsonl are skipped; --redo grades the named ones again.
 """
-import json, pathlib, subprocess, sys
+import json, pathlib, subprocess, sys, time
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "ros"))
+from agents import hit_limit  # noqa: E402
 
 HERE = pathlib.Path(__file__).parent
 MODEL = "sonnet"
@@ -35,15 +38,26 @@ CHUNK = 50  # flights per extraction call, so the JSON reply stays well under th
 
 
 def extract_chunk(ids, answer):
-    for attempt in range(3):
+    """A reply that isn't JSON is retried 3 times; a usage-limit refusal waits 15 min and
+    retries for up to 8 h. If it still fails the grading stops, rather than scoring the
+    flights as not mentioned, and a rerun picks up where it stopped."""
+    attempt, waited = 0, 0
+    while True:
+        out = ""
         try:
             p = subprocess.run(["claude", "-p", EXTRACT.format(ids="\n".join(ids), answer=answer), "--model", MODEL,
                                 "--output-format", "json", "--tools", ""], capture_output=True, text=True, timeout=900)
+            out = p.stdout + p.stderr
             txt = json.loads(p.stdout)["result"]
             return json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
-        except Exception as e:  # a bad reply is retried, then those flights count as not mentioned
-            print(f"  extraction failed ({e!r}), attempt {attempt + 1}", file=sys.stderr, flush=True)
-    return {}
+        except Exception as e:
+            print(f"  extraction failed ({e!r}): {out[:200]!r}", file=sys.stderr, flush=True)
+            if hit_limit(out) and waited < 8 * 3600:
+                time.sleep(900); waited += 900
+                continue
+            attempt += 1
+            if attempt >= 3:
+                raise RuntimeError("extraction failed 3 times; fix and rerun grade.py, graded rows are kept")
 
 
 def extract(ids, answer):
@@ -66,11 +80,17 @@ def score(ids, verdicts, labels):
             "not_mentioned": sum(1 for i in ids if verdicts.get(i, {}).get("verdict", "not mentioned") == "not mentioned")}
 
 
-def main(src, dst):
+def main(src, dst, *opts):
+    redo = set()
+    if opts and opts[0] == "--redo":
+        redo = {(t, int(n)) for t, n in (x.split(":") for x in opts[1].split(","))}
     labels = {f["id"]: f for f in json.load(open(HERE / "manifest.json"))["flights"]}
     done = set()
     if pathlib.Path(dst).exists():
-        done = {(r["tool"], r["n"], r["rep"]) for r in map(json.loads, open(dst))}
+        kept = [r for r in map(json.loads, open(dst)) if (r["tool"], r["n"]) not in redo]
+        done = {(r["tool"], r["n"], r["rep"]) for r in kept}
+        with open(dst, "w") as f:
+            f.writelines(json.dumps(r) + "\n" for r in kept)
     with open(dst, "a") as out:
         for row in map(json.loads, open(src)):
             key = (row["tool"], row["n"], row["rep"])
@@ -87,4 +107,4 @@ def main(src, dst):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])

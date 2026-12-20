@@ -41,7 +41,7 @@ def main(out, flights_dir, configs, reps="2"):
                 for tool in [t for t in agents.TOOLS if not only or t in only]:
                     if tool == "bagel":
                         shutil.rmtree(cache, ignore_errors=True)
-                    row = agents.run_one(tool, f"not_normal@{n}", prompt(flights_dir, ids[:n], n == len(ids)), configs, os.environ["ALONE_PYTHON"])
+                    row = agents.run_until_answered(tool, f"not_normal@{n}", prompt(flights_dir, ids[:n], n == len(ids)), configs, os.environ["ALONE_PYTHON"])
                     row.update(rep=r, n=n, flights=ids[:n])
                     f.write(json.dumps(row) + "\n"); f.flush()
                     print(f"n={n:<4} {tool:12} {row['wall_s']:7.1f}s turns={row['turns']} peak={row['peak_context_tokens']} "
