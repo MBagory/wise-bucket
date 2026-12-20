@@ -10,6 +10,12 @@ import json, os, pathlib, subprocess, sys, tempfile, time
 
 MODEL = os.environ.get("BENCH_MODEL", "sonnet")
 MAX_TURNS = os.environ.get("BENCH_MAX_TURNS", "60")
+# Same for every tool. Headless runs have nobody to answer, so an agent that stops to ask
+# permission (Bagel's tool guidance asks for approval before writing outputs) never answers.
+UNATTENDED = ("You are running unattended, as part of a benchmark. Nobody will answer questions "
+              "or approve steps before you finish, so do not stop to ask. You are authorized to use "
+              "every tool you have, including tools that write to their own output or cache folders, "
+              "but do not modify the input log files. Do the whole task and give your final answer.")
 TIMEOUT_S = int(os.environ.get("BENCH_TIMEOUT_S", "1800"))
 # BENCH_TOOLS=rosbag-mcp,mcap-mcp-server re-runs only those tools.
 ONLY = [t for t in os.environ.get("BENCH_TOOLS", "").split(",") if t]
@@ -62,7 +68,7 @@ def run_one(tool, q, prompt, configs, alone_python):
     with tempfile.TemporaryDirectory() as cwd, tempfile.TemporaryDirectory() as config_dir:
         cmd = ["claude", "-p", prompt, "--model", MODEL, "--max-turns", MAX_TURNS,
                "--output-format", "stream-json", "--verbose", "--allowedTools", allowed,
-               "--strict-mcp-config"]
+               "--strict-mcp-config", "--append-system-prompt", UNATTENDED]
         if cfg:
             cmd += ["--mcp-config", str(pathlib.Path(configs) / cfg)]
             cmd += ["--disallowedTools", "Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch,Task,NotebookEdit"]
