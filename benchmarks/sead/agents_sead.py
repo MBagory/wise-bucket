@@ -1,5 +1,5 @@
 """Real agent runs on UAV-SEAD: Claude Code answers "Which flights aren't normal, and
-why?" about the first flight of manifest.json, the first half (626) and all of them, with each tool.
+why?" about the first flight of manifest.json, the first 600 and all of them, with each tool.
 
 Reuses the runner of the ROS benchmark (../ros/agents.py): same measurements (wall
 time, turns, tokens, peak and first-prompt context, cost reported by Claude Code).
@@ -32,7 +32,7 @@ def prompt(flights_dir, ids, everything=False):
 
 def main(out, flights_dir, configs, reps="2"):
     ids = [f["id"] for f in json.load(open(HERE / "manifest.json"))["flights"]]
-    sizes = [{"all": len(ids), "half": len(ids) // 2}.get(n) or int(n) for n in os.environ.get("BENCH_N", "1,half,all").split(",")]
+    sizes = [{"all": len(ids), "half": len(ids) // 2}.get(n) or int(n) for n in os.environ.get("BENCH_N", "1,600,all").split(",")]
     only = [t for t in os.environ.get("BENCH_TOOLS", "").split(",") if t]
     cache = pathlib.Path(os.environ.get("BAGEL_CACHE", "")) / "data"
     with open(out, "a") as f:
