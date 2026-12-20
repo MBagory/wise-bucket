@@ -24,8 +24,8 @@ def pct(x, base):
     return f"{100 * x / base:.0f}%" if x is not None and base else "–"
 
 
-def fmt(x, nd=2):
-    return "–" if x is None else f"{x:.{nd}f}"
+def fmt(x, digits=2):
+    return "–" if x is None else f"{x:.{digits}f}"
 
 
 def main(agents, graded, out=None):
