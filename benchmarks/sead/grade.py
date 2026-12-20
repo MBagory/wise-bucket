@@ -31,12 +31,27 @@ ANSWER:
 {answer}"""
 
 
+CHUNK = 50  # flights per extraction call, so the JSON reply stays well under the output limit
+
+
+def extract_chunk(ids, answer):
+    for attempt in range(3):
+        try:
+            p = subprocess.run(["claude", "-p", EXTRACT.format(ids="\n".join(ids), answer=answer), "--model", MODEL,
+                                "--output-format", "json", "--tools", ""], capture_output=True, text=True, timeout=900)
+            txt = json.loads(p.stdout)["result"]
+            return json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
+        except Exception as e:  # a bad reply is retried, then those flights count as not mentioned
+            print(f"  extraction failed ({e!r}), attempt {attempt + 1}", file=sys.stderr, flush=True)
+    return {}
+
+
 def extract(ids, answer):
-    p = subprocess.run(["claude", "-p", EXTRACT.format(ids="\n".join(ids), answer=answer), "--model", MODEL,
-                        "--output-format", "json", "--tools", ""], capture_output=True, text=True, timeout=600)
-    txt = json.loads(p.stdout)["result"]
-    txt = txt[txt.index("{"): txt.rindex("}") + 1]
-    return json.loads(txt)
+    """The whole answer is read for every chunk of flights; verdicts are merged."""
+    verdicts = {}
+    for k in range(0, len(ids), CHUNK):
+        verdicts.update(extract_chunk(ids[k:k + CHUNK], answer))
+    return verdicts
 
 
 def score(ids, verdicts, labels):

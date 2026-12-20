@@ -59,6 +59,7 @@ case "$BENCH" in
   sead)
     bash scripts/benchmarks/sead/run_agents.sh "$W/sead" "$REPS"
     python3 scripts/benchmarks/sead/grade.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl"
+    python3 scripts/benchmarks/sead/compare.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl" "$W/sead/results/summary.md"
     cp -r "$W/sead/results" "$W/out/" ;;
   *) echo "unknown BENCH=$BENCH"; exit 1 ;;
 esac
