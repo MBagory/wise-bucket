@@ -15,7 +15,12 @@ MAX_TURNS = os.environ.get("BENCH_MAX_TURNS", "60")
 UNATTENDED = ("You are running unattended, as part of a benchmark. Nobody will answer questions "
               "or approve steps before you finish, so do not stop to ask. You are authorized to use "
               "every tool you have, including tools that write to their own output or cache folders, "
-              "but do not modify the input log files. Do the whole task and give your final answer.")
+              "but do not modify the input log files. Save any file you produce in the current working "
+              "directory. Do the whole task and give your final answer.")
+# Lets MCP-only agents save files (e.g. a CSV export) with the Write tool, but still not
+# read logs or run code themselves. agent-alone always has Write.
+ALLOW_WRITE = os.environ.get("BENCH_ALLOW_WRITE") == "1"
+MAX_FILE_BYTES = 2_000_000
 TIMEOUT_S = int(os.environ.get("BENCH_TIMEOUT_S", "1800"))
 # BENCH_TOOLS=rosbag-mcp,mcap-mcp-server re-runs only those tools.
 ONLY = [t for t in os.environ.get("BENCH_TOOLS", "").split(",") if t]
@@ -71,7 +76,11 @@ def run_one(tool, q, prompt, configs, alone_python):
                "--strict-mcp-config", "--append-system-prompt", UNATTENDED]
         if cfg:
             cmd += ["--mcp-config", str(pathlib.Path(configs) / cfg)]
-            cmd += ["--disallowedTools", "Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch,Task,NotebookEdit"]
+            blocked = "Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch,Task,NotebookEdit"
+            if ALLOW_WRITE:
+                blocked = blocked.replace("Write,", "")
+                cmd[cmd.index("--allowedTools") + 1] = allowed + ",Write"
+            cmd += ["--disallowedTools", blocked]
         else:
             cmd += ["--mcp-config", '{"mcpServers":{}}']
             prompt_env = {"PATH": f"{pathlib.Path(alone_python).parent}:{os.environ['PATH']}"}
@@ -87,6 +96,11 @@ def run_one(tool, q, prompt, configs, alone_python):
             p = subprocess.CompletedProcess(cmd, -1, (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""),
                                             f"timeout after {TIMEOUT_S} s")
         wall = time.monotonic() - t0
+        # Files the agent saved (e.g. the CSV export), kept before the dir is deleted.
+        files = {}
+        for f in sorted(pathlib.Path(cwd).rglob("*.csv")):
+            if f.is_file():
+                files[str(f.relative_to(cwd))] = f.read_bytes()[:MAX_FILE_BYTES].decode("utf-8", "replace")
     # first = the first prompt: Claude Code's instructions, the tool definitions and the
     # question, before any tool ran. peak - first = what the work itself added.
     peak, first, turns, tool_calls, tool_result_bytes, final = 0, None, 0, 0, 0, None
@@ -118,6 +132,7 @@ def run_one(tool, q, prompt, configs, alone_python):
         "cache_read_input_tokens": u.get("cache_read_input_tokens"), "output_tokens": u.get("output_tokens"),
         "cost_usd": (final or {}).get("total_cost_usd"), "is_error": (final or {}).get("is_error", True),
         "result": (final or {}).get("result", p.stderr[-800:]),
+        "files": files,
     }
 
 

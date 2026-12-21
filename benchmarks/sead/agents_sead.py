@@ -15,7 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "ros"))
 import agents  # noqa: E402
 
 HERE = pathlib.Path(__file__).parent
-QUESTION = "Which flights aren't normal, and why?"
+QUESTION = os.environ.get("BENCH_QUESTION", "Which flights aren't normal, and why? Export results in csv.")
 agents.TOOLS = {
     "wisebucket": ("wisebucket.json", "mcp__wb"),
     "bagel": ("bagel.json", "mcp__bagel"),

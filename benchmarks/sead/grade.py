@@ -97,7 +97,10 @@ def main(src, dst, *opts):
             if key in done:
                 continue
             ids = row["flights"]
-            verdicts = extract(ids, row["result"] or "") if not row["is_error"] else {}
+            answer = row["result"] or ""
+            for name, body in (row.get("files") or {}).items():
+                answer += f"\n\nCSV FILE SAVED BY THE AGENT ({name}):\n{body}"
+            verdicts = extract(ids, answer) if not row["is_error"] else {}
             # The model sees ids with or without ".ulg"; normalise.
             verdicts = {k.removesuffix(".ulg"): v for k, v in verdicts.items()}
             s = score(ids, verdicts, labels)

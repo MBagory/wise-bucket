@@ -53,7 +53,7 @@ chmod -R a-w "$WORK/flights"
 
 # 5. The runs: 3 fleet sizes x 3 tools x REPS. Long answers allowed: up to 150 turns, 1 h each.
 OUT="${BENCH_OUT:-results/agents.jsonl}"
-BENCH_MAX_TURNS="${BENCH_MAX_TURNS:-150}" BENCH_TIMEOUT_S="${BENCH_TIMEOUT_S:-3600}" \
+BENCH_ALLOW_WRITE=1 BENCH_MAX_TURNS="${BENCH_MAX_TURNS:-150}" BENCH_TIMEOUT_S="${BENCH_TIMEOUT_S:-3600}" \
 BAGEL_CACHE="$WORK/bagel-cache" ALONE_PYTHON="$WORK/tools/alone/bin/python" \
   python3 "$HERE/agents_sead.py" "$OUT" "$WORK/flights" "$WORK/configs" "$REPS"
 echo "Results: $WORK/$OUT"
