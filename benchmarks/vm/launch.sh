@@ -6,12 +6,13 @@
 # As a last safety net the instance powers itself off (and is terminated) after MAX_HOURS.
 #
 # Needs: AWS CLI v2 configured (`aws configure`), and
-#   export CLAUDE_CODE_OAUTH_TOKEN=...   (from `claude setup-token`)
+#   export CLAUDE_CODE_OAUTH_TOKEN=...   (from `claude setup-token`), or ANTHROPIC_API_KEY=...
 # Usage: benchmarks/vm/launch.sh
 # Env (optional): AWS_REGION, INSTANCE_TYPE (m7i.xlarge), DISK_GB (60), MAX_HOURS (10),
 #   and everything run.sh takes: BENCH, BENCH_REF, WB_REF, BENCH_MODEL, BENCH_N, BENCH_TOOLS, REPS.
 set -euo pipefail
-: "${CLAUDE_CODE_OAUTH_TOKEN:?export CLAUDE_CODE_OAUTH_TOKEN first (claude setup-token)}"
+: "${CLAUDE_CODE_OAUTH_TOKEN:=}" "${ANTHROPIC_API_KEY:=}"
+[ -n "$CLAUDE_CODE_OAUTH_TOKEN$ANTHROPIC_API_KEY" ] || { echo "export CLAUDE_CODE_OAUTH_TOKEN (claude setup-token, subscription) or ANTHROPIC_API_KEY (API billing) first"; exit 1; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TYPE="${INSTANCE_TYPE:-m7i.xlarge}" DISK="${DISK_GB:-60}" MAX_HOURS="${MAX_HOURS:-10}"
 NAME="wb-bench-$(date +%Y%m%d-%H%M%S)"
@@ -54,7 +55,7 @@ for v in BENCH BENCH_REF WB_REF BENCH_MODEL BENCH_N BENCH_TOOLS REPS CLAUDE_VERS
   [ -n "${!v:-}" ] && ENVV+="$v=$(printf %q "${!v}") "
 done
 "${SSH[@]}" "ubuntu@$IP" "sudo shutdown -h +$((MAX_HOURS * 60)) > /dev/null 2>&1; \
-  CLAUDE_CODE_OAUTH_TOKEN=$(printf %q "$CLAUDE_CODE_OAUTH_TOKEN") $ENVV nohup bash run.sh > run.out 2>&1 < /dev/null & echo started"
+  CLAUDE_CODE_OAUTH_TOKEN=$(printf %q "$CLAUDE_CODE_OAUTH_TOKEN") ANTHROPIC_API_KEY=$(printf %q "$ANTHROPIC_API_KEY") $ENVV nohup bash run.sh > run.out 2>&1 < /dev/null & echo started"
 
 # 4. Wait for the end, showing the last log line every minute.
 while true; do

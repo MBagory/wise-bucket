@@ -14,7 +14,10 @@
 #   CLAUDE_VERSION  (latest)                Claude Code version to install
 #   BENCH_MODEL, BENCH_N, BENCH_TOOLS, REPS (default 1)   passed to the benchmark
 set -euo pipefail
-: "${CLAUDE_CODE_OAUTH_TOKEN:?export CLAUDE_CODE_OAUTH_TOKEN first (claude setup-token)}"
+: "${CLAUDE_CODE_OAUTH_TOKEN:=}" "${ANTHROPIC_API_KEY:=}"
+[ -n "$CLAUDE_CODE_OAUTH_TOKEN$ANTHROPIC_API_KEY" ] || { echo "export CLAUDE_CODE_OAUTH_TOKEN (claude setup-token, subscription) or ANTHROPIC_API_KEY (API billing) first"; exit 1; }
+[ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
+[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
 BENCH="${BENCH:-sead}" BENCH_REF="${BENCH_REF:-claude/ros-benchmark}" WB_REF="${WB_REF:-main}" REPS="${REPS:-1}"
 REPO=https://github.com/MBagory/wise-bucket
 W="$HOME/bench"; mkdir -p "$W"; cd "$W"
