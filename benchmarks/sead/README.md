@@ -75,7 +75,35 @@ benchmarks/sead/run_agents.sh ~/wb-sead-bench 1          # download, index, 9 ag
 python3 benchmarks/sead/grade.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl
 python3 benchmarks/sead/compare.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl summary.md
 ```
+Set `export BENCH_MODEL=claude-opus-5-5` first to match the published runs (the default is `sonnet`).
 Your machine's speed changes the times, so compare tools within one run, not across machines.
+
+On your own Linux box or another cloud, `../vm/run.sh` does the whole thing on any fresh
+Ubuntu 24.04 machine with sudo (about 4 vCPU, 16 GB RAM, 60 GB disk): it installs Rust, uv
+and Claude Code, builds Wise Bucket, runs, grades, records `env.txt` and packs
+`~/bench-results.tar.gz`. Copy the script there and run it, with the same token or key:
+```
+CLAUDE_CODE_OAUTH_TOKEN=<token> BENCH_MODEL=claude-opus-5-5 bash run.sh
+```
+
+Things to know when you rerun:
+- Use a new work dir (or `BENCH_OUT=results/<name>.jsonl`) for each run. Results are appended,
+  and `grade.py` skips a (tool, size, rep) it has already graded, so a second run in the same
+  dir would not be graded.
+- The flights folder is made read-only. To delete the work dir: `chmod -R u+w <dir> && rm -rf <dir>`.
+- Downloads and Wise Bucket's index are reused when the work dir already has them.
+
+## Reproduce a published run exactly
+
+Each `results/<run>/env.txt` records the Wise Bucket commit, the benchmark scripts commit,
+the Claude Code version, the model and the hardware. Pin them all:
+```
+export WB_REF=<wisebucket sha> BENCH_REF=<benchmark scripts sha> CLAUDE_VERSION=<claude version> \
+       BENCH_MODEL=<model> INSTANCE_TYPE=m7i.xlarge
+benchmarks/vm/launch.sh
+```
+The agent itself is not deterministic, so answers and numbers still differ from run to run;
+the setup, data, prompt and grading are identical.
 
 ## Options (environment variables)
 
@@ -88,7 +116,11 @@ Your machine's speed changes the times, so compare tools within one run, not acr
 | `BENCH_QUESTION` | see above | replace the question |
 | `BENCH_MAX_TURNS`, `BENCH_TIMEOUT_S` | `150`, `3600` | per-run limits |
 | `WB_REF`, `BENCH_REF` | `main`, this branch | git refs built/used on the VM |
+| `CLAUDE_VERSION` | latest | Claude Code version installed on the VM (e.g. `2.1.353`) |
 | `MAX_HOURS` | `10` | the VM powers off after this, whatever happens |
+| `INSTANCE_TYPE`, `DISK_GB` | `m7i.xlarge`, `60` | VM size (AWS only) |
+| `AWS_PROFILE`, `AWS_REGION` | your AWS CLI defaults | account and region of the VM (AWS only) |
+| `OUT_DIR` | current dir | where `launch.sh` saves the results tarball |
 
 `grade.py … --redo tool:n,…` regrades chosen rows (e.g. after a grading failure).
 
