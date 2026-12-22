@@ -53,5 +53,6 @@ aws ec2 describe-security-groups --filters "Name=group-name,Values=wb-bench-*" -
 ```
 All three should print nothing. Delete anything listed with `aws ec2 terminate-instances
 --instance-ids …`, `aws ec2 delete-key-pair --key-name …` and `aws ec2 delete-security-group
---group-id …`. The disk is deleted with the instance. The `wb-bench` policy can list
-instances but not key pairs or security groups, so run the last two checks with an admin profile.
+--group-id …`. The disk is deleted with the instance. The `wb-bench` policy allows all three checks.
+If you created the user with an older copy of `iam-policy.json`, update it once with the same
+`aws iam put-user-policy` command as above (from an admin profile).
