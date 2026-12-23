@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# UAV-SEAD benchmark, real agent runs: Claude Code answers "Which flights aren't normal, and
-# why? Export every flight result in a csv file." on 1, 600 and all 1,252 real PX4 flights.
+# UAV-SEAD benchmark, real agent runs: Claude Code answers "Houston, do we have a
+# problem?" on 1, 600 and all 1,252 real PX4 flights.
 # Runs on your own machine with your signed-in `claude`. Needs curl, uv, python3, about 30 GB free.
 # Usage: benchmarks/sead/run_agents.sh [work_dir=~/wb-sead-bench] [reps=1]
 # Env: WB (wisebucket binary), BENCH_MODEL, BENCH_TOOLS, BENCH_N, BENCH_OUT.
@@ -53,7 +53,7 @@ chmod -R a-w "$WORK/flights"
 
 # 5. The runs: 3 fleet sizes x 3 tools x REPS. Long answers allowed: up to 150 turns, 1 h each.
 OUT="${BENCH_OUT:-results/agents.jsonl}"
-BENCH_ALLOW_WRITE=1 BENCH_MAX_TURNS="${BENCH_MAX_TURNS:-150}" BENCH_TIMEOUT_S="${BENCH_TIMEOUT_S:-3600}" \
+BENCH_MAX_TURNS="${BENCH_MAX_TURNS:-150}" BENCH_TIMEOUT_S="${BENCH_TIMEOUT_S:-3600}" \
 BAGEL_CACHE="$WORK/bagel-cache" ALONE_PYTHON="$WORK/tools/alone/bin/python" \
   python3 "$HERE/agents_sead.py" "$OUT" "$WORK/flights" "$WORK/configs" "$REPS"
 echo "Results: $WORK/$OUT"

@@ -61,13 +61,15 @@ mkdir -p "$W/out"
 case "$BENCH" in
   sead)
     bash scripts/benchmarks/sead/run_agents.sh "$W/sead" "$REPS"
-    python3 scripts/benchmarks/sead/grade.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl"
-    python3 scripts/benchmarks/sead/compare.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl" "$W/sead/results/summary.md"
+    # A grading failure must not lose the runs: they are packed anyway and can be graded again.
+    { python3 scripts/benchmarks/sead/grade.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl" &&
+      python3 scripts/benchmarks/sead/compare.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl" "$W/sead/results/summary.md"
+    } || echo "Grading failed; agents.jsonl is still in the results, rerun grade.py on it"
     cp -r "$W/sead/results" "$W/out/" ;;
   *) echo "unknown BENCH=$BENCH"; exit 1 ;;
 esac
 
 # 5. One file to copy back.
 cp "$W/run.log" "$W/out/"
-tar -czf "$HOME/bench-results.tar.gz" -C "$W" out
+tar -czf "$HOME/bench-results.tmp" -C "$W" out && mv "$HOME/bench-results.tmp" "$HOME/bench-results.tar.gz"
 echo "Done: $HOME/bench-results.tar.gz"

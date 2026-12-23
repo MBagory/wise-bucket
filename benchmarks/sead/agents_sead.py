@@ -1,5 +1,5 @@
-"""Real agent runs on UAV-SEAD: Claude Code answers "Which flights aren't normal, and
-why?" about the first flight of manifest.json, the first 600 and all of them, with each tool.
+"""Real agent runs on UAV-SEAD: Claude Code answers "Houston, do we have a problem?"
+about the first flight of manifest.json, the first 600 and all of them, with each tool.
 
 Reuses the runner of the ROS benchmark (../ros/agents.py): same measurements (wall
 time, turns, tokens, peak and first-prompt context, cost reported by Claude Code).
@@ -8,14 +8,15 @@ from the raw logs, like the agent alone; Wise Bucket's one-time indexing is time
 separately by run_agents.sh.
 
 Usage: python agents_sead.py <out.jsonl> <flights_dir> <configs_dir> [reps]
-Env: ALONE_PYTHON (python with pyulog), BAGEL_CACHE, BENCH_MODEL, BENCH_TOOLS, BENCH_N.
+Env: ALONE_PYTHON (python with pyulog), BAGEL_CACHE, BENCH_MODEL, BENCH_TOOLS, BENCH_N,
+BENCH_QUESTION.
 """
 import json, os, pathlib, shutil, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "ros"))
 import agents  # noqa: E402
 
 HERE = pathlib.Path(__file__).parent
-QUESTION = os.environ.get("BENCH_QUESTION", "Which flights aren't normal, and why? Export every flight result in a csv file.")
+QUESTION = os.environ.get("BENCH_QUESTION", "Houston, do we have a problem?")
 agents.TOOLS = {
     "wisebucket": ("wisebucket.json", "mcp__wb"),
     "bagel": ("bagel.json", "mcp__bagel"),
@@ -42,7 +43,7 @@ def main(out, flights_dir, configs, reps="2"):
                     if tool == "bagel":
                         shutil.rmtree(cache, ignore_errors=True)
                     row = agents.run_until_answered(tool, f"not_normal@{n}", prompt(flights_dir, ids[:n], n == len(ids)), configs, os.environ["ALONE_PYTHON"])
-                    row.update(rep=r, n=n, flights=ids[:n])
+                    row.update(rep=r, n=n, question=QUESTION, flights=ids[:n])
                     f.write(json.dumps(row) + "\n"); f.flush()
                     print(f"n={n:<4} {tool:12} {row['wall_s']:7.1f}s turns={row['turns']} peak={row['peak_context_tokens']} "
                           f"cost=${row['cost_usd'] or 0:.2f} err={row['is_error']}", flush=True)
