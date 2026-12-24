@@ -61,9 +61,13 @@ caffeinate -i benchmarks/vm/launch.sh           # macOS; on Linux run it directl
 Result: `wb-bench-<date>.tar.gz` with `out/env.txt` (instance, CPU, RAM, OS, every version),
 `out/run.log`, `out/results/agents.jsonl`, `graded.jsonl` and `summary.md`.
 
-Cost and time (Opus 5.5, Dec 2026): about 3 to 4 h on the VM (including Wise Bucket's indexing
-of each fleet size, reported as `index_s`), about $3.50 of EC2 in ap-southeast-1, and about $25–30 of API-equivalent usage,
-which is more than one 5-hour window of a Max subscription (the run pauses and resumes).
+Cost and time (Opus 5.5, Dec 2026, from the published runs): the 6 agent runs take about
+40 to 60 min (Wise Bucket ~15 min in total, agent alone ~25–40 min); with the Wise Bucket build,
+the 11 GB download, indexing each fleet size (`index_s`) and grading, plan on about 2 to 3 h on
+the VM. EC2 for m7i.xlarge is about $0.25/h on demand (check your region), so under $1.
+Claude usage is about $10–15 API-equivalent for the 6 runs plus the grading calls; on a
+subscription this can exceed one 5-hour window, in which case the run pauses and resumes
+(set `MAX_HOURS` high enough, e.g. 14).
 
 ## Run it on your own machine
 
