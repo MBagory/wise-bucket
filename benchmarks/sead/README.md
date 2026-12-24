@@ -64,20 +64,24 @@ git clone https://github.com/MBagory/wise-bucket && cd wise-bucket
 export AWS_PROFILE=<profile>                    # IAM user with ../vm/iam-policy.json
 export CLAUDE_CODE_OAUTH_TOKEN=<token>          # `claude setup-token` (subscription)
 # or: export ANTHROPIC_API_KEY=<key>            # API billing
-export BENCH_MODEL=claude-opus-5-6 MAX_HOURS=14
+# The published setting: all 1,252 flights, 5 runs of each tool.
+export BENCH_MODEL=claude-opus-5-6 BENCH_N=all REPS=5 BENCH_TOOLS=wisebucket,agent-alone MAX_HOURS=14
 caffeinate -i benchmarks/vm/launch.sh           # macOS; on Linux run it directly
 ```
 Result: `wb-bench-<date>.tar.gz` with `out/env.txt` (instance, CPU, RAM, OS, every version),
-`out/run.log`, `out/results/agents.jsonl`, `graded.jsonl` and `summary.md`.
+`out/run.log`, and in `out/results/`: `agents.jsonl`, `graded.jsonl`, `summary.md`, and with
+`REPS` above 1 `repeat-1252.md` (spread, 95% intervals, agreement between runs) and
+`problems-1252.json`. Leave out `BENCH_N`, `REPS` and `BENCH_TOOLS` for the quick 3-size
+comparison (1, 600 and 1,252 flights, one run each, plus a second agent-alone run).
 
-Cost and time (from the 20 Dec run on Opus 5.5 and the 24 Dec run on Opus 5.6): the 9 agent runs
-take about 65 to 100 min (Wise Bucket ~15 min in total, each agent-alone pass ~25–40 min); with the
-Wise Bucket build, the 11 GB download, indexing each fleet size (`index_s`) and grading, plan on
-about 2.5 to 3.5 h on the VM. EC2 for m7i.xlarge is about $0.25/h on demand (check your region),
-so about $1. Claude usage is about $15–25 API-equivalent for the 9 runs plus the grading calls;
-on a subscription this can exceed one 5-hour window, in which case the run pauses and resumes
-(set `MAX_HOURS` high enough, e.g. 14). `BENCH_TOOLS=wisebucket,agent-alone` skips the second
-agent-alone pass and saves about a third of the time and usage.
+Cost and time of the published setting (measured on 24 Dec, Opus 5.6, m7i.xlarge, run
+`results/run-2026-12-24b`): one run on 1,252 flights takes about 5 min with Wise Bucket ($2.80)
+and 10 to 13 min for the agent alone ($3.20–3.80), so the 10 runs take about 1.5 h and about
+$32 of API-equivalent usage. Before them, Wise Bucket indexes the 1,252 flights once (36 min,
+`index_s`), after the Wise Bucket build and the 11 GB download; grading follows. Plan on about
+2.5 to 3 h on the VM, so under $1 of EC2 at about $0.25/h on demand (check your region). On a
+subscription, $32 can exceed one 5-hour window: the run then pauses and resumes, so keep
+`MAX_HOURS` high (14). The quick 3-size comparison cost $24 on the same day, with 49 min of indexing (two sizes).
 
 ## Run it on your own machine
 
@@ -85,11 +89,15 @@ Needs: `claude` signed in (or `ANTHROPIC_API_KEY`), `wisebucket` on PATH
 (`cargo install --locked --path crates/wb-server`), `uv`, `python3`, `curl`, about 30 GB free.
 
 ```
-benchmarks/sead/run_agents.sh ~/wb-sead-bench 1          # download, index, 9 agent runs
-python3 benchmarks/sead/grade.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl
-python3 benchmarks/sead/compare.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl summary.md
+export BENCH_MODEL=claude-opus-5-6 BENCH_N=all BENCH_TOOLS=wisebucket,agent-alone   # the published setting
+R=~/wb-sead-bench/results
+benchmarks/sead/run_agents.sh ~/wb-sead-bench 5          # download, index, 10 agent runs
+python3 benchmarks/sead/grade.py $R/agents.jsonl $R/graded.jsonl
+python3 benchmarks/sead/compare.py $R/agents.jsonl $R/graded.jsonl $R/summary.md
+python3 benchmarks/sead/repeat.py $R/agents.jsonl $R          # only with more than 1 run
 ```
-Set `export BENCH_MODEL=claude-opus-5-6` first to match the current runs (the default is `sonnet`).
+The default model is `sonnet`, hence `BENCH_MODEL`. The second argument of `run_agents.sh` is
+the number of runs per tool (`REPS` on the VM).
 Your machine's speed changes the times, so compare tools within one run, not across machines.
 
 The run doesn't end at `summary.md`: problems found by one side only still need a hand check.
