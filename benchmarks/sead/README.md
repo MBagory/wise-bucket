@@ -47,6 +47,12 @@ every problem in these logs, and the dataset's labels only mark position-estimat
 counts of problems and the full list. Agreement is the problems found by both ÷ all distinct
 problems of the two answers; relative recall is one side's problems ÷ that same pool.
 
+Variability (`repeat.py`, when `REPS` is above 1): all the runs of the largest size are compared
+with each other. It gives the spread of time, context and cost, Wise Bucket / agent alone with a
+95% confidence interval, and the agreement between every pair of runs, from one common list of
+problems (`problems-<n>.json`, which can be corrected by hand before making the report again).
+For 5 runs of each tool on all the flights: `BENCH_N=all REPS=5 BENCH_TOOLS=wisebucket,agent-alone`.
+
 ## Run it on AWS (recommended: known hardware, nothing left behind)
 
 `../vm/launch.sh` starts an EC2 instance (m7i.xlarge, 4 vCPU, 16 GB, Ubuntu 24.04), runs

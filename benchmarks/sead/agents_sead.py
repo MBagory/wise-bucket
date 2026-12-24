@@ -57,6 +57,8 @@ def main(out, sets_dir, configs, reps="1"):
                 agents.TOOLS["wisebucket"] = (f"wisebucket-{n}.json", "mcp__wb")
                 for tool in [t for t in agents.TOOLS if not only or t in only]:
                     alone = tool.startswith("agent-alone")
+                    if tool == "wisebucket":  # nothing noted by an earlier run may reach this one
+                        (pathlib.Path(sets_dir).parent / "context.toml").unlink(missing_ok=True)
                     with out_of_reach(pathlib.Path(sets_dir).parent, n) if alone else contextlib.nullcontext():
                         row = agents.run_until_answered(tool, f"houston@{n}", prompt(flights_dir, ids[:n], n == len(ids)), configs, os.environ["ALONE_PYTHON"])
                     row.update(rep=r, n=n, question=QUESTION, flights=ids[:n])

@@ -44,7 +44,7 @@ Reply with JSON only, no prose:
 {b}"""
 
 
-def ask_json(prompt):
+def ask_json(prompt, model=MODEL):
     """A reply that isn't JSON is retried 3 times; a usage-limit refusal waits 15 min and
     retries for up to 8 h. If it still fails, main() leaves the row out and goes on."""
     attempt, waited = 0, 0
@@ -52,7 +52,7 @@ def ask_json(prompt):
         out = ""
         try:
             # The prompt goes through stdin: Linux refuses a command-line argument over 128 KB.
-            p = subprocess.run(["claude", "-p", "--model", MODEL, "--output-format", "json", "--tools", ""],
+            p = subprocess.run(["claude", "-p", "--model", model, "--output-format", "json", "--tools", ""],
                                input=prompt, capture_output=True, text=True, timeout=900)
             out = p.stdout + p.stderr
             txt = json.loads(p.stdout)["result"]
