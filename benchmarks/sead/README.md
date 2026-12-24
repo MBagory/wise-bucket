@@ -1,8 +1,8 @@
-# UAV-SEAD benchmark: Wise Bucket vs Bagel vs the agent alone
+# UAV-SEAD benchmark: Wise Bucket vs the agent alone
 
 A real AI agent (Claude Code, headless) is given real PX4 flight logs and one question.
 We measure how fast it answers, how much context it uses, and whether its answer
-matches expert labels. Each MCP tool is compared with the same agent using no MCP
+matches expert labels. Wise Bucket is compared with the same agent using no MCP
 at all ("agent alone": Claude Code with Bash and a Python that has pyulog).
 
 Everything here is scripted. Anyone with an Anthropic account can rerun it, on an
@@ -16,13 +16,13 @@ AWS VM (one command, recommended) or on any Ubuntu/macOS machine.
 | Flights | 1,252: every labelled flight except "Uncategorized" and empty files. Fixed order in `manifest.json` (seed 20261216, made by `select_flights.py`). |
 | Sizes | the first 1 flight, the first 600, and all 1,252. Every tool gets the same flights. |
 | Question | `Houston, do we have a problem?` after the list of flight paths (for all 1,252: the folder). Nothing else. |
-| Tools | `wisebucket` (Wise Bucket MCP, built from `main`), `bagel` (bagel-mcp[px4] 2.5.6), `agent-alone` (Bash, Read, Write + Python with pyulog, numpy, pandas). |
+| Tools | `wisebucket` (Wise Bucket MCP, built from `main`), `agent-alone` (Bash, Read, Write + Python with pyulog, numpy, pandas). |
 | Agent | Claude Code, `claude -p`, model `claude-opus-5-5` (`BENCH_MODEL`), max 150 turns, 1 h per run. |
 
 Fairness rules, the same for every tool:
-- Every run starts blank: new working dir, new Claude Code config dir (no memory, history or settings), Bagel's cache emptied. Each fleet size has its own folder and its own Wise Bucket index, so no tool can see flights outside its question. The index is built once before the runs; its time is reported separately (`index_s` in `agents.jsonl`, and under each table of `summary.md`).
+- Every run starts blank: new working dir, new Claude Code config dir (no memory, history or settings). Each fleet size has its own folder and its own Wise Bucket index, so no tool can see flights outside its question. The index is built once before the runs; its time is reported separately (`index_s` in `agents.jsonl`, and under each table of `summary.md`).
 - The flights folder is read-only during the runs.
-- One appended system note: the run is unattended, nobody answers questions, all tools are authorized, files go in the working directory. (Without it Bagel stops to ask for approval.)
+- One appended system note: the run is unattended, nobody answers questions, all tools are authorized, files go in the working directory.
 - MCP agents can't run code or read files; they may only use their MCP tools.
 - A run stopped by a usage limit is discarded and restarted after a pause (every 15 min, up to 8 h), never scored.
 
@@ -71,7 +71,7 @@ Needs: `claude` signed in (or `ANTHROPIC_API_KEY`), `wisebucket` on PATH
 (`cargo install --locked --path crates/wb-server`), `uv`, `python3`, `curl`, about 30 GB free.
 
 ```
-benchmarks/sead/run_agents.sh ~/wb-sead-bench 1          # download, index, 9 agent runs
+benchmarks/sead/run_agents.sh ~/wb-sead-bench 1          # download, index, 6 agent runs
 python3 benchmarks/sead/grade.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl
 python3 benchmarks/sead/compare.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl summary.md
 ```
@@ -83,7 +83,7 @@ Your machine's speed changes the times, so compare tools within one run, not acr
 |---|---|---|
 | `BENCH_MODEL` | `sonnet` | model for the agent (`claude-opus-5-5` for the published runs) |
 | `BENCH_N` | `1,600,all` | fleet sizes (numbers, `half` or `all`) |
-| `BENCH_TOOLS` | all three | e.g. `agent-alone,bagel` to rerun some tools only |
+| `BENCH_TOOLS` | both | `agent-alone` or `wisebucket` to rerun one only |
 | `REPS` | `1` | runs per setting; use 5 for 95% confidence intervals |
 | `BENCH_QUESTION` | see above | replace the question |
 | `BENCH_MAX_TURNS`, `BENCH_TIMEOUT_S` | `150`, `3600` | per-run limits |
@@ -97,4 +97,5 @@ Your machine's speed changes the times, so compare tools within one run, not acr
 Each run's raw files are in `results/<run>/`. Agents vary from run to run, even on the
 same flights: with one run per setting, treat accuracy differences as noise.
 The December 2026 runs up to `run-2026-12-20b` asked "Which flights aren't normal, and why?",
-so don't compare them with runs of the current question.
+so don't compare them with runs of the current question. Runs up to `run-2026-12-24` also
+included Bagel; the benchmark now compares Wise Bucket with the agent alone only.
