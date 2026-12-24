@@ -61,8 +61,8 @@ caffeinate -i benchmarks/vm/launch.sh           # macOS; on Linux run it directl
 Result: `wb-bench-<date>.tar.gz` with `out/env.txt` (instance, CPU, RAM, OS, every version),
 `out/run.log`, `out/results/agents.jsonl`, `graded.jsonl` and `summary.md`.
 
-Cost and time (Opus 5.5, Dec 2026): about 3 to 4 h on the VM (35 min of it is Wise Bucket
-indexing), about $3.50 of EC2 in ap-southeast-1, and about $25–30 of API-equivalent usage,
+Cost and time (Opus 5.5, Dec 2026): about 3 to 4 h on the VM (including Wise Bucket's indexing
+of each fleet size, reported as `index_s`), about $3.50 of EC2 in ap-southeast-1, and about $25–30 of API-equivalent usage,
 which is more than one 5-hour window of a Max subscription (the run pauses and resumes).
 
 ## Run it on your own machine
@@ -90,8 +90,10 @@ Things to know when you rerun:
 - Use a new work dir (or `BENCH_OUT=results/<name>.jsonl`) for each run. Results are appended,
   and `grade.py` skips a (tool, size, rep) it has already graded, so a second run in the same
   dir would not be graded.
-- The flights folder is made read-only. To delete the work dir: `chmod -R u+w <dir> && rm -rf <dir>`.
-- Downloads and Wise Bucket's index are reused when the work dir already has them.
+- The `flights` and `sets` folders are made read-only. To delete the work dir: `chmod -R u+w <dir> && rm -rf <dir>`.
+- Downloads, the per-size folders (`sets/<N>`) and Wise Bucket's per-size indexes are reused
+  when the work dir already has them; the reused `index_s` is the one measured the first time.
+  To add a new fleet size to an existing work dir, first run `chmod -R u+w <dir>/sets`.
 
 ## Reproduce a published run exactly
 
