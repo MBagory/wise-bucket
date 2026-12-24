@@ -19,7 +19,7 @@ from agents import hit_limit  # noqa: E402
 
 HERE = pathlib.Path(__file__).parent
 MODEL = "sonnet"
-EXTRACT = """You are grading an answer to the question "Which flights aren't normal, and why?" about these flight logs:
+EXTRACT = """You are grading an answer to the question "{question}" about these flight logs:
 {ids}
 
 Read the answer below. For EACH flight listed above, decide what the answer says about it:
@@ -37,7 +37,7 @@ ANSWER:
 CHUNK = 50  # flights per extraction call, so the JSON reply stays well under the output limit
 
 
-def extract_chunk(ids, answer):
+def extract_chunk(ids, question, answer):
     """A reply that isn't JSON is retried 3 times; a usage-limit refusal waits 15 min and
     retries for up to 8 h. If it still fails the grading stops, rather than scoring the
     flights as not mentioned, and a rerun picks up where it stopped."""
@@ -45,8 +45,10 @@ def extract_chunk(ids, answer):
     while True:
         out = ""
         try:
-            p = subprocess.run(["claude", "-p", EXTRACT.format(ids="\n".join(ids), answer=answer), "--model", MODEL,
-                                "--output-format", "json", "--tools", ""], capture_output=True, text=True, timeout=900)
+            # The prompt goes through stdin: Linux refuses a command-line argument over 128 KB.
+            p = subprocess.run(["claude", "-p", "--model", MODEL, "--output-format", "json", "--tools", ""],
+                               input=EXTRACT.format(ids="\n".join(ids), question=question, answer=answer),
+                               capture_output=True, text=True, timeout=900)
             out = p.stdout + p.stderr
             txt = json.loads(p.stdout)["result"]
             return json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
@@ -60,11 +62,11 @@ def extract_chunk(ids, answer):
                 raise RuntimeError("extraction failed 3 times; fix and rerun grade.py, graded rows are kept")
 
 
-def extract(ids, answer):
+def extract(ids, question, answer):
     """The whole answer is read for every chunk of flights; verdicts are merged."""
     verdicts = {}
     for k in range(0, len(ids), CHUNK):
-        verdicts.update(extract_chunk(ids[k:k + CHUNK], answer))
+        verdicts.update(extract_chunk(ids[k:k + CHUNK], question, answer))
     return verdicts
 
 
@@ -97,10 +99,9 @@ def main(src, dst, *opts):
             if key in done:
                 continue
             ids = row["flights"]
-            answer = row["result"] or ""
-            for name, body in (row.get("files") or {}).items():
-                answer += f"\n\nCSV FILE SAVED BY THE AGENT ({name}):\n{body}"
-            verdicts = extract(ids, answer) if not row["is_error"] else {}
+            # Only the final answer is graded: files the agent saved may be its working data.
+            question = row.get("question", "Which flights aren't normal, and why?")
+            verdicts = extract(ids, question, row["result"] or "") if not row["is_error"] else {}
             # The model sees ids with or without ".ulg"; normalise.
             verdicts = {k.removesuffix(".ulg"): v for k, v in verdicts.items()}
             s = score(ids, verdicts, labels)

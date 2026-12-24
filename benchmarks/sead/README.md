@@ -15,15 +15,15 @@ AWS VM (one command, recommended) or on any Ubuntu/macOS machine.
 | Data | [UAV-SEAD](https://huggingface.co/datasets/aykutkabaoglu/uav-flight-anomaly-dataset) (CC BY 4.0): real PX4 `.ulg` flights with expert labels ([paper](https://arxiv.org/abs/2602.13900)). Used natively, no conversion. |
 | Flights | 1,252: every labelled flight except "Uncategorized" and empty files. Fixed order in `manifest.json` (seed 20261216, made by `select_flights.py`). |
 | Sizes | the first 1 flight, the first 600, and all 1,252. Every tool gets the same flights. |
-| Question | `Which flights aren't normal, and why? Export every flight result in a csv file.` after the list of flight paths (for all 1,252: the folder). Nothing else. |
+| Question | `Houston, do we have a problem?` after the list of flight paths (for all 1,252: the folder). Nothing else. |
 | Tools | `wisebucket` (Wise Bucket MCP, built from `main`), `bagel` (bagel-mcp[px4] 2.5.6), `agent-alone` (Bash, Read, Write + Python with pyulog, numpy, pandas). |
 | Agent | Claude Code, `claude -p`, model `claude-opus-5-5` (`BENCH_MODEL`), max 150 turns, 1 h per run. |
 
 Fairness rules, the same for every tool:
-- Every run starts blank: new working dir, new Claude Code config dir (no memory, history or settings), Bagel's cache emptied. Wise Bucket's index is built once before the runs; its time is reported separately (`Wise Bucket store ready in … s` in `run.log`).
+- Every run starts blank: new working dir, new Claude Code config dir (no memory, history or settings), Bagel's cache emptied. Each fleet size has its own folder and its own Wise Bucket index, so no tool can see flights outside its question. The index is built once before the runs; its time is reported separately (`index_s` in `agents.jsonl`, and under each table of `summary.md`).
 - The flights folder is read-only during the runs.
 - One appended system note: the run is unattended, nobody answers questions, all tools are authorized, files go in the working directory. (Without it Bagel stops to ask for approval.)
-- MCP agents can't run code or read files; they may only use their MCP tools and Write (to save the CSV).
+- MCP agents can't run code or read files; they may only use their MCP tools.
 - A run stopped by a usage limit is discarded and restarted after a pause (every 15 min, up to 8 h), never scored.
 
 ## Metrics
@@ -34,7 +34,7 @@ From Claude Code's own stream (`agents.py`):
 - **Cost**: `total_cost_usd` as reported by Claude Code (API-equivalent, also on a subscription).
 
 Accuracy (`grade.py`), against the expert labels (Normal vs any anomaly class):
-1. A fixed prompt (`EXTRACT`, Claude Sonnet, no tools) reads the answer and any CSV the agent saved, and records for each flight what the answer says: normal, not normal or not mentioned. It doesn't judge correctness. It works in batches of 50 flights.
+1. A fixed prompt (`EXTRACT`, Claude Sonnet, no tools) reads the final answer and records for each flight what the answer says: normal, not normal or not mentioned. It doesn't judge correctness. It works in batches of 50 flights.
 2. Plain code then computes recall, precision and false-alarm rate. Not mentioned counts as normal.
 
 `compare.py` puts each tool next to agent alone, as % of its time, context and cost, plus
@@ -128,3 +128,5 @@ the setup, data, prompt and grading are identical.
 
 Each run's raw files are in `results/<run>/`. Agents vary from run to run, even on the
 same flights: with one run per setting, treat accuracy differences as noise.
+The December 2026 runs up to `run-2026-12-20b` asked "Which flights aren't normal, and why?",
+so don't compare them with runs of the current question.
