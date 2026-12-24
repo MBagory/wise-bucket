@@ -63,13 +63,14 @@ caffeinate -i benchmarks/vm/launch.sh           # macOS; on Linux run it directl
 Result: `wb-bench-<date>.tar.gz` with `out/env.txt` (instance, CPU, RAM, OS, every version),
 `out/run.log`, `out/results/agents.jsonl`, `graded.jsonl` and `summary.md`.
 
-Cost and time (from the 20 Dec run on Opus 5.5 and the 24 Dec run on Opus 5.6): the 6 agent runs take about
-40 to 60 min (Wise Bucket ~15 min in total, agent alone ~25–40 min); with the Wise Bucket build,
-the 11 GB download, indexing each fleet size (`index_s`) and grading, plan on about 2 to 3 h on
-the VM. EC2 for m7i.xlarge is about $0.25/h on demand (check your region), so under $1.
-Claude usage is about $10–15 API-equivalent for the 6 runs plus the grading calls; on a
-subscription this can exceed one 5-hour window, in which case the run pauses and resumes
-(set `MAX_HOURS` high enough, e.g. 14).
+Cost and time (from the 20 Dec run on Opus 5.5 and the 24 Dec run on Opus 5.6): the 9 agent runs
+take about 65 to 100 min (Wise Bucket ~15 min in total, each agent-alone pass ~25–40 min); with the
+Wise Bucket build, the 11 GB download, indexing each fleet size (`index_s`) and grading, plan on
+about 2.5 to 3.5 h on the VM. EC2 for m7i.xlarge is about $0.25/h on demand (check your region),
+so about $1. Claude usage is about $15–25 API-equivalent for the 9 runs plus the grading calls;
+on a subscription this can exceed one 5-hour window, in which case the run pauses and resumes
+(set `MAX_HOURS` high enough, e.g. 14). `BENCH_TOOLS=wisebucket,agent-alone` skips the second
+agent-alone pass and saves about a third of the time and usage.
 
 ## Run it on your own machine
 
@@ -83,6 +84,14 @@ python3 benchmarks/sead/compare.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sea
 ```
 Set `export BENCH_MODEL=claude-opus-5-6` first to match the current runs (the default is `sonnet`).
 Your machine's speed changes the times, so compare tools within one run, not across machines.
+
+The run doesn't end at `summary.md`: problems found by one side only still need a hand check.
+Open the flight in the raw log (pyulog, PlotJuggler or Wise Bucket), write the verdict and the
+evidence in `checks.json` (format at the top of `compare.py`), then run `compare.py` again with
+it as 4th argument, so the summary counts only confirmed problems:
+```
+python3 benchmarks/sead/compare.py <agents.jsonl> <graded.jsonl> summary.md checks.json
+```
 
 On your own Linux box or another cloud, `../vm/run.sh` does the whole thing on any fresh
 Ubuntu 24.04 machine with sudo (about 4 vCPU, 16 GB RAM, 60 GB disk): it installs Rust, uv
