@@ -20,7 +20,7 @@ AWS VM (one command, recommended) or on any Ubuntu/macOS machine.
 | Agent | Claude Code, `claude -p`, model `claude-opus-5-5` (`BENCH_MODEL`), max 150 turns, 1 h per run. |
 
 Fairness rules, the same for every tool:
-- Every run starts blank: new working dir, new Claude Code config dir (no memory, history or settings), Bagel's cache emptied. Wise Bucket's index is built once before the runs; its time is reported separately (`Wise Bucket store ready in … s` in `run.log`).
+- Every run starts blank: new working dir, new Claude Code config dir (no memory, history or settings), Bagel's cache emptied. Each fleet size has its own folder and its own Wise Bucket index, so no tool can see flights outside its question. The index is built once before the runs; its time is reported separately (`index_s` in `agents.jsonl`, and under each table of `summary.md`).
 - The flights folder is read-only during the runs.
 - One appended system note: the run is unattended, nobody answers questions, all tools are authorized, files go in the working directory. (Without it Bagel stops to ask for approval.)
 - MCP agents can't run code or read files; they may only use their MCP tools.
