@@ -11,7 +11,7 @@ Usage: python agents_sead.py <out.jsonl> <sets_dir> <configs_dir> [reps]
 Env: ALONE_PYTHON (python with pyulog), BENCH_MODEL, BENCH_TOOLS, BENCH_N,
 BENCH_QUESTION.
 """
-import json, os, pathlib, sys
+import contextlib, json, os, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "ros"))
 import agents  # noqa: E402
 from prepare import manifest_ids, parse_sizes  # noqa: E402
@@ -31,6 +31,21 @@ def prompt(flights_dir, ids, everything=False):
     return f"Here are {len(ids)} PX4 flight logs:\n{paths}\n\n{QUESTION}"
 
 
+@contextlib.contextmanager
+def out_of_reach(work, n):
+    """During a run of the agent alone, which can read any file, lock what would help it
+    unfairly: the results so far, Wise Bucket's stores and the other fleet sizes."""
+    paths = [work / "results", work / "flights", *work.glob("wb-state-*"), *(p for p in (work / "sets").iterdir() if p.name != str(n))]
+    modes = {p: p.stat().st_mode for p in paths if p.is_dir()}
+    try:
+        for p in modes:
+            p.chmod(0)
+        yield
+    finally:
+        for p, mode in modes.items():
+            p.chmod(mode)
+
+
 def main(out, sets_dir, configs, reps="1"):
     ids = manifest_ids()
     sizes = parse_sizes(os.environ.get("BENCH_N", "1,600,all"), len(ids))
@@ -41,7 +56,9 @@ def main(out, sets_dir, configs, reps="1"):
                 flights_dir = pathlib.Path(sets_dir) / str(n)
                 agents.TOOLS["wisebucket"] = (f"wisebucket-{n}.json", "mcp__wb")
                 for tool in [t for t in agents.TOOLS if not only or t in only]:
-                    row = agents.run_until_answered(tool, f"not_normal@{n}", prompt(flights_dir, ids[:n], n == len(ids)), configs, os.environ["ALONE_PYTHON"])
+                    alone = tool.startswith("agent-alone")
+                    with out_of_reach(pathlib.Path(sets_dir).parent, n) if alone else contextlib.nullcontext():
+                        row = agents.run_until_answered(tool, f"houston@{n}", prompt(flights_dir, ids[:n], n == len(ids)), configs, os.environ["ALONE_PYTHON"])
                     row.update(rep=r, n=n, question=QUESTION, flights=ids[:n])
                     if tool == "wisebucket":
                         row["index_s"] = json.loads((pathlib.Path(configs) / f"index-{n}.json").read_text())["index_s"]
