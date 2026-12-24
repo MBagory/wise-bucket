@@ -44,7 +44,8 @@ every problem in these logs, and the dataset's labels only mark position-estimat
    same agent don't report exactly the same problems, so this is the score to compare with.
 
 `compare.py` puts each tool next to agent alone, as % of its time, context and cost, with the
-counts of problems and the full list.
+counts of problems and the full list. Agreement is the problems found by both ÷ all distinct
+problems of the two answers; relative recall is one side's problems ÷ that same pool.
 
 ## Run it on AWS (recommended: known hardware, nothing left behind)
 

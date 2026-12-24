@@ -8,9 +8,9 @@
 | wisebucket | 1 (0) | 87 s | 93% | 79k | 96% | 65k | 100% | $0.83 | 101% |
 | bagel | 1 (0) | 175 s | 188% | 110k | 132% | 96k | 149% | $1.27 | 154% |
 
-| Compared with the LLM alone | Found by both | Only the LLM alone | Only this one | Of the LLM's problems |
-|---|---|---|---|---|
-| wisebucket, rep 0 | 3 | 2 (2 true) | 2 (1 true, 1 unclear) | 3 of 5 |
+| Compared with the LLM alone | Found by both | Only the LLM alone | Only this one | Agreement | Relative recall: LLM alone | Relative recall: this one |
+|---|---|---|---|---|---|---|
+| wisebucket, rep 0 | 3 | 2 (2 true) | 2 (1 true, 1 unclear) | 43% (3 of 7) | 71% (5 of 7) | 71% (5 of 7) |
 
 Problems, wisebucket, rep 0:
 
@@ -32,9 +32,9 @@ Problems, wisebucket, rep 0:
 | wisebucket | 1 (0) | 350 s | 45% | 207k | 59% | 172k | 55% | $2.64 | 54% |
 | bagel | 1 (1) | no answer | – | – | – | – | – | – | – |
 
-| Compared with the LLM alone | Found by both | Only the LLM alone | Only this one | Of the LLM's problems |
-|---|---|---|---|---|
-| wisebucket, rep 0 | 7 | 4 (4 true) | 2 (2 true) | 7 of 11 |
+| Compared with the LLM alone | Found by both | Only the LLM alone | Only this one | Agreement | Relative recall: LLM alone | Relative recall: this one |
+|---|---|---|---|---|---|---|
+| wisebucket, rep 0 | 7 | 4 (4 true) | 2 (2 true) | 54% (7 of 13) | 85% (11 of 13) | 69% (9 of 13) |
 
 Problems, wisebucket, rep 0:
 
