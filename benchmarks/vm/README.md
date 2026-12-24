@@ -13,7 +13,7 @@ Once:
 Each run:
 ```
 export CLAUDE_CODE_OAUTH_TOKEN=<token>
-export BENCH_MODEL=claude-opus-5-5             # optional; also BENCH_N, REPS, INSTANCE_TYPE…
+export BENCH_MODEL=claude-opus-5-6             # optional; also BENCH_N, REPS, INSTANCE_TYPE…
 benchmarks/vm/launch.sh
 ```
 It prints the last log line every minute and ends with `Results: ./wb-bench-<date>.tar.gz`.
