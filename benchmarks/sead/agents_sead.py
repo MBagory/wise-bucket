@@ -1,6 +1,6 @@
 """Real agent runs on UAV-SEAD: Claude Code answers "Houston, do we have a problem?"
 about the first flight of manifest.json, the first 600 and all of them, with Wise
-Bucket and without any MCP (agent alone).
+Bucket and without any MCP (agent alone, run twice to see how much it agrees with itself).
 
 Reuses the runner of the ROS benchmark (../ros/agents.py): same measurements (wall
 time, turns, tokens, peak and first-prompt context, cost reported by Claude Code).
@@ -20,6 +20,7 @@ QUESTION = os.environ.get("BENCH_QUESTION", "Houston, do we have a problem?")
 agents.TOOLS = {
     "wisebucket": (None, "mcp__wb"),  # config set per fleet size in main()
     "agent-alone": (None, "Bash,Read,Write"),
+    "agent-alone-2": (None, "Bash,Read,Write"),  # the same again: how much does the LLM agree with itself?
 }
 
 

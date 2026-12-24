@@ -1,14 +1,15 @@
 """Compare each tool with the LLM-only baseline (agent-alone), per fleet size.
 
-1. Speed:   wall time, and its ratio to agent-alone.
-2. Tokens:  peak context, work context (peak minus first prompt) and API-equivalent
-            cost, each as % of agent-alone.
-3. Trust:   recall / precision / false-alarm rate against the expert labels, and
-            agreement with agent-alone: on how many flights both give the same verdict
-            (normal vs not normal; "not mentioned" counts as normal, as in grading).
+1. Speed:    wall time, and its ratio to agent-alone.
+2. Tokens:   peak context, work context (peak minus first prompt) and API-equivalent
+             cost, each as % of agent-alone.
+3. Findings: problems reported by both, by the LLM alone only and by the tool only
+             (grade.py), with the result of checking the one-sided ones in the raw logs.
 
-Usage: python compare.py <agents.jsonl> <graded.jsonl> [summary.md]
-Several reps of one setting are reduced to their median.
+Usage: python compare.py <agents.jsonl> <graded.jsonl> [summary.md] [checks.json]
+checks.json, written by hand: {"<tool>:<n>:<rep>:<problem id>": {"verdict": "true" | "false"
+| "unclear", "evidence": "..."}}. Several reps of one setting are reduced to their median
+for speed and tokens; their findings are listed rep by rep.
 """
 import json, statistics, sys
 
@@ -32,9 +33,36 @@ def kilo(x):
     return "–" if x is None else f"{x / 1000:.0f}k"
 
 
-def main(agents, graded, out=None):
+def findings(rows, checks):
+    """One table with the counts and one per comparison with every problem."""
+    table = ["| Compared with the LLM alone | Found by both | Only the LLM alone | Only this one | Of the LLM's problems |",
+             "|---|---|---|---|---|"]
+    detail = []
+    for r in rows:
+        name = f"{r['tool']}, rep {r['rep']}"
+        check = lambda p: checks.get(f"{r['tool']}:{r['n']}:{r['rep']}:{p['id']}", {})
+        got = {k: [p for p in r["problems"] if p["found_by"] == k] for k in ("both", "only LLM", "only tool")}
+
+        def cell(kind):
+            seen = [check(p).get("verdict", "not checked") for p in got[kind]]
+            parts = [f"{seen.count(v)} {v}" for v in ("true", "false", "unclear", "not checked") if v in seen]
+            return f"{len(seen)} ({', '.join(parts)})" if seen else "0"
+
+        both, llm = len(got["both"]), len(got["both"]) + len(got["only LLM"])
+        table.append(f"| {name} | {both} | {cell('only LLM')} | {cell('only tool')} | {both} of {llm} |")
+        detail += ["", f"Problems, {name}:", "", "| id | Found by | Problem | Checked in the raw logs |", "|---|---|---|---|"]
+        for p in r["problems"]:
+            c = check(p)
+            note = f"{c['verdict']}: {c['evidence']}" if c else "–" if p["found_by"] == "both" else "not checked"
+            where = f" ({', '.join(p['flights'])})" if p["flights"] else ""
+            detail.append(f"| {p['id']} | {p['found_by']} | {p['problem']}{where} | {note} |")
+    return table + detail
+
+
+def main(agents, graded, out=None, checks=None):
     runs = [json.loads(l) for l in open(agents)]
-    grades = {(g["tool"], g["n"], g["rep"]): g for g in map(json.loads, open(graded))}
+    grades = [json.loads(l) for l in open(graded)]
+    checks = json.load(open(checks)) if checks else {}
     tools = list(dict.fromkeys(r["tool"] for r in runs))
     tools.sort(key=lambda t: t != BASE)
     sizes = sorted({r["n"] for r in runs})
@@ -44,35 +72,25 @@ def main(agents, graded, out=None):
         m = {t: {k: med([r.get(k) for r in rs if not r["is_error"]])
                  for k in ("wall_s", "peak_context_tokens", "work_context_tokens", "cost_usd")}
              for t, rs in rows.items()}
-        # A run that failed or timed out gave no answer, so it has no accuracy either.
-        g = {t: [grades.get((t, n, r["rep"])) for r in rs if not r["is_error"]] for t, rs in rows.items()}
         b = m.get(BASE, {})
         lines += [f"## {n} flight{'s' if n > 1 else ''}", "",
-                  "| Tool | Runs (errors) | Time | vs alone | Peak ctx | vs alone | Work ctx | vs alone | Cost | vs alone"
-                  " | Recall | Precision | False alarms | Same verdict as alone |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-        base_v = [x["verdicts"] for x in g.get(BASE, []) if x]
+                  "| Tool | Runs (errors) | Time | vs alone | Peak ctx | vs alone | Work ctx | vs alone | Cost | vs alone |",
+                  "|---|---|---|---|---|---|---|---|---|---|"]
         for t in tools:
-            mt, gs = m[t], [x for x in g[t] if x]
+            mt = m[t]
             errs = sum(r["is_error"] for r in rows[t])
-            agree = None
-            if t != BASE and base_v and gs:
-                flag = lambda v, i: v.get(i, {}).get("verdict") == "not normal"
-                vals = [sum(flag(a, i) == flag(c, i) for i in rows[t][0]["flights"]) / n
-                        for a in [x["verdicts"] for x in gs] for c in base_v]
-                agree = med(vals)
             lines.append("| " + " | ".join([
                 t, f"{len(rows[t])} ({errs})",
                 "no answer" if errs == len(rows[t]) else f"{fmt(mt['wall_s'], 0)} s", pct(mt["wall_s"], b.get("wall_s")),
                 kilo(mt["peak_context_tokens"]), pct(mt["peak_context_tokens"], b.get("peak_context_tokens")),
                 kilo(mt["work_context_tokens"]), pct(mt["work_context_tokens"], b.get("work_context_tokens")),
-                "–" if mt["cost_usd"] is None else f"${fmt(mt['cost_usd'])}", pct(mt["cost_usd"], b.get("cost_usd")),
-                fmt(med([x["recall"] for x in gs])), fmt(med([x["precision"] for x in gs])),
-                fmt(med([x["false_alarm_rate"] for x in gs])),
-                "baseline" if t == BASE else (f"{100 * agree:.0f}%" if agree is not None else "–")]) + " |")
+                "–" if mt["cost_usd"] is None else f"${fmt(mt['cost_usd'])}", pct(mt["cost_usd"], b.get("cost_usd"))]) + " |")
         index_s = med([r.get("index_s") for r in rows.get("wisebucket", [])])
         if index_s is not None:
             lines += ["", f"Wise Bucket's one-time indexing of these flights, not in its time above: {index_s:.0f} s."]
+        compared = [g for g in grades if g["n"] == n]
+        if compared:
+            lines += [""] + findings(compared, checks)
         lines.append("")
     lines += ["Time = wall time of the whole agent run. Work ctx = peak context minus the first prompt.",
               "Cost = Claude Code's API-equivalent total_cost_usd."]
@@ -83,4 +101,4 @@ def main(agents, graded, out=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

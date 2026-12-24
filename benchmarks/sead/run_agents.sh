@@ -25,7 +25,7 @@ python3 "$HERE/prepare.py" "$WB" "$WORK" "$BENCH_N"
 # The flights are read-only for the runs: no agent can leave notes or scripts beside them.
 chmod -R a-w "$WORK/flights" "$WORK/sets"
 
-# 4. The runs: 3 fleet sizes x 2 tools x REPS. Long answers allowed: up to 150 turns, 1 h each.
+# 4. The runs: 3 fleet sizes x (Wise Bucket, agent alone, agent alone again) x REPS. Long answers allowed: up to 150 turns, 1 h each.
 OUT="${BENCH_OUT:-results/agents.jsonl}"
 BENCH_MAX_TURNS="${BENCH_MAX_TURNS:-150}" BENCH_TIMEOUT_S="${BENCH_TIMEOUT_S:-3600}" \
 ALONE_PYTHON="$WORK/tools/alone/bin/python" \
