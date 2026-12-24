@@ -88,7 +88,8 @@ Your machine's speed changes the times, so compare tools within one run, not acr
 The run doesn't end at `summary.md`: problems found by one side only still need a hand check.
 Open the flight in the raw log (pyulog, PlotJuggler or Wise Bucket), write the verdict and the
 evidence in `checks.json` (format at the top of `compare.py`), then run `compare.py` again with
-it as 4th argument, so the summary counts only confirmed problems:
+it as 4th argument; the summary then splits each one-side count into true, false, unclear and
+not checked, and shows the evidence beside each problem:
 ```
 python3 benchmarks/sead/compare.py <agents.jsonl> <graded.jsonl> summary.md checks.json
 ```
