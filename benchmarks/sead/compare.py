@@ -1,4 +1,5 @@
-"""Compare each tool with the LLM-only baseline (agent-alone), per fleet size.
+"""Compare each tool with the LLM-only baseline, per fleet size. For speed and tokens the
+baseline is the median of all the LLM-alone runs (agent-alone and agent-alone-2).
 
 1. Speed:    wall time, and its ratio to agent-alone.
 2. Tokens:   peak context, work context (peak minus first prompt) and API-equivalent
@@ -77,7 +78,9 @@ def main(agents, graded, out=None, checks=None):
         m = {t: {k: med([r.get(k) for r in rs if not r["is_error"]])
                  for k in ("wall_s", "peak_context_tokens", "work_context_tokens", "cost_usd")}
              for t, rs in rows.items()}
-        b = m.get(BASE, {})
+        # The baseline is every answered run of the LLM alone, agent-alone-2 included.
+        alone = [r for t in tools if t.startswith(BASE) for r in rows[t] if not r["is_error"]]
+        b = {k: med([r.get(k) for r in alone]) for k in m[BASE]} if BASE in m else {}
         lines += [f"## {n} flight{'s' if n > 1 else ''}", "",
                   "| Tool | Runs (errors) | Time | vs alone | Peak ctx | vs alone | Work ctx | vs alone | Cost | vs alone |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
@@ -98,7 +101,8 @@ def main(agents, graded, out=None, checks=None):
             lines += [""] + findings(compared, checks)
         lines.append("")
     lines += ["Time = wall time of the whole agent run. Work ctx = peak context minus the first prompt.",
-              "Cost = Claude Code's API-equivalent total_cost_usd."]
+              "Cost = Claude Code's API-equivalent total_cost_usd.",
+              "vs alone = compared with the median of the LLM-alone runs of that size."]
     text = "\n".join(lines)
     print(text)
     if out:
