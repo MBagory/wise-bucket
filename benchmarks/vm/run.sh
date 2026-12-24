@@ -63,7 +63,8 @@ case "$BENCH" in
     bash scripts/benchmarks/sead/run_agents.sh "$W/sead" "$REPS"
     # A grading failure must not lose the runs: they are packed anyway and can be graded again.
     { python3 scripts/benchmarks/sead/grade.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl" &&
-      python3 scripts/benchmarks/sead/compare.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl" "$W/sead/results/summary.md"
+      python3 scripts/benchmarks/sead/compare.py "$W/sead/results/agents.jsonl" "$W/sead/results/graded.jsonl" "$W/sead/results/summary.md" &&
+      if [ "$REPS" -gt 1 ]; then python3 scripts/benchmarks/sead/repeat.py "$W/sead/results/agents.jsonl" "$W/sead/results"; fi
     } || echo "Grading failed; agents.jsonl is still in the results, rerun grade.py on it"
     cp -r "$W/sead/results" "$W/out/" ;;
   *) echo "unknown BENCH=$BENCH"; exit 1 ;;

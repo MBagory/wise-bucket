@@ -21,7 +21,7 @@ AWS VM (one command, recommended) or on any Ubuntu/macOS machine.
 
 Fairness rules, the same for every tool:
 - Every run starts blank: new working dir, new Claude Code config dir (no memory, history or settings). Each fleet size has its own folder and its own Wise Bucket index, so no tool can see flights outside its question. The index is built once before the runs; its time is reported separately (`index_s` in `agents.jsonl`, and under each table of `summary.md`).
-- The flights folder is read-only during the runs.
+- The flights folder is read-only during the runs. The agent alone can read files, so during its runs the other fleet sizes, the results so far and Wise Bucket's stores are locked.
 - One appended system note: the run is unattended, nobody answers questions, all tools are authorized, files go in the working directory.
 - MCP agents can't run code or read files; they may only use their MCP tools.
 - A run stopped by a usage limit is discarded and restarted after a pause (every 15 min, up to 8 h), never scored.
@@ -44,7 +44,14 @@ every problem in these logs, and the dataset's labels only mark position-estimat
    same agent don't report exactly the same problems, so this is the score to compare with.
 
 `compare.py` puts each tool next to agent alone, as % of its time, context and cost, with the
-counts of problems and the full list.
+counts of problems and the full list. Agreement is the problems found by both ÷ all distinct
+problems of the two answers; relative recall is one side's problems ÷ that same pool.
+
+Variability (`repeat.py`, when `REPS` is above 1): all the runs of the largest size are compared
+with each other. It gives the spread of time, context and cost, Wise Bucket / agent alone with a
+95% confidence interval, and the agreement between every pair of runs, from one common list of
+problems (`problems-<n>.json`, which can be corrected by hand before making the report again).
+For 5 runs of each tool on all the flights: `BENCH_N=all REPS=5 BENCH_TOOLS=wisebucket,agent-alone`.
 
 ## Run it on AWS (recommended: known hardware, nothing left behind)
 

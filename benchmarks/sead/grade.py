@@ -44,16 +44,15 @@ Reply with JSON only, no prose:
 {b}"""
 
 
-def ask_json(prompt):
+def ask_json(prompt, model=MODEL):
     """A reply that isn't JSON is retried 3 times; a usage-limit refusal waits 15 min and
-    retries for up to 8 h. If it still fails the grading stops, and a rerun picks up
-    where it stopped."""
+    retries for up to 8 h. If it still fails, main() leaves the row out and goes on."""
     attempt, waited = 0, 0
     while True:
         out = ""
         try:
             # The prompt goes through stdin: Linux refuses a command-line argument over 128 KB.
-            p = subprocess.run(["claude", "-p", "--model", MODEL, "--output-format", "json", "--tools", ""],
+            p = subprocess.run(["claude", "-p", "--model", model, "--output-format", "json", "--tools", ""],
                                input=prompt, capture_output=True, text=True, timeout=900)
             out = p.stdout + p.stderr
             txt = json.loads(p.stdout)["result"]
@@ -65,7 +64,7 @@ def ask_json(prompt):
                 continue
             attempt += 1
             if attempt >= 3:
-                raise RuntimeError("grading failed 3 times; fix and rerun grade.py, graded rows are kept")
+                raise RuntimeError("grading failed 3 times")
 
 
 def compare(base, other, swap):
@@ -75,13 +74,14 @@ def compare(base, other, swap):
     reply = ask_json(PROMPT.format(n=base["n"], question=base["question"], a=a["result"], b=b["result"]))
     problems = []
     for k, p in enumerate(reply["problems"]):
-        in_a, in_b = bool(p["a"].strip()), bool(p["b"].strip())
+        quote_a, quote_b = (p.get("a") or "").strip(), (p.get("b") or "").strip()
+        in_a, in_b = bool(quote_a), bool(quote_b)
         in_base, in_tool = (in_b, in_a) if swap else (in_a, in_b)
         if not (in_a or in_b):
             continue
         found = "both" if in_base and in_tool else "only LLM" if in_base else "only tool"
-        problems.append({"id": k, "found_by": found, "problem": p["problem"], "flights": p["flights"],
-                         "llm_says": p["b"] if swap else p["a"], "tool_says": p["a"] if swap else p["b"]})
+        problems.append({"id": k, "found_by": found, "problem": p["problem"], "flights": p.get("flights") or [],
+                         "llm_says": quote_b if swap else quote_a, "tool_says": quote_a if swap else quote_b})
     return problems
 
 
@@ -98,15 +98,22 @@ def main(src, dst, *opts):
     # A run without an answer can't be compared.
     rows = [r for r in map(json.loads, open(src)) if not r["is_error"] and r["result"]]
     base = {(r["n"], r["rep"]): r for r in rows if r["tool"] == BASE}
+    failed = []
     with open(dst, "a") as out:
         for row in rows:
             key = (row["tool"], row["n"], row["rep"])
             if row["tool"] == BASE or key in done or key[1:] not in base:
                 continue
-            problems = compare(base[key[1:]], row, swap=row["rep"] % 2 == 1)
+            try:
+                problems = compare(base[key[1:]], row, swap=row["rep"] % 2 == 1)
+            except RuntimeError:
+                failed.append(key)
+                continue
             out.write(json.dumps({"tool": key[0], "n": key[1], "rep": key[2], "problems": problems}) + "\n")
             out.flush()
             print(*key, {k: sum(p["found_by"] == k for p in problems) for k in ("both", "only LLM", "only tool")}, flush=True)
+    if failed:
+        print(f"Not graded: {failed}. Rerun grade.py to try them again; graded rows are kept.", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,14 @@
-"""Compare each tool with the LLM-only baseline (agent-alone), per fleet size.
+"""Compare each tool with the LLM-only baseline, per fleet size. For speed and tokens the
+baseline is the median of all the LLM-alone runs (agent-alone and agent-alone-2).
 
 1. Speed:    wall time, and its ratio to agent-alone.
 2. Tokens:   peak context, work context (peak minus first prompt) and API-equivalent
              cost, each as % of agent-alone.
 3. Findings: problems reported by both, by the LLM alone only and by the tool only
              (grade.py), with the result of checking the one-sided ones in the raw logs.
+             Agreement = both / all distinct problems of the two answers ("any-two
+             agreement" in usability studies, or Jaccard index). Relative recall = one
+             side's problems / that same pool. Problems checked as false leave the pool.
 
 Usage: python compare.py <agents.jsonl> <graded.jsonl> [summary.md] [checks.json]
 checks.json, written by hand: {"<tool>:<n>:<rep>:<problem id>": {"verdict": "true" | "false"
@@ -35,8 +39,8 @@ def kilo(x):
 
 def findings(rows, checks):
     """One table with the counts and one per comparison with every problem."""
-    table = ["| Compared with the LLM alone | Found by both | Only the LLM alone | Only this one | Of the LLM's problems |",
-             "|---|---|---|---|---|"]
+    table = ["| Compared with the LLM alone | Found by both | Only the LLM alone | Only this one | Agreement | Relative recall: LLM alone | Relative recall: this one |",
+             "|---|---|---|---|---|---|---|"]
     detail = []
     for r in rows:
         name = f"{r['tool']}, rep {r['rep']}"
@@ -48,8 +52,10 @@ def findings(rows, checks):
             parts = [f"{seen.count(v)} {v}" for v in ("true", "false", "unclear", "not checked") if v in seen]
             return f"{len(seen)} ({', '.join(parts)})" if seen else "0"
 
-        both, llm = len(got["both"]), len(got["both"]) + len(got["only LLM"])
-        table.append(f"| {name} | {both} | {cell('only LLM')} | {cell('only tool')} | {both} of {llm} |")
+        real = {k: sum(check(p).get("verdict") != "false" for p in ps) for k, ps in got.items()}
+        both, pool = real["both"], sum(real.values())
+        share = lambda x: f"{pct(x, pool)} ({x} of {pool})"
+        table.append(f"| {name} | {len(got['both'])} | {cell('only LLM')} | {cell('only tool')} | {share(both)} | {share(both + real['only LLM'])} | {share(both + real['only tool'])} |")
         detail += ["", f"Problems, {name}:", "", "| id | Found by | Problem | Checked in the raw logs |", "|---|---|---|---|"]
         for p in r["problems"]:
             c = check(p)
@@ -72,7 +78,9 @@ def main(agents, graded, out=None, checks=None):
         m = {t: {k: med([r.get(k) for r in rs if not r["is_error"]])
                  for k in ("wall_s", "peak_context_tokens", "work_context_tokens", "cost_usd")}
              for t, rs in rows.items()}
-        b = m.get(BASE, {})
+        # The baseline is every answered run of the LLM alone, agent-alone-2 included.
+        alone = [r for t in tools if t.startswith(BASE) for r in rows[t] if not r["is_error"]]
+        b = {k: med([r.get(k) for r in alone]) for k in m[BASE]} if BASE in m else {}
         lines += [f"## {n} flight{'s' if n > 1 else ''}", "",
                   "| Tool | Runs (errors) | Time | vs alone | Peak ctx | vs alone | Work ctx | vs alone | Cost | vs alone |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
@@ -93,7 +101,8 @@ def main(agents, graded, out=None, checks=None):
             lines += [""] + findings(compared, checks)
         lines.append("")
     lines += ["Time = wall time of the whole agent run. Work ctx = peak context minus the first prompt.",
-              "Cost = Claude Code's API-equivalent total_cost_usd."]
+              "Cost = Claude Code's API-equivalent total_cost_usd.",
+              "vs alone = compared with the median of the LLM-alone runs of that size."]
     text = "\n".join(lines)
     print(text)
     if out:

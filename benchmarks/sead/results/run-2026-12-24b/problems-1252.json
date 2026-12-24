@@ -1,0 +1,208 @@
+[
+ {
+  "id": 0,
+  "problem": "Attitude estimate freezes in flight when vision drops out",
+  "flights": [
+   "2018-10-04/07_14_51",
+   "2019-01-18/08_16_34"
+  ],
+  "reported_by": {
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 1,
+  "problem": "Main octocopter lacks thrust margin and sinks at full throttle, December 2018 to March 2019",
+  "flights": [
+   "2018-12-14/07_46_36"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 2,
+  "problem": "Crash: front-right thrust lost, flipped from about 3 m",
+  "flights": [
+   "2018-10-04/07_29_45"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 3,
+  "problem": "Crash: quad fell from nearly 5 m after losing its companion computer and vision",
+  "flights": [
+   "2023-08/2023-05-24/02_03_16"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 4,
+  "problem": "Crash: switched to manual with the throttle stick too low",
+  "flights": [
+   "2019-01-21/07_57_00"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 5,
+  "problem": "Kill switch used at about 1.3 m, then a hard impact",
+  "flights": [
+   "2019-01-30/18_34_02"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 6,
+  "problem": "Crash just after a takeoff without attitude estimate",
+  "flights": [
+   "2018-09-01/19_51_23"
+  ],
+  "reported_by": {
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 7,
+  "problem": "Crash: growing roll and yaw oscillation",
+  "flights": [
+   "2018-10-27/15_51_46"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 8,
+  "problem": "Flown again after that crash with a worse motor imbalance",
+  "flights": [
+   "2018-10-27/15_57_23"
+  ],
+  "reported_by": {
+   "LLM alone 1": "matched by hand"
+  }
+ },
+ {
+  "id": 9,
+  "problem": "Recurring loss of vision or companion computer in flight",
+  "flights": [],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 10,
+  "problem": "Quad position failsafe with a wrong or timed-out height",
+  "flights": [
+   "2022-10-22_dhl/03_51_03"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand"
+  }
+ },
+ {
+  "id": 11,
+  "problem": "Quad lost its companion computer and landed hard",
+  "flights": [
+   "2022-09-10/01_48_01"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand"
+  }
+ },
+ {
+  "id": 12,
+  "problem": "Quad blind landing, and kill switch bumped in flight",
+  "flights": [
+   "log_54"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand"
+  }
+ },
+ {
+  "id": 13,
+  "problem": "Octocopter yaw trim jumps between flights",
+  "flights": [
+   "2019-01-03",
+   "2019-01-15"
+  ],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand"
+  }
+ },
+ {
+  "id": 14,
+  "problem": "Quad batteries run too low, low-battery action only warns",
+  "flights": [],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 1": "matched by hand"
+  }
+ },
+ {
+  "id": 15,
+  "problem": "Quad battery current is not measured",
+  "flights": [],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 16,
+  "problem": "Logs miss data, September to December 2018",
+  "flights": [],
+  "reported_by": {
+   "Wise Bucket 1": "matched by hand",
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 17,
+  "problem": "Battery configured with the wrong cell count",
+  "flights": [
+   "2021-10-05/15_10_10"
+  ],
+  "reported_by": {
+   "LLM alone 2": "matched by hand"
+  }
+ },
+ {
+  "id": 18,
+  "problem": "Reboot with motors running after USB disconnect",
+  "flights": [
+   "2018-07-09/18_56_32"
+  ],
+  "reported_by": {
+   "LLM alone 2": "matched by hand"
+  }
+ }
+]
