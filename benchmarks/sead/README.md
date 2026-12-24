@@ -1,8 +1,8 @@
 # UAV-SEAD benchmark: Wise Bucket vs the agent alone
 
 A real AI agent (Claude Code, headless) is given real PX4 flight logs and one question.
-We measure how fast it answers, how much context it uses, and whether its answer
-matches expert labels. Wise Bucket is compared with the same agent using no MCP
+We measure how fast it answers, how much context it uses, and whether it finds the
+same problems. Wise Bucket is compared with the same agent using no MCP
 at all ("agent alone": Claude Code with Bash and a Python that has pyulog).
 
 Everything here is scripted. Anyone with an Anthropic account can rerun it, on an
@@ -33,16 +33,18 @@ From Claude Code's own stream (`agents.py`):
 - **Context**: peak context (largest prompt sent to the model), and work context = peak minus the first prompt (tool definitions + question).
 - **Cost**: `total_cost_usd` as reported by Claude Code (API-equivalent, also on a subscription).
 
-Accuracy (`grade.py`), against the expert labels (Normal vs any anomaly class):
-1. A fixed prompt (`EXTRACT`, Claude Sonnet, no tools) reads the final answer and records for each flight what the answer says: normal, not normal or not mentioned. It doesn't judge correctness. It works in batches of 50 flights.
-2. Plain code then computes recall, precision and false-alarm rate. Not mentioned counts as normal.
+Findings (`grade.py`), against the agent alone. The question has no answer key: nobody knows
+every problem in these logs, and the dataset's labels only mark position-estimate anomalies.
+1. A fixed prompt (`PROMPT`, Claude Sonnet, no tools) reads the two answers, without being told
+   which tool wrote which, and lists every distinct problem: found by both, only by the agent
+   alone, or only by Wise Bucket. It doesn't judge whether a problem is real.
+2. Problems found by one side only are checked in the raw logs by hand and noted in the run's
+   `checks.json` with the evidence, so an invented problem never counts as a discovery.
+3. `agent-alone-2`, a second run of the agent alone, is compared the same way. Two runs of the
+   same agent don't report exactly the same problems, so this is the score to compare with.
 
-`compare.py` puts each tool next to agent alone, as % of its time, context and cost, plus
-"same verdict as alone": the share of flights where both tools reach the same conclusion.
-
-Note: the labels cover state-estimation anomalies (drift or jumps between estimated and
-real position). Published work on this dataset trains on the labels and scores time windows,
-so its numbers are not directly comparable with this zero-shot, per-flight score.
+`compare.py` puts each tool next to agent alone, as % of its time, context and cost, with the
+counts of problems and the full list.
 
 ## Run it on AWS (recommended: known hardware, nothing left behind)
 
@@ -75,7 +77,7 @@ Needs: `claude` signed in (or `ANTHROPIC_API_KEY`), `wisebucket` on PATH
 (`cargo install --locked --path crates/wb-server`), `uv`, `python3`, `curl`, about 30 GB free.
 
 ```
-benchmarks/sead/run_agents.sh ~/wb-sead-bench 1          # download, index, 6 agent runs
+benchmarks/sead/run_agents.sh ~/wb-sead-bench 1          # download, index, 9 agent runs
 python3 benchmarks/sead/grade.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl
 python3 benchmarks/sead/compare.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl summary.md
 ```
@@ -117,7 +119,7 @@ the setup, data, prompt and grading are identical.
 |---|---|---|
 | `BENCH_MODEL` | `sonnet` | model for the agent (`claude-opus-5-6` from 24 Dec; earlier runs used `claude-opus-5-5`, see each `env.txt`) |
 | `BENCH_N` | `1,600,all` | fleet sizes (numbers, `half` or `all`) |
-| `BENCH_TOOLS` | both | `agent-alone` or `wisebucket` to rerun one only |
+| `BENCH_TOOLS` | all three | `wisebucket,agent-alone` to skip the second run of the agent alone |
 | `REPS` | `1` | runs per setting; use 5 for 95% confidence intervals |
 | `BENCH_QUESTION` | see above | replace the question |
 | `BENCH_MAX_TURNS`, `BENCH_TIMEOUT_S` | `150`, `3600` | per-run limits |
