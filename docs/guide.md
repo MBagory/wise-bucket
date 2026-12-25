@@ -281,7 +281,7 @@ Once a recording is extracted, and again when its phases change, Wise Bucket com
 
 - **Statistics:** `n`, `rate_hz`, `dt_median` and `gap_max` (seconds), `min`, `max`, `mean`, `std`, and the quantiles `p05` to `p99`.
 - **`evenly_sampled`:** 99% of the intervals within 10% of the median, and none over 5 medians.
-- **catch22:** the 22 features of [catch22](https://doi.org/10.1007/s10618-019-00647-x) (shape and dynamics of a signal: autocorrelation, spectrum, distribution, entropy…), for evenly sampled float fields with 100 values or more ([ADR 0038](decisions/0038-catch22-features.md)). `catch22_skipped` says why they are empty. Timescales are in samples (× `dt_median` for seconds), `median_freq` in radians per sample.
+- **catch22:** the 22 features of [catch22](https://arxiv.org/abs/1901.10200) (shape and dynamics of a signal: autocorrelation, spectrum, distribution, entropy…), for evenly sampled float fields with 100 values or more ([ADR 0038](decisions/0038-catch22-features.md)). `catch22_skipped` says why they are empty. Timescales are in samples (× `dt_median` for seconds), `median_freq` in radians per sample.
 
 `recordings.notes` says when they are ready (`metrics (table metrics): 210 fields, whole log and 9 phases; catch22 on 64 (skipped: …)`, else `metrics pending`).
 
