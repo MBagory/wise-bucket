@@ -1,0 +1,63 @@
+{
+ "note": "Problems of problems-1252.json that only one tool reported, checked in the raw logs with pyulog.",
+ "14": {
+  "verdict": "true",
+  "evidence": "motor output at 2000, sinking at 2.5 m/s, 181 m/s² impact"
+ },
+ "21": {
+  "verdict": "true",
+  "evidence": "local position speed 45 to 212 m/s in six flights of 24-26 May 2018"
+ },
+ "27": {
+  "verdict": "true",
+  "evidence": "message 'DANGEROUS BATTERY LEVEL, LANDING FAILED'"
+ },
+ "29": {
+  "verdict": "true",
+  "evidence": "checked for run-2026-12-24b"
+ },
+ "31": {
+  "verdict": "true",
+  "evidence": "a kill switch message in 1,206 of 1,252 logs; that it makes in-air kills easier is a judgement"
+ },
+ "33": {
+  "verdict": "true",
+  "evidence": "distance_sensor reads 655.34 m in 17 logs; vision height jumps with it in 7"
+ },
+ "34": {
+  "verdict": "true",
+  "evidence": "'USB disconnected, rebooting' in 5 logs, one with motors running"
+ },
+ "36": {
+  "verdict": "true",
+  "evidence": "orb_subscribe_multi failures in 194 logs"
+ },
+ "37": {
+  "verdict": "true",
+  "evidence": "median ram_usage 0.92"
+ },
+ "38": {
+  "verdict": "true",
+  "evidence": "MPC_THR_HOVER 0.72 at most in most flights, median throttle 0.76"
+ },
+ "39": {
+  "verdict": "true",
+  "evidence": "mag_test_ratio above 1 for over 30% of the flight in 25 flights"
+ },
+ "11": {
+  "verdict": "true",
+  "evidence": "time_slip grows 0.06 to 0.31 s per second in 26 flights, all with GPS fusion"
+ },
+ "15": {
+  "verdict": "true",
+  "evidence": "altitude drops of 1.3, 2.3 and 2.6 m within 4 s of the mode change, stick at 0.00, 0.22 and 0.41"
+ },
+ "20": {
+  "verdict": "true",
+  "evidence": "over 3 m apart in 169 logs, time on the ground included (the answer says 111)"
+ },
+ "40": {
+  "verdict": "true",
+  "evidence": "median field 1.7 to 2.1 G against 0.7 G for the quad's typical flight, throttle about 0.67 against 0.57"
+ }
+}

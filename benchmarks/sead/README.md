@@ -108,3 +108,10 @@ same flights: with one run per setting, treat accuracy differences as noise.
 The December 2026 runs up to `run-2026-12-20b` asked "Which flights aren't normal, and why?",
 so don't compare them with runs of the current question. Runs up to `run-2026-12-24` also
 included Bagel; the benchmark now compares Wise Bucket with the agent alone only.
+
+`run-2026-12-24c` is the reference run: 5 runs of each tool on all 1,252 flights, Opus 5.6
+(`repeat-1252.md`). Wise Bucket took 48% of the agent alone's time (95% interval 35% to 65%)
+and 79% of its cost (65% to 96%), without its one-time indexing (32 min). Problems found in
+common: 43% between the tools, 48% between two runs of the same tool. Five problems, four of
+them crashes, are in all 10 answers. Wise Bucket named the in-flight attitude freeze in 1 of
+5 runs, the agent alone in 4 of 5.
