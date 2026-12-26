@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **A new engineering tenet, "Point, don't conclude":** Wise Bucket chooses what to show first by a stated rule, and leaves what a finding means to the agent and the engineer ([ADR 0045](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0045-point-dont-conclude.md)). Seven [rules for notes](https://github.com/MBagory/wise-bucket/blob/main/docs/notes-rules.md) apply it to `recordings.notes`.
+
 ## [0.4.1] - 2026-12-17
 
 ### Fixed
