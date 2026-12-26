@@ -8,7 +8,7 @@ Wise Bucket: a Rust, local, stdio **MCP server** giving an R&D engineer's AI age
 
 ## Engineering tenets
 
-Ranked in `docs/tenets.md`: frugal and efficient with the agent's context; context stays attached to the data; decode once, query fast; decision records are history, not precedent. The current truth is the code, this file and `docs/`.
+Ranked in `docs/tenets.md`: nothing lost in decoding; point, don't conclude; frugal and efficient with the agent's context; context stays attached to the data; decode once, query fast; decision records are history, not precedent. The current truth is the code, this file and `docs/`.
 
 ## Decisions (do not revisit without the maintainer; ADR numbers point to their history)
 
@@ -46,6 +46,7 @@ delivery: one step at a time; after each, the CI gate (fmt, clippy, tests, netwo
 - Downloads happen only in `demo`, always SHA-256 verified against pinned values.
 - Documentation is part of every change (guide, troubleshooting/FAQ, CHANGELOG), and each design change comes with an ADR (never rewritten; superseded by a new one).
 - A metric is a measurement, not a cause: tools and instructions never claim causality.
+- Anything written to `notes` follows `docs/notes-rules.md`.
 
 ## Layout
 
@@ -56,7 +57,7 @@ crates/wb-server   CLI (clap) + MCP server (rmcp 3.x): src/cli.rs, src/commands/
 crates/wb-data/tests        format tests on generated fixtures (exact values), SQL lockdown
 crates/wb-server/tests      acceptance tests (real binary + real MCP client); samples.rs needs the network (--ignored)
 evals/crosscheck.sh         dev tool, costs tokens: Claude compares Wise Bucket's findings on a format's samples with its own; reports in evals/reports/ (ignored)
-docs/              plain Markdown: guide.md, tenets.md, troubleshooting.md (with FAQ), decisions/ (ADRs), spikes/, plans/, reference/ [generated], examples/
+docs/              plain Markdown: guide.md, tenets.md, notes-rules.md, troubleshooting.md (with FAQ), decisions/ (ADRs), spikes/, plans/, reference/ [generated], examples/
 site/              the wisebucket.io landing page (Tailwind standalone CLI, GitHub Pages, deployed from develop)  # ADR 0033
 ```
 
