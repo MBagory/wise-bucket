@@ -360,6 +360,12 @@ async fn coresense() {
     check("coresense").await;
 }
 
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "network: fetches public recordings"]
+async fn alfa() {
+    check("alfa").await;
+}
+
 #[test]
 fn a_note_points_by_time_and_stream() {
     let p = Problem {

@@ -34,6 +34,7 @@ WB_TRUTH_UPDATE=1 cargo test -p wisebucket --test truth -- --ignored
 | [UAV-SEAD](https://huggingface.co/datasets/aykutkabaoglu/uav-flight-anomaly-dataset) (CC BY 4.0) | PX4 ULog, real flights | 41 of 1,252 | expert labels; attitude freezes, failsafes and impacts read with pyulog | the labels mark position estimate and actuator anomalies, so an "ordinary" flight can still hold another problem; used while designing the notes |
 | [BASiC](https://zenodo.org/records/8195068) (CC BY 4.0) | ArduPilot DataFlash, simulated flights | 28 of 70 | the simulator parameter that causes the failure, read with pymavlink | simulated, one vehicle, sensor failures only |
 | [CoreSense](https://zenodo.org/records/23243295) (CC BY 4.0) | ROS 2 bags (`.db3`), real flights of three small drones | 13 | failures caused by the authors, announced on an event topic and read with sqlite3 | one lab and one mission; the topics published only while a goal runs are reported as stopped streams, also in ordinary runs |
+| [ALFA](https://github.com/castacks/alfa-dataset-tools) (CC BY 4.0) | ROS 1 bags, real flights of a fixed-wing plane | 22 of 39 | the authors disable the engine or a control surface in flight; a status topic says when, read with rosbags | one plane; bags over 130 MB are left out; 9 of the 10 failures found today are found because the plane's software logs an error when the engine is cut |
 
 ## Adding a dataset
 
