@@ -10,3 +10,4 @@ autors = "autors"  # the autors-asc crate
 
 [default.extend-identifiers]
 CANoe = "CANoe"  # Vector's CAN tool
+BASiC = "BASiC"  # a dataset of simulated flights
