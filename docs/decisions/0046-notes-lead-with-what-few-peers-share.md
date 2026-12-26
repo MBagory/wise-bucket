@@ -29,7 +29,7 @@
 - Measured on the 1,252 flights: 24% of the notes start with `rare`; both attitude stops come first there, and first or second when the flight is the only recording. The median length without the events and metrics is unchanged (348 characters, 344 before); the longest is 853 (569 before).
 - On 70 ArduPilot flights (BASiC, simulated sensor failures), the notes name the error codes of the remote control, GPS, accelerometer, gyro and compass failures (50 of 50) and nothing for the 10 barometer failures, as before.
 - No agent has been run with these notes yet: that they are read better is still to be measured.
-- Small groups mislead: drawn from 1,000 flights of one board, 60% of what looks rare among 10 is rare in all of them, 84% among 20, 92% among 30, 98% among 50.
+- Small groups mislead: drawn from 1,000 flights of one board, of what looks rare in the draw, 40% is shared by at most 2% of all of them when the draw has 10 flights, 63% with 20, 73% with 30, 83% with 50 and 88% with 100. Counting up to 5% of them: 58%, 83%, 93%, 97% and 99%.
 - A note changes as recordings arrive: played back in date order, 390 of the 453 facts rare on arrival were still rare at the end.
 - Every query costs about 0.03 s more on 1,252 recordings (0.4 s in all).
 - A problem the notes' facts don't cover stays out of them: a hard landing, a motor at its limit. Those are signal values, for `metrics`.
