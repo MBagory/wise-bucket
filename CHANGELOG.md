@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Notes lead with what few similar recordings share:** `recordings.notes` compares each recording with those of the same machine, and starts with the facts the fewest of them have, with a count: a stream that stopped while the others kept recording, a rare warning, a rare mode. What most recordings share is only counted. With fewer than 20 similar recordings, everything found is listed ([ADR 0046](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0046-notes-lead-with-what-few-peers-share.md)). Every recording is extracted again.
+
 ## [0.4.1] - 2026-12-17
 
 ### Fixed

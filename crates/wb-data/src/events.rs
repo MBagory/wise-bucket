@@ -333,6 +333,7 @@ mod tests {
             properties: Vec::new(),
             declared_start_ns: None,
             events,
+            log_kinds: Vec::new(),
         }
     }
 

@@ -57,6 +57,9 @@ pub struct RecordingMeta {
     /// Modes, arming and landing states its files record (ADR 0040).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub events: Vec<crate::events::Event>,
+    /// The kinds of warnings and errors it logged.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub log_kinds: Vec<crate::peers::LogKind>,
 }
 
 impl RecordingMeta {
@@ -435,8 +438,7 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
     let outcome = match extract::extract(&source, candidate.kind, candidate.dbc.as_ref(), &tmp)
         .await
     {
-        Ok(mut x) => {
-            x.notes.extend(crate::checks::summary(&x.streams));
+        Ok(x) => {
             let events =
                 crate::events::from_streams(candidate.kind, &tmp, &x.streams, &x.properties);
             let meta = RecordingMeta {
@@ -452,6 +454,7 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
                 properties: x.properties,
                 declared_start_ns: x.declared_start_ns,
                 events,
+                log_kinds: x.log_kinds,
             };
             let json = serde_json::to_vec_pretty(&meta)
                 .map_err(|e| err(ErrorKind::Internal, e.to_string()))?;

@@ -12,6 +12,7 @@ use wb_core::roots::{DbcChoice, RecordingKind};
 
 use crate::columns;
 use crate::payload::JsonRows;
+use crate::peers::{LogKind, template};
 use crate::raw::{self, RawRecords};
 use crate::ros2::{self, Decoded, Decoder};
 use crate::sink::{StreamMeta, StreamSink};
@@ -35,6 +36,8 @@ pub struct Extraction {
     pub properties: Vec<(String, String)>,
     /// When the recording says it starts (the ULog header), in nanoseconds.
     pub declared_start_ns: Option<i64>,
+    /// The kinds of warnings and errors it logged.
+    pub log_kinds: Vec<LogKind>,
 }
 
 /// Extracts the recording at `path` into `out` (one Parquet file per stream under `out/data`).
@@ -111,49 +114,54 @@ pub async fn extract(
 /// The warnings and errors of a log stream, for a recording note that points to them.
 #[derive(Debug, Default)]
 pub(crate) struct LogTally {
-    /// `(rank, level)` → count; a lower rank is more severe.
-    counts: BTreeMap<(u8, String), u64>,
-    first_error: Option<String>,
-    first_warning: Option<String>,
+    /// Template → `(level, is an error, first message, count)`, at most [`KINDS`].
+    kinds: BTreeMap<String, (String, bool, String, u64)>,
 }
 
 /// Longest message quoted in a note, in characters.
 const QUOTE: usize = 100;
+/// Kinds of messages kept per log stream, at most.
+const KINDS: usize = 200;
 
 impl LogTally {
-    /// Counts one message at a warning level or worse; `rank` orders the levels
-    /// (0 = most severe).
-    pub fn add(&mut self, rank: u8, level: &str, is_error: bool, message: &str) {
-        *self.counts.entry((rank, level.to_string())).or_default() += 1;
-        let first = if is_error {
-            &mut self.first_error
-        } else {
-            &mut self.first_warning
+    /// Counts one message at a warning level or worse; its numbers don't make another kind.
+    pub fn add(&mut self, level: &str, is_error: bool, message: &str) {
+        self.count(level, is_error, message, template);
+    }
+
+    /// Counts one code: its numbers are what it says.
+    pub fn add_code(&mut self, code: &str) {
+        self.count("ERR", true, code, str::to_string);
+    }
+
+    fn count(&mut self, level: &str, is_error: bool, message: &str, kind: fn(&str) -> String) {
+        let one_line = message.split_whitespace().collect::<Vec<_>>().join(" ");
+        let quote = match one_line.char_indices().nth(QUOTE) {
+            Some((cut, _)) => format!("{}…", &one_line[..cut]),
+            None => one_line,
         };
-        if first.is_none() {
-            let one_line = message.split_whitespace().collect::<Vec<_>>().join(" ");
-            *first = Some(match one_line.char_indices().nth(QUOTE) {
-                Some((cut, _)) => format!("{}…", &one_line[..cut]),
-                None => one_line,
-            });
+        let template = kind(&quote);
+        if let Some(k) = self.kinds.get_mut(&template) {
+            k.3 += 1;
+        } else if self.kinds.len() < KINDS {
+            self.kinds
+                .insert(template, (level.to_string(), is_error, quote, 1));
         }
     }
 
-    /// `4 ERROR, 1 WARNING log messages (stream /rosout), first: "…"`, or nothing.
-    pub fn note(&self, stream: &str) -> Option<String> {
-        if self.counts.is_empty() {
-            return None;
-        }
-        let counts: Vec<String> = self
-            .counts
+    /// The kinds of messages counted, for the comparison with other recordings.
+    pub fn kinds(&self, stream: &str) -> Vec<LogKind> {
+        self.kinds
             .iter()
-            .map(|((_, level), n)| format!("{n} {level}"))
-            .collect();
-        let mut note = format!("{} log messages (stream {stream})", counts.join(", "));
-        if let Some(first) = self.first_error.as_ref().or(self.first_warning.as_ref()) {
-            note.push_str(&format!(", first: \"{first}\""));
-        }
-        Some(note)
+            .map(|(template, (level, error, first, n))| LogKind {
+                stream: stream.to_string(),
+                level: level.clone(),
+                error: *error,
+                template: template.clone(),
+                first: first.clone(),
+                n: *n,
+            })
+            .collect()
     }
 }
 
@@ -500,20 +508,18 @@ impl Topics {
         }
         let raw_index = self.topics.len();
         let mut streams = Vec::new();
-        let mut notes = self.notes;
+        let notes = self.notes;
+        let mut log_kinds = Vec::new();
         // ROS 1 `/rosout_agg` repeats `/rosout`: counted only without it.
         let rosout = self
             .topics
             .iter()
             .any(|t| t.log.is_some() && t.sink.meta.name == "/rosout");
         for mut topic in self.topics {
-            if let Some(note) = topic
-                .log
-                .as_ref()
-                .filter(|_| !(rosout && topic.sink.meta.name == "/rosout_agg"))
-                .and_then(|(l, _)| l.note(&topic.sink.meta.name))
+            if let Some((l, _)) = &topic.log
+                && !(rosout && topic.sink.meta.name == "/rosout_agg")
             {
-                notes.push(note);
+                log_kinds.extend(l.kinds(&topic.sink.meta.name));
             }
             if let Some((failures, first)) = topic.decoder.as_ref().map(Payload::failures)
                 && failures > 0
@@ -542,6 +548,7 @@ impl Topics {
             notes,
             properties: self.properties,
             declared_start_ns: None,
+            log_kinds,
         })
     }
 }
@@ -563,14 +570,14 @@ fn tally_ros_log(
     };
     let (levels, msgs) = (levels.as_primitive::<UInt8Type>(), msgs.as_string::<i32>());
     for i in 0..levels.len() {
-        let (rank, name) = match levels.value(i) {
-            l if l >= fatal => (0, "FATAL"),
-            l if l >= error => (1, "ERROR"),
-            l if l >= warn => (2, "WARN"),
+        let (is_error, name) = match levels.value(i) {
+            l if l >= fatal => (true, "FATAL"),
+            l if l >= error => (true, "ERROR"),
+            l if l >= warn => (false, "WARN"),
             _ => continue,
         };
         let msg = if msgs.is_null(i) { "" } else { msgs.value(i) };
-        tally.add(rank, name, rank < 2, msg);
+        tally.add(name, is_error, msg);
     }
 }
 
@@ -615,24 +622,14 @@ mod tests {
     }
 
     #[test]
-    fn log_notes_point_to_the_worst_first() {
+    fn log_messages_are_counted_by_kind() {
         let mut t = LogTally::default();
-        assert_eq!(t.note("/rosout"), None);
-        t.add(2, "WARN", false, "battery low");
-        t.add(1, "ERROR", true, "lost\nlink");
-        t.add(1, "ERROR", true, "second error");
-        assert_eq!(
-            t.note("/rosout").unwrap(),
-            "2 ERROR, 1 WARN log messages (stream /rosout), first: \"lost link\""
-        );
-        let mut t = LogTally::default();
-        t.add(4, "WARNING", false, &"é".repeat(150));
-        assert_eq!(
-            t.note("x").unwrap(),
-            format!(
-                "1 WARNING log messages (stream x), first: \"{}…\"",
-                "é".repeat(100)
-            )
-        );
+        t.add("ERROR", true, "lost\nlink 1");
+        t.add("ERROR", true, "lost link 22");
+        t.add("WARN", false, &"é".repeat(150));
+        let kinds = t.kinds("/rosout");
+        assert_eq!(kinds.len(), 2);
+        assert_eq!((kinds[0].first.as_str(), kinds[0].n), ("lost link 1", 2));
+        assert_eq!(kinds[1].first, format!("{}…", "é".repeat(100)));
     }
 }

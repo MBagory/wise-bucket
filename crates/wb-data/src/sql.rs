@@ -364,6 +364,7 @@ fn recordings_table(
 ) -> datafusion::common::Result<MemTable> {
     let ts = time_type();
     let context = context_map(rows, notes)?;
+    let peers = crate::peers::notes(rows, notes);
     table(
         vec![
             ("recording", DataType::Utf8),
@@ -416,9 +417,9 @@ fn recordings_table(
                 rows.iter()
                     .zip(phases)
                     .zip(states)
-                    .map(|((r, p), m)| {
-                        let mut all: Vec<String> =
-                            r.meta.as_ref().map_or_else(Vec::new, |m| m.notes.clone());
+                    .zip(peers)
+                    .map(|(((r, p), m), mut all)| {
+                        all.extend(r.meta.iter().flat_map(|m| m.notes.clone()));
                         all.extend(events::note(p));
                         all.extend(m.as_ref().map(metrics::State::note));
                         (!all.is_empty()).then(|| all.join("; "))

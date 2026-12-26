@@ -185,7 +185,7 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
                 if let (Some(subsys), Some(code)) = (get("Subsys"), get("ECode"))
                     && code != 0.0
                 {
-                    errors.add(3, "ERR", true, &format!("Subsys {subsys} ECode {code}"));
+                    errors.add_code(&format!("Subsys {subsys} ECode {code}"));
                 }
             }
             "VER" => {
@@ -273,7 +273,7 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
             extraction.streams.push(meta);
         }
     }
-    extraction.notes.extend(errors.note("ERR"));
+    extraction.log_kinds = errors.kinds("ERR");
     if log.stats.truncated {
         extraction
             .notes
@@ -364,10 +364,9 @@ mod tests {
                 "ArduCopter V4.5.0 (abc)".to_string()
             )]
         );
-        assert_eq!(
-            x.notes,
-            ["1 ERR log messages (stream ERR), first: \"Subsys 16 ECode 2\""]
-        );
+        // An error code keeps its numbers: they are what it says.
+        assert_eq!(x.log_kinds.len(), 1);
+        assert_eq!(x.log_kinds[0].template, "Subsys 16 ECode 2");
 
         // Cut in the middle of the 1001st ATT record (17 bytes each, then two ERR of 13), as
         // by a power loss while logging.

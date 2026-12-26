@@ -568,8 +568,7 @@ async fn every_format_is_extracted_and_queryable() {
     let note = |i: usize| notes[i]["notes"].to_string();
     assert!(note(0).contains("ends mid-record"), "{}", note(0));
     assert!(
-        note(1).contains("1 ERROR log messages (stream /rosout)")
-            && !note(1).contains("/rosout_agg"),
+        note(1).contains(r#"ERROR \"lost link\" in /rosout"#) && !note(1).contains("/rosout_agg"),
         "{}",
         note(1)
     );
@@ -741,8 +740,8 @@ async fn every_format_is_extracted_and_queryable() {
     .await;
     assert_eq!(
         r["notes"],
-        "1 ERROR log messages (stream /rosout), first: \"lost link to /dev/ttyUSB0\"; \
-         1 gap(s) in 1 periodic stream(s), largest 2 s in /sample at 2023-11-14 22:13:23.005; \
+        "/sample has a gap of 2 s at 2023-11-14 22:13:23.005; \
+         ERROR \"lost link to /dev/ttyUSB0\" in /rosout; \
          metrics pending"
     );
     let r = one(

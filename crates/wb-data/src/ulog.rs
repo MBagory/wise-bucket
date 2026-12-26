@@ -26,6 +26,7 @@ use wb_core::error::{ErrorKind, Result, err};
 
 use crate::columns::{T, time_type};
 use crate::extract::{Extraction, LogTally};
+use crate::peers::LogKind;
 use crate::rows::Rows;
 use crate::sink::{FROZEN_T, StreamSink};
 
@@ -351,6 +352,7 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
     .map_err(|e| unreadable(&e))?;
     extraction.declared_start_ns = Some(ns(start));
     extraction.properties = std::mem::take(&mut records.properties);
+    extraction.log_kinds = log_kinds(&records);
     extraction.notes.extend(notes(&records));
     extraction
         .streams
@@ -358,16 +360,20 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
     Ok(extraction)
 }
 
-/// Recording notes that point to the log's problems.
-fn notes(r: &Records) -> Vec<String> {
-    let mut notes = Vec::new();
+/// The kinds of warnings and errors logged.
+fn log_kinds(r: &Records) -> Vec<LogKind> {
     let mut tally = LogTally::default();
     for (_, rank, level, message, _) in &r.logged {
         if *rank <= 4 {
-            tally.add(*rank, level, *rank <= 3, message);
+            tally.add(level, *rank <= 3, message);
         }
     }
-    notes.extend(tally.note("logged_messages"));
+    tally.kinds("logged_messages")
+}
+
+/// Recording notes that point to the log's problems.
+fn notes(r: &Records) -> Vec<String> {
+    let mut notes = Vec::new();
     if !r.dropouts.is_empty() {
         let total: u64 = r.dropouts.iter().map(|(_, ms)| u64::from(*ms)).sum();
         notes.push(format!(

@@ -22,16 +22,13 @@ fn tally_statustext(log: &mut LogTally, fields: &serde_json::Map<String, serde_j
     let Some(level) = severity.map(|s| s.trim_start_matches("MAV_SEVERITY_")) else {
         return;
     };
-    let rank = match level {
-        "EMERGENCY" => 0,
-        "ALERT" => 1,
-        "CRITICAL" => 2,
-        "ERROR" => 3,
-        "WARNING" => 4,
+    let is_error = match level {
+        "EMERGENCY" | "ALERT" | "CRITICAL" | "ERROR" => true,
+        "WARNING" => false,
         _ => return,
     };
     let text = fields.get("text").and_then(|v| v.as_str()).unwrap_or("");
-    log.add(rank, level, rank < 4, text);
+    log.add(level, is_error, text);
 }
 
 /// Length of the MAVLink frame starting at `b[0]`, if `b` starts like one.
@@ -119,7 +116,7 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
     extraction
         .streams
         .extend(raw.finish(out, raw_index, "mavlink")?);
-    extraction.notes.extend(log.note("STATUSTEXT"));
+    extraction.log_kinds = log.kinds("STATUSTEXT");
     if truncated {
         extraction.notes.push(format!(
             "the file ends mid-frame (cut while logging): its valid part was extracted, the cut record kept in stream {RAW}"
@@ -175,10 +172,16 @@ mod tests {
         let out = dir.path().join("out");
         std::fs::create_dir_all(out.join("data")).unwrap();
         let x = read(&path, &out).await.unwrap();
+        let kinds: Vec<(&str, &str, bool)> = x
+            .log_kinds
+            .iter()
+            .map(|l| (l.level.as_str(), l.first.as_str(), l.error))
+            .collect();
         assert_eq!(
-            x.notes,
-            vec![
-                "1 CRITICAL, 1 WARNING log messages (stream STATUSTEXT), first: \"PreArm: Compass not calibrated\""
+            kinds,
+            [
+                ("WARNING", "Low battery", false),
+                ("CRITICAL", "PreArm: Compass not calibrated", true)
             ]
         );
     }

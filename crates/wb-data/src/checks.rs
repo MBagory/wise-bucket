@@ -259,9 +259,8 @@ fn periodic(sample: &mut [i64]) -> Option<i64> {
     (close as f64 >= PERIODIC_SHARE * sample.len() as f64).then_some(median)
 }
 
-/// The recording's notes from its streams' checks.
-pub fn summary(streams: &[StreamMeta]) -> Vec<String> {
-    let mut notes = Vec::new();
+/// Periodic streams that stop before the others: `(name, how long before)`, longest first.
+pub fn early(streams: &[StreamMeta]) -> Vec<(&str, i64)> {
     // The span of the periodic streams: records (parameters, texts) may be stamped
     // long after the last sample.
     let periodic = || streams.iter().filter(|s| s.checks.period_ns.is_some());
@@ -269,23 +268,6 @@ pub fn summary(streams: &[StreamMeta]) -> Vec<String> {
         .filter_map(|s| s.start_ns)
         .min()
         .zip(periodic().filter_map(|s| s.end_ns).max());
-
-    let gapped: Vec<_> = streams.iter().filter(|s| s.checks.gaps > 0).collect();
-    if let Some((s, (at, d))) = gapped
-        .iter()
-        .filter_map(|s| s.checks.max_gap.map(|g| (s, g)))
-        .max_by_key(|(_, (_, d))| *d)
-    {
-        notes.push(format!(
-            "{} gap(s) in {} periodic stream(s), largest {} in {} at {}",
-            gapped.iter().map(|s| s.checks.gaps).sum::<u64>(),
-            gapped.len(),
-            duration(d),
-            s.name,
-            time(at)
-        ));
-    }
-
     let mut early: Vec<(&str, i64)> = periodic()
         .filter_map(|s| {
             let (start, end) = span?;
@@ -297,41 +279,7 @@ pub fn summary(streams: &[StreamMeta]) -> Vec<String> {
         })
         .collect();
     early.sort_by_key(|(_, before)| std::cmp::Reverse(*before));
-    if let Some((name, before)) = early.first() {
-        notes.push(format!(
-            "{} periodic stream(s) stop before the end, earliest {} ({} before)",
-            early.len(),
-            name,
-            duration(*before)
-        ));
-    }
-
-    let backwards: Vec<String> = streams
-        .iter()
-        .filter(|s| s.checks.backwards > 0)
-        .map(|s| s.name.clone())
-        .collect();
-    if !backwards.is_empty() {
-        notes.push(format!(
-            "t goes backwards in {} stream(s): {}",
-            backwards.len(),
-            names(&backwards)
-        ));
-    }
-
-    let flat: Vec<String> = streams
-        .iter()
-        .filter(|s| s.checks.flat)
-        .map(|s| s.name.clone())
-        .collect();
-    if !flat.is_empty() {
-        notes.push(format!(
-            "every float column constant or without values in {} stream(s): {}",
-            flat.len(),
-            names(&flat)
-        ));
-    }
-    notes
+    early
 }
 
 fn names(items: &[String]) -> String {
@@ -342,7 +290,7 @@ fn names(items: &[String]) -> String {
     }
 }
 
-fn duration(ns: i64) -> String {
+pub fn duration(ns: i64) -> String {
     let s = ns as f64 / SEC as f64;
     match s {
         s if s < 1.0 => format!("{} ms", trim(s * 1e3)),
@@ -367,7 +315,7 @@ fn trim(v: f64) -> String {
 }
 
 /// A UTC time, or seconds since boot before 2000.
-fn time(ns: i64) -> String {
+pub fn time(ns: i64) -> String {
     if ns < Y2000 {
         return format!("{} s", trim(ns as f64 / SEC as f64));
     }
