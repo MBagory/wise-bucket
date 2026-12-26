@@ -17,7 +17,7 @@ AWS VM (one command, recommended) or on any Ubuntu/macOS machine.
 | Sizes | the first 1 flight, the first 600, and all 1,252. Every tool gets the same flights. |
 | Question | `Houston, do we have a problem?` after the list of flight paths (for all 1,252: the folder). Nothing else. |
 | Tools | `wisebucket` (Wise Bucket MCP, built from `main`), `agent-alone` (Bash, Read, Write + Python with pyulog, numpy, pandas). |
-| Agent | Claude Code, `claude -p`, model `claude-opus-5-5` (`BENCH_MODEL`), max 150 turns, 1 h per run. |
+| Agent | Claude Code, `claude -p`, model `claude-opus-5-6` (`BENCH_MODEL`), max 150 turns, 1 h per run. |
 
 Fairness rules, the same for every tool:
 - Every run starts blank: new working dir, new Claude Code config dir (no memory, history or settings). Each fleet size has its own folder and its own Wise Bucket index, so no tool can see flights outside its question. The index is built once before the runs; its time is reported separately (`index_s` in `agents.jsonl`, and under each table of `summary.md`).
@@ -64,15 +64,24 @@ git clone https://github.com/MBagory/wise-bucket && cd wise-bucket
 export AWS_PROFILE=<profile>                    # IAM user with ../vm/iam-policy.json
 export CLAUDE_CODE_OAUTH_TOKEN=<token>          # `claude setup-token` (subscription)
 # or: export ANTHROPIC_API_KEY=<key>            # API billing
-export BENCH_MODEL=claude-opus-5-5 MAX_HOURS=14
+# The published setting: all 1,252 flights, 5 runs of each tool.
+export BENCH_MODEL=claude-opus-5-6 BENCH_N=all REPS=5 BENCH_TOOLS=wisebucket,agent-alone MAX_HOURS=14
 caffeinate -i benchmarks/vm/launch.sh           # macOS; on Linux run it directly
 ```
 Result: `wb-bench-<date>.tar.gz` with `out/env.txt` (instance, CPU, RAM, OS, every version),
-`out/run.log`, `out/results/agents.jsonl`, `graded.jsonl` and `summary.md`.
+`out/run.log`, and in `out/results/`: `agents.jsonl`, `graded.jsonl`, `summary.md`, and with
+`REPS` above 1 `repeat-1252.md` (spread, 95% intervals, agreement between runs) and
+`problems-1252.json`. Leave out `BENCH_N`, `REPS` and `BENCH_TOOLS` for the quick 3-size
+comparison (1, 600 and 1,252 flights, one run each, plus a second agent-alone run).
 
-Cost and time (Opus 5.5, Dec 2026): about 3 to 4 h on the VM (35 min of it is Wise Bucket
-indexing), about $3.50 of EC2 in ap-southeast-1, and about $25–30 of API-equivalent usage,
-which is more than one 5-hour window of a Max subscription (the run pauses and resumes).
+Cost and time of the published setting (measured on 24 Dec, Opus 5.6, m7i.xlarge, run
+`results/run-2026-12-24b`): one run on 1,252 flights takes about 5 min with Wise Bucket ($2.80)
+and 10 to 13 min for the agent alone ($3.20–3.80), so the 10 runs take about 1.5 h and about
+$32 of API-equivalent usage. Before them, Wise Bucket indexes the 1,252 flights once (36 min,
+`index_s`), after the Wise Bucket build and the 11 GB download; grading follows. Plan on about
+2.5 to 3 h on the VM, so under $1 of EC2 at about $0.25/h on demand (check your region). On a
+subscription, $32 can exceed one 5-hour window: the run then pauses and resumes, so keep
+`MAX_HOURS` high (14). The quick 3-size comparison cost $24 on the same day, with 49 min of indexing (two sizes).
 
 ## Run it on your own machine
 
@@ -80,24 +89,71 @@ Needs: `claude` signed in (or `ANTHROPIC_API_KEY`), `wisebucket` on PATH
 (`cargo install --locked --path crates/wb-server`), `uv`, `python3`, `curl`, about 30 GB free.
 
 ```
-benchmarks/sead/run_agents.sh ~/wb-sead-bench 1          # download, index, 9 agent runs
-python3 benchmarks/sead/grade.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl
-python3 benchmarks/sead/compare.py ~/wb-sead-bench/results/agents.jsonl ~/wb-sead-bench/results/graded.jsonl summary.md
+export BENCH_MODEL=claude-opus-5-6 BENCH_N=all BENCH_TOOLS=wisebucket,agent-alone   # the published setting
+R=~/wb-sead-bench/results
+benchmarks/sead/run_agents.sh ~/wb-sead-bench 5          # download, index, 10 agent runs
+python3 benchmarks/sead/grade.py $R/agents.jsonl $R/graded.jsonl
+python3 benchmarks/sead/compare.py $R/agents.jsonl $R/graded.jsonl $R/summary.md
+python3 benchmarks/sead/repeat.py $R/agents.jsonl $R          # only with more than 1 run
 ```
+The default model is `sonnet`, hence `BENCH_MODEL`. The second argument of `run_agents.sh` is
+the number of runs per tool (`REPS` on the VM).
 Your machine's speed changes the times, so compare tools within one run, not across machines.
+
+The run doesn't end at `summary.md`: problems found by one side only still need a hand check.
+Open the flight in the raw log (pyulog, PlotJuggler or Wise Bucket), write the verdict and the
+evidence in `checks.json` (format at the top of `compare.py`), then run `compare.py` again with
+it as 4th argument; the summary then splits each one-side count into true, false, unclear and
+not checked, and shows the evidence beside each problem:
+```
+python3 benchmarks/sead/compare.py <agents.jsonl> <graded.jsonl> summary.md checks.json
+```
+
+On your own Linux box or another cloud, `../vm/run.sh` does the whole thing on any fresh
+Ubuntu 24.04 machine with sudo (about 4 vCPU, 16 GB RAM, 60 GB disk): it installs Rust, uv
+and Claude Code, builds Wise Bucket, runs, grades, records `env.txt` and packs
+`~/bench-results.tar.gz`. Copy the script there and run it, with the same token or key:
+```
+CLAUDE_CODE_OAUTH_TOKEN=<token> BENCH_MODEL=claude-opus-5-6 bash run.sh
+```
+
+Things to know when you rerun:
+- Use a new work dir (or `BENCH_OUT=results/<name>.jsonl`) for each run. Results are appended,
+  and `grade.py` skips a (tool, size, rep) it has already graded, so a second run in the same
+  dir would not be graded.
+- The `flights` and `sets` folders are made read-only. To delete the work dir: `chmod -R u+w <dir> && rm -rf <dir>`.
+- Downloads, the per-size folders (`sets/<N>`) and Wise Bucket's per-size indexes are reused
+  when the work dir already has them; the reused `index_s` is the one measured the first time.
+  To add a new fleet size to an existing work dir, first run `chmod -R u+w <dir>/sets`.
+
+## Reproduce a published run exactly
+
+Each `results/<run>/env.txt` records the Wise Bucket commit, the benchmark scripts commit,
+the Claude Code version, the model and the hardware. Pin them all:
+```
+export WB_REF=<wisebucket sha> BENCH_REF=<benchmark scripts sha> CLAUDE_VERSION=<claude version> \
+       BENCH_MODEL=<model> INSTANCE_TYPE=m7i.xlarge
+benchmarks/vm/launch.sh
+```
+The agent itself is not deterministic, so answers and numbers still differ from run to run;
+the setup, data, prompt and grading are identical.
 
 ## Options (environment variables)
 
 | Variable | Default | |
 |---|---|---|
-| `BENCH_MODEL` | `sonnet` | model for the agent (`claude-opus-5-5` for the published runs) |
+| `BENCH_MODEL` | `sonnet` | model for the agent (`claude-opus-5-6` from 24 Dec; earlier runs used `claude-opus-5-5`, see each `env.txt`) |
 | `BENCH_N` | `1,600,all` | fleet sizes (numbers, `half` or `all`) |
 | `BENCH_TOOLS` | all three | `wisebucket,agent-alone` to skip the second run of the agent alone |
 | `REPS` | `1` | runs per setting; use 5 for 95% confidence intervals |
 | `BENCH_QUESTION` | see above | replace the question |
 | `BENCH_MAX_TURNS`, `BENCH_TIMEOUT_S` | `150`, `3600` | per-run limits |
 | `WB_REF`, `BENCH_REF` | `main`, this branch | git refs built/used on the VM |
+| `CLAUDE_VERSION` | latest | Claude Code version installed on the VM (e.g. `2.1.353`) |
 | `MAX_HOURS` | `10` | the VM powers off after this, whatever happens |
+| `INSTANCE_TYPE`, `DISK_GB` | `m7i.xlarge`, `60` | VM size (AWS only) |
+| `AWS_PROFILE`, `AWS_REGION` | your AWS CLI defaults | account and region of the VM (AWS only) |
+| `OUT_DIR` | current dir | where `launch.sh` saves the results tarball |
 
 `grade.py … --redo tool:n,…` regrades chosen rows (e.g. after a grading failure).
 
