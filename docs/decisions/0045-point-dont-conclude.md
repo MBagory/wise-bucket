@@ -25,7 +25,7 @@ The agent may suggest causes, as hypotheses; the engineer concludes.
 
 The notes get their own seven rules, in [`docs/notes-rules.md`](../notes-rules.md): a page that can be edited, because a released ADR can't.
 
-It ranks above frugality: naming the rule and what was left out costs a few words, but a number without them can mislead.
+The tenet ranks above frugality: naming the rule and what was left out costs a few words, but a number without them can mislead.
 
 ## Alternatives
 
