@@ -6,7 +6,7 @@
 
 Each dataset has two files in [`crates/wb-server/tests/truth/`](../crates/wb-server/tests/truth):
 
-- `<dataset>.json`: recordings (URL, SHA-256) and their known problems (start, end, and the stream when it is known). The script next to it writes it, and never reads Wise Bucket's output.
+- `<dataset>.json`: recordings (where to download them, SHA-256) and their known problems (start, end, and the stream when it is known). The script next to it writes it, and never reads Wise Bucket's output.
 - `<dataset>.expected.json`: what the notes do today for each of them.
 
 | Outcome | Meaning |
@@ -33,6 +33,7 @@ WB_TRUTH_UPDATE=1 cargo test -p wisebucket --test truth -- --ignored
 | --- | --- | --- | --- | --- |
 | [UAV-SEAD](https://huggingface.co/datasets/aykutkabaoglu/uav-flight-anomaly-dataset) (CC BY 4.0) | PX4 ULog, real flights | 41 of 1,252 | expert labels; attitude freezes, failsafes and impacts read with pyulog | the labels mark position estimate and actuator anomalies, so an "ordinary" flight can still hold another problem; used while designing the notes |
 | [BASiC](https://zenodo.org/records/8195068) (CC BY 4.0) | ArduPilot DataFlash, simulated flights | 28 of 70 | the simulator parameter that causes the failure, read with pymavlink | simulated, one vehicle, sensor failures only |
+| [CoreSense](https://zenodo.org/records/23243295) (CC BY 4.0) | ROS 2 bags (`.db3`), real flights of three small drones | 13 | failures caused by the authors, announced on an event topic and read with sqlite3 | one lab and one mission; the topics published only while a goal runs are reported as stopped streams, also in ordinary runs |
 
 ## Adding a dataset
 

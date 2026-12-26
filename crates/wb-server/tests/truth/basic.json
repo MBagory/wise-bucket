@@ -1,20 +1,28 @@
 {
  "dataset": "https://zenodo.org/records/8195068",
  "license": "CC-BY-4.0",
- "archive": {
-  "url": "https://zenodo.org/api/records/8195068/files/DataFlash%20Binary%20Logs.rar/content",
-  "sha256": "0a00d35376a4019a31dd486bd5d985a5c6252044e7b3c68d033945f7d771bf06",
-  "folder": "DataFlash Binary Logs"
+ "archives": {
+  "logs": {
+   "url": "https://zenodo.org/api/records/8195068/files/DataFlash%20Binary%20Logs.rar/content",
+   "sha256": "0a00d35376a4019a31dd486bd5d985a5c6252044e7b3c68d033945f7d771bf06",
+   "folder": "DataFlash Binary Logs"
+  }
  },
  "recordings": [
   {
    "path": "2022-07-26 05-49-12 (No Failure).bin",
-   "sha256": "f1a376e9cf901745b271ca8e64074a8d8678aaedc4f0b4f483a25ff9d3b939c1",
+   "files": {
+    "2022-07-26 05-49-12 (No Failure).bin": "f1a376e9cf901745b271ca8e64074a8d8678aaedc4f0b4f483a25ff9d3b939c1"
+   },
+   "archive": "logs",
    "problems": []
   },
   {
    "path": "2022-07-26 06-25-08 (RC Failure).bin",
-   "sha256": "0b59f56c0c62f7ae6f85fe62a3f96a95943b1981fedb1b89f38aa036e84bfa04",
+   "files": {
+    "2022-07-26 06-25-08 (RC Failure).bin": "0b59f56c0c62f7ae6f85fe62a3f96a95943b1981fedb1b89f38aa036e84bfa04"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "RC failure",
@@ -30,7 +38,10 @@
   },
   {
    "path": "2022-07-26 06-46-30 (GPS Failure).bin",
-   "sha256": "b8e0f86117bc89ac08ce07c2bf8bcb804505ede4bf3787c22ca01e87cf1715d2",
+   "files": {
+    "2022-07-26 06-46-30 (GPS Failure).bin": "b8e0f86117bc89ac08ce07c2bf8bcb804505ede4bf3787c22ca01e87cf1715d2"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "GPS failure",
@@ -46,7 +57,10 @@
   },
   {
    "path": "2022-07-26 17-02-53 (Accelerometer Failure).bin",
-   "sha256": "08b8043a9e11bba933dd19172fdb795c36d2e4228ca5657d26233ccbda367735",
+   "files": {
+    "2022-07-26 17-02-53 (Accelerometer Failure).bin": "08b8043a9e11bba933dd19172fdb795c36d2e4228ca5657d26233ccbda367735"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Accelerometer failure",
@@ -61,7 +75,10 @@
   },
   {
    "path": "2022-07-26 18-11-42 (Gyro Failure).bin",
-   "sha256": "968e44a1be1f21af652c6c6999c442e0fe8bc38932a1e26b94f0dad28b9e4b66",
+   "files": {
+    "2022-07-26 18-11-42 (Gyro Failure).bin": "968e44a1be1f21af652c6c6999c442e0fe8bc38932a1e26b94f0dad28b9e4b66"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Gyro failure",
@@ -76,7 +93,10 @@
   },
   {
    "path": "2022-07-26 18-26-44 (Compass Failure).bin",
-   "sha256": "490df348654d253627ee3ad80f982c3130b0482cd5a880d6e8c4d60881733641",
+   "files": {
+    "2022-07-26 18-26-44 (Compass Failure).bin": "490df348654d253627ee3ad80f982c3130b0482cd5a880d6e8c4d60881733641"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Compass failure",
@@ -91,7 +111,10 @@
   },
   {
    "path": "2022-07-26 18-37-31 (Barometer Failure).bin",
-   "sha256": "a07f114aeef93ad794dbd6d6f5bebc8d84e6e761d5343d6f1e14393d0771299c",
+   "files": {
+    "2022-07-26 18-37-31 (Barometer Failure).bin": "a07f114aeef93ad794dbd6d6f5bebc8d84e6e761d5343d6f1e14393d0771299c"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Barometer failure",
@@ -103,12 +126,18 @@
   },
   {
    "path": "2022-07-26 20-33-38 (No Failure).bin",
-   "sha256": "c928d469363cb2bb6cd6c86f4c130d03d05b9a687919a556157009b2bb1aa6dc",
+   "files": {
+    "2022-07-26 20-33-38 (No Failure).bin": "c928d469363cb2bb6cd6c86f4c130d03d05b9a687919a556157009b2bb1aa6dc"
+   },
+   "archive": "logs",
    "problems": []
   },
   {
    "path": "2022-07-26 20-43-46 (RC Failure).bin",
-   "sha256": "877e432d0d790b617dd1370fcc5c9d9550e2f640d3d50562079032fc04c8251f",
+   "files": {
+    "2022-07-26 20-43-46 (RC Failure).bin": "877e432d0d790b617dd1370fcc5c9d9550e2f640d3d50562079032fc04c8251f"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "RC failure",
@@ -124,7 +153,10 @@
   },
   {
    "path": "2022-07-26 20-51-21 (GPS Failure).bin",
-   "sha256": "c7194c9a83c843b7ecf69e8130b90d9e7be77b93b46202392d9f4d0101cf021f",
+   "files": {
+    "2022-07-26 20-51-21 (GPS Failure).bin": "c7194c9a83c843b7ecf69e8130b90d9e7be77b93b46202392d9f4d0101cf021f"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "GPS failure",
@@ -140,7 +172,10 @@
   },
   {
    "path": "2022-07-26 22-42-02 (Accelerometer Failure).bin",
-   "sha256": "1a13cf4880703c802b4c1dc49ce343d9215327d8a6d792853a01d815a2667b92",
+   "files": {
+    "2022-07-26 22-42-02 (Accelerometer Failure).bin": "1a13cf4880703c802b4c1dc49ce343d9215327d8a6d792853a01d815a2667b92"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Accelerometer failure",
@@ -155,7 +190,10 @@
   },
   {
    "path": "2022-07-26 22-52-16 (Gyro Failure).bin",
-   "sha256": "f34756e15ddbc0c52430ca5dba7a35af732b61e1d77c58eb179d5f1d30f70081",
+   "files": {
+    "2022-07-26 22-52-16 (Gyro Failure).bin": "f34756e15ddbc0c52430ca5dba7a35af732b61e1d77c58eb179d5f1d30f70081"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Gyro failure",
@@ -170,7 +208,10 @@
   },
   {
    "path": "2022-07-26 23-02-26 (Compass Failure).bin",
-   "sha256": "6f4fc8034462bd0e6d1e1fd7807563667ef059db09917ec770b84b37190e0ee1",
+   "files": {
+    "2022-07-26 23-02-26 (Compass Failure).bin": "6f4fc8034462bd0e6d1e1fd7807563667ef059db09917ec770b84b37190e0ee1"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Compass failure",
@@ -185,7 +226,10 @@
   },
   {
    "path": "2022-07-26 23-12-59 (Barometer Failure).bin",
-   "sha256": "b2692957a17458c71406606632e7034d54bd9d0c050bda786b42a0681da1bafc",
+   "files": {
+    "2022-07-26 23-12-59 (Barometer Failure).bin": "b2692957a17458c71406606632e7034d54bd9d0c050bda786b42a0681da1bafc"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Barometer failure",
@@ -197,12 +241,18 @@
   },
   {
    "path": "2022-07-27 07-43-42 (No Failure).bin",
-   "sha256": "cec7e077ebfd65381c53371a39cdc4c8ce6199fbccbcd49bf2e04c86df6a97b0",
+   "files": {
+    "2022-07-27 07-43-42 (No Failure).bin": "cec7e077ebfd65381c53371a39cdc4c8ce6199fbccbcd49bf2e04c86df6a97b0"
+   },
+   "archive": "logs",
    "problems": []
   },
   {
    "path": "2022-07-27 16-13-54 (RC Failure).bin",
-   "sha256": "b62f05771458a45d6fe48f5bc606d27946efb21a247d1d7bc4590bb9eb538185",
+   "files": {
+    "2022-07-27 16-13-54 (RC Failure).bin": "b62f05771458a45d6fe48f5bc606d27946efb21a247d1d7bc4590bb9eb538185"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "RC failure",
@@ -218,7 +268,10 @@
   },
   {
    "path": "2022-07-27 16-20-44 (GPS Failure).bin",
-   "sha256": "00f51c1d50c2cdfae001914c0461d3e7688774fe2212542cc29016a00272ef3a",
+   "files": {
+    "2022-07-27 16-20-44 (GPS Failure).bin": "00f51c1d50c2cdfae001914c0461d3e7688774fe2212542cc29016a00272ef3a"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "GPS failure",
@@ -234,7 +287,10 @@
   },
   {
    "path": "2022-07-27 16-29-23 (Accelerometer Failure).bin",
-   "sha256": "2de8b38fc282df672120f29c0cb65e19ced15693875c8382c3b7850d0124bb77",
+   "files": {
+    "2022-07-27 16-29-23 (Accelerometer Failure).bin": "2de8b38fc282df672120f29c0cb65e19ced15693875c8382c3b7850d0124bb77"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Accelerometer failure",
@@ -249,7 +305,10 @@
   },
   {
    "path": "2022-07-27 16-45-02 (Gyro Failure).bin",
-   "sha256": "1898339bb44adaf06fc1508b2d428ac7a5214fde1e9cb81c0d4cdec04db82a8d",
+   "files": {
+    "2022-07-27 16-45-02 (Gyro Failure).bin": "1898339bb44adaf06fc1508b2d428ac7a5214fde1e9cb81c0d4cdec04db82a8d"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Gyro failure",
@@ -264,7 +323,10 @@
   },
   {
    "path": "2022-07-27 17-05-17 (Compass Failure).bin",
-   "sha256": "bf8bb1c722a16dddb60af4578fc821c415f4f8bc764d81a8f63863d622a80e15",
+   "files": {
+    "2022-07-27 17-05-17 (Compass Failure).bin": "bf8bb1c722a16dddb60af4578fc821c415f4f8bc764d81a8f63863d622a80e15"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Compass failure",
@@ -279,7 +341,10 @@
   },
   {
    "path": "2022-07-27 17-16-34 (Barometer Failure).bin",
-   "sha256": "828ade24f26f6b5a9727b5e92aa462c4c5a7055e00e06e2fee0d346104488236",
+   "files": {
+    "2022-07-27 17-16-34 (Barometer Failure).bin": "828ade24f26f6b5a9727b5e92aa462c4c5a7055e00e06e2fee0d346104488236"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Barometer failure",
@@ -291,12 +356,18 @@
   },
   {
    "path": "2022-07-27 17-30-52 (No Failure).bin",
-   "sha256": "c80dae9e7b0d0c5903beaf0294f352abb0287377f354bda5355a7670bfbc9516",
+   "files": {
+    "2022-07-27 17-30-52 (No Failure).bin": "c80dae9e7b0d0c5903beaf0294f352abb0287377f354bda5355a7670bfbc9516"
+   },
+   "archive": "logs",
    "problems": []
   },
   {
    "path": "2022-07-27 17-47-08 (RC Failure).bin",
-   "sha256": "bf2380bfbf0275fb7a286956805be2eb338366136a5b8d7dfbb1e8cddacc1623",
+   "files": {
+    "2022-07-27 17-47-08 (RC Failure).bin": "bf2380bfbf0275fb7a286956805be2eb338366136a5b8d7dfbb1e8cddacc1623"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "RC failure",
@@ -312,7 +383,10 @@
   },
   {
    "path": "2022-07-27 17-54-38 (GPS Failure).bin",
-   "sha256": "21b895177ac74325241e772d6d144bc50b3704a9d2f410297e7acdef6fa9620b",
+   "files": {
+    "2022-07-27 17-54-38 (GPS Failure).bin": "21b895177ac74325241e772d6d144bc50b3704a9d2f410297e7acdef6fa9620b"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "GPS failure",
@@ -329,7 +403,10 @@
   },
   {
    "path": "2022-07-27 18-23-50 (Accelerometer Failure).bin",
-   "sha256": "1a71f0d40e98bfad9f4f5a520d6295120016070636dada3b51196ba374120ae8",
+   "files": {
+    "2022-07-27 18-23-50 (Accelerometer Failure).bin": "1a71f0d40e98bfad9f4f5a520d6295120016070636dada3b51196ba374120ae8"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Accelerometer failure",
@@ -344,7 +421,10 @@
   },
   {
    "path": "2022-07-27 18-35-18 (Gyro Failure).bin",
-   "sha256": "cf0c36dbab9f09755b5dbd44697f546c6c909222fbcae75d74ddf60e38c9a0e4",
+   "files": {
+    "2022-07-27 18-35-18 (Gyro Failure).bin": "cf0c36dbab9f09755b5dbd44697f546c6c909222fbcae75d74ddf60e38c9a0e4"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Gyro failure",
@@ -359,7 +439,10 @@
   },
   {
    "path": "2022-07-27 18-45-54 (Compass Failure).bin",
-   "sha256": "9468ec036aa456057cabbe339c16d65fcf0b89e0396ae1e7626c7bc12af395f9",
+   "files": {
+    "2022-07-27 18-45-54 (Compass Failure).bin": "9468ec036aa456057cabbe339c16d65fcf0b89e0396ae1e7626c7bc12af395f9"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Compass failure",
@@ -374,7 +457,10 @@
   },
   {
    "path": "2022-07-27 18-52-47 (Barometer Failure).bin",
-   "sha256": "6f637ab492a3bad9720e6ca65a46ff9d4aa16b70ccd6081c044d7f3c35a4f9ad",
+   "files": {
+    "2022-07-27 18-52-47 (Barometer Failure).bin": "6f637ab492a3bad9720e6ca65a46ff9d4aa16b70ccd6081c044d7f3c35a4f9ad"
+   },
+   "archive": "logs",
    "problems": [
     {
      "what": "Barometer failure",

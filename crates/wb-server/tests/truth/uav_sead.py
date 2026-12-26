@@ -148,7 +148,7 @@ def main(cache):
         recordings.append(
             {
                 "path": f"{flight}.ulg",
-                "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
+                "files": {f"{flight}.ulg": hashlib.sha256(file.read_bytes()).hexdigest()},
                 "problems": known,
             }
         )

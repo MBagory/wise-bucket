@@ -31,24 +31,30 @@ const QUOTED: usize = 60;
 
 #[derive(Deserialize)]
 struct Dataset {
-    /// Where each `path` is downloaded from, unless `archive` holds them all.
+    /// Where the files are downloaded from one by one, unless they come in archives.
     base: Option<String>,
-    archive: Option<Archive>,
+    #[serde(default)]
+    archives: BTreeMap<String, Archive>,
     recordings: Vec<Recording>,
 }
 
-/// An archive bsdtar can read; its recordings lie in `folder`.
+/// An archive bsdtar can read.
 #[derive(Deserialize)]
 struct Archive {
     url: String,
     sha256: String,
+    /// The folder that holds the recordings; empty at the top.
     folder: String,
 }
 
 #[derive(Deserialize)]
 struct Recording {
+    /// Its path in the store: a file, or a folder for a ROS 2 bag.
     path: String,
-    sha256: String,
+    /// Its files and their SHA-256.
+    files: BTreeMap<String, String>,
+    /// The archive that holds it.
+    archive: Option<String>,
     /// Empty for an ordinary recording.
     problems: Vec<Problem>,
 }
@@ -56,7 +62,7 @@ struct Recording {
 #[derive(Deserialize)]
 struct Problem {
     what: String,
-    /// Seconds since boot, the clock of the logs.
+    /// Seconds since boot for drone logs, since the recording started for bags.
     start: f64,
     end: f64,
     /// The stream where it shows, when the truth says so: the note must name it too.
@@ -88,18 +94,18 @@ enum Outcome {
     },
 }
 
-/// Times quoted by a note after "at" or "after", in seconds since boot: `162.7 s`, or a
-/// UTC date and time when the recording's boot time is known. A duration is not a time.
-fn times(note: &str, boot: Option<f64>) -> Vec<f64> {
+/// Times quoted by a note after "at" or "after", in the clock of the problems: `162.7 s`, or a
+/// UTC date and time when that clock's origin is known. A duration is not a time.
+fn times(note: &str, origin: Option<f64>) -> Vec<f64> {
     let clean = |w: &str| w.trim_end_matches([';', ',', '.', ')']).to_string();
     let words: Vec<String> = note.split_whitespace().map(clean).collect();
     words
         .windows(3)
         .filter(|w| matches!(w[0].as_str(), "at" | "after"))
-        .filter_map(|w| match (w[2].as_str(), boot) {
+        .filter_map(|w| match (w[2].as_str(), origin) {
             ("s", _) => w[1].parse().ok(),
-            (time, Some(boot)) if w[1].len() == 10 => {
-                Some((day_seconds(time)? - boot).rem_euclid(86_400.0))
+            (time, Some(origin)) if w[1].len() == 10 => {
+                Some((day_seconds(time)? - origin).rem_euclid(86_400.0))
             }
             _ => None,
         })
@@ -124,11 +130,11 @@ fn names(note: &str, stream: &str) -> bool {
         .any(|(i, _)| !note[..i].ends_with(part) && !note[i + stream.len()..].starts_with(part))
 }
 
-fn points_to(note: &str, p: &Problem, boot: Option<f64>) -> bool {
+fn points_to(note: &str, p: &Problem, origin: Option<f64>) -> bool {
     let until = p.end.min(p.start + FIRST_S) + MARGIN_S;
     let quoted = |m: &String| note.contains(&m.chars().take(QUOTED).collect::<String>());
     p.messages.iter().any(quoted)
-        || times(note, boot)
+        || times(note, origin)
             .iter()
             .any(|t| (p.start - MARGIN_S..=until).contains(t))
 }
@@ -137,22 +143,22 @@ fn outcome(
     rec: &Recording,
     summary: &str,
     streams: &[(String, String)],
-    boot: Option<f64>,
+    origin: Option<f64>,
 ) -> Outcome {
     if rec.problems.is_empty() {
         let named = streams.iter().filter(|(s, _)| names(summary, s)).count();
         return Outcome::Ordinary {
-            pointers: named + times(summary, boot).len(),
+            pointers: named + times(summary, origin).len(),
         };
     }
     let found = |p: &Problem| {
         let is = |s: &str| p.stream.as_ref().is_none_or(|want| want == s);
         let named = p.stream.as_ref().is_none_or(|s| names(summary, s));
-        if named && points_to(summary, p, boot) {
+        if named && points_to(summary, p, origin) {
             Found::Summary
         } else if streams
             .iter()
-            .any(|(s, note)| is(s) && points_to(note, p, boot))
+            .any(|(s, note)| is(s) && points_to(note, p, origin))
         {
             Found::Stream
         } else {
@@ -206,44 +212,60 @@ fn differences(
 fn fetch(data: &Dataset, cache: &Path) {
     let progress = |m: &str| eprintln!("{m}");
     let ready = |r: &Recording| {
-        let file = cache.join(&r.path);
-        file.is_file() && fsutil::file_sha256(&file).unwrap() == r.sha256
+        r.files.iter().all(|(path, sha256)| {
+            let file = cache.join(path);
+            file.is_file() && fsutil::file_sha256(&file).unwrap() == *sha256
+        })
     };
-    if let Some(a) = &data.archive
-        && !data.recordings.iter().all(ready)
-    {
-        let file = cache.with_extension("archive");
-        fsutil::download_verified(&a.url, &file, &a.sha256, &progress).unwrap();
-        std::fs::create_dir_all(cache).unwrap();
-        // Through a list: the names hold spaces and parentheses.
-        let list = cache.with_extension("list");
-        let names = data.recordings.iter();
-        let names: Vec<_> = names.map(|r| format!("{}/{}", a.folder, r.path)).collect();
-        std::fs::write(&list, names.join("\n")).unwrap();
-        let depth = a.folder.split('/').count().to_string();
-        let status = std::process::Command::new("bsdtar")
-            .args(["--strip-components", &depth, "-C"])
-            .arg(cache)
-            .arg("-T")
-            .arg(&list)
-            .arg("-xf")
-            .arg(&file)
-            .status()
-            .expect("bsdtar (libarchive-tools on Debian and Ubuntu, included in macOS)");
-        assert!(status.success(), "bsdtar: {status}");
-        // The archive is not needed again, and a CI cache keeps the whole folder.
-        std::fs::remove_file(&file).unwrap();
-    }
-    for r in &data.recordings {
-        match &data.base {
-            Some(base) => {
-                let url = format!("{base}{}", r.path);
-                fsutil::download_verified(&url, &cache.join(&r.path), &r.sha256, &progress)
-                    .unwrap();
-            }
-            None => assert!(ready(r), "{}: not the content expected", r.path),
+    for (name, a) in &data.archives {
+        let held: Vec<_> = data
+            .recordings
+            .iter()
+            .filter(|r| r.archive.as_ref() == Some(name))
+            .collect();
+        if !held.iter().all(|r| ready(r)) {
+            unpack(a, &held, cache);
         }
     }
+    for r in &data.recordings {
+        if let Some(base) = &data.base {
+            for (path, sha256) in &r.files {
+                let url = format!("{base}{path}");
+                fsutil::download_verified(&url, &cache.join(path), sha256, &progress).unwrap();
+            }
+        }
+        assert!(ready(r), "{}: not the content expected", r.path);
+    }
+}
+
+fn unpack(a: &Archive, recordings: &[&Recording], cache: &Path) {
+    let file = cache.with_extension("archive");
+    fsutil::download_verified(&a.url, &file, &a.sha256, &|m| eprintln!("{m}")).unwrap();
+    std::fs::create_dir_all(cache).unwrap();
+    // Through a list: names may hold spaces and parentheses.
+    let list = cache.with_extension("list");
+    let names: Vec<_> = recordings
+        .iter()
+        .flat_map(|r| r.files.keys())
+        .map(|f| match a.folder.as_str() {
+            "" => f.clone(),
+            folder => format!("{folder}/{f}"),
+        })
+        .collect();
+    std::fs::write(&list, names.join("\n")).unwrap();
+    let depth = a.folder.split('/').filter(|f| !f.is_empty()).count();
+    let status = std::process::Command::new("bsdtar")
+        .args(["--strip-components", &depth.to_string(), "-C"])
+        .arg(cache)
+        .arg("-T")
+        .arg(&list)
+        .arg("-xf")
+        .arg(&file)
+        .status()
+        .expect("bsdtar (libarchive-tools on Debian and Ubuntu, included in macOS)");
+    assert!(status.success(), "bsdtar: {status}");
+    // Not needed again, and a CI cache keeps the whole folder.
+    std::fs::remove_file(&file).unwrap();
 }
 
 async fn check(name: &str) {
@@ -272,22 +294,19 @@ async fn check(name: &str) {
         let text = |v: &serde_json::Value| v.as_str().unwrap_or_default().to_string();
         let q = s
             .sql(&format!(
-                "SELECT notes FROM recordings WHERE recording = '{id}'"
+                "SELECT notes, start FROM recordings WHERE recording = '{id}'"
             ))
             .await;
         assert_eq!(q["row_count"], 1, "{id}: {q:#}");
         let summary = text(&q["rows"][0]["notes"]);
+        let start = text(&q["rows"][0]["start"]);
         let q = s
             .sql(&format!(
                 "SELECT stream, notes FROM streams WHERE recording = '{id}'"
             ))
             .await;
         let rows = q["rows"].as_array().unwrap();
-        assert_eq!(
-            q["row_count"].as_u64(),
-            Some(rows.len() as u64),
-            "{id}: cut"
-        );
+        assert_eq!(q["truncated"], false, "{id}: cut");
         let streams: Vec<_> = rows
             .iter()
             .map(|r| (text(&r["stream"]), text(&r["notes"])))
@@ -298,11 +317,11 @@ async fn check(name: &str) {
                 "SELECT value FROM properties WHERE recording = '{id}' AND key = 'boot_utc'"
             ))
             .await;
-        let boot = q["rows"][0]["value"].as_str().and_then(|v| {
-            let time = v.split('T').nth(1)?.trim_end_matches('Z');
-            day_seconds(time)
-        });
-        got.insert(r.path.clone(), outcome(r, &summary, &streams, boot));
+        let origin = q["rows"][0]["value"].as_str().unwrap_or(&start);
+        let origin = origin
+            .split_once('T')
+            .and_then(|(_, time)| day_seconds(time.trim_end_matches('Z')));
+        got.insert(r.path.clone(), outcome(r, &summary, &streams, origin));
     }
     s.close().await;
 
@@ -335,6 +354,12 @@ async fn basic() {
     check("basic").await;
 }
 
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "network: fetches public recordings"]
+async fn coresense() {
+    check("coresense").await;
+}
+
 #[test]
 fn a_note_points_by_time_and_stream() {
     let p = Problem {
@@ -346,7 +371,8 @@ fn a_note_points_by_time_and_stream() {
     };
     let rec = Recording {
         path: "a.ulg".into(),
-        sha256: String::new(),
+        files: BTreeMap::new(),
+        archive: None,
         problems: vec![p],
     };
     let gap = "1 gap(s), largest 14.2 s in vehicle_attitude at 162.682 s; 3 event(s)";

@@ -69,7 +69,12 @@ def recording(file):
         messages = [m for m, t in errors.items() if start - 1 <= t <= min(end, start + 10) + 1]
         p = {"what": f"{kind(file)} failure", "source": name, "start": round(start, 2), "end": round(end, 2)}
         problems = [p | ({"messages": messages} if messages else {})]
-    return {"path": file.name, "sha256": sha256(file), "problems": problems}
+    return {
+        "path": file.name,
+        "files": {file.name: sha256(file)},
+        "archive": "logs",
+        "problems": problems,
+    }
 
 
 def main(archive, folder):
@@ -83,7 +88,7 @@ def main(archive, folder):
     out = {
         "dataset": RECORD,
         "license": "CC-BY-4.0",
-        "archive": {"url": URL, "sha256": sha256(archive), "folder": FOLDER},
+        "archives": {"logs": {"url": URL, "sha256": sha256(archive), "folder": FOLDER}},
         "recordings": recordings,
     }
     Path(__file__).with_name("basic.json").write_text(json.dumps(out, indent=1) + "\n")
