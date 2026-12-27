@@ -99,8 +99,9 @@ pub struct Timing {
     first_backwards: Option<i64>,
     /// How much its fields move, second by second.
     pub moves: Option<Moves>,
-    /// The intervals are those of `t_sensor`, placed on the clock of `t`.
-    by_sensor: bool,
+    /// The same on `t_sensor`, for a stream that keeps its rhythm on it. Only its intervals:
+    /// when a stream ends and when the recorder pauses is seen on `t`.
+    sensor: Option<Box<Timing>>,
 }
 
 /// The intervals between the times the samples were made (`t_sensor`): the network and the
@@ -109,7 +110,6 @@ pub struct Timing {
 struct Stamps {
     /// A row had no such time.
     missing: bool,
-    first: Option<i64>,
     /// `(t, t_sensor)`
     last: Option<(i64, i64)>,
     sample: Vec<i64>,
@@ -124,10 +124,9 @@ struct Jump {
     by: (i64, i64),
 }
 
-/// The smallest `t - t_sensor` at both ends of the rows between two jumps.
+/// The smallest `t - t_sensor` of the rows between two jumps: all of them, and the last ones.
 struct Run {
-    first: i64,
-    start: i64,
+    all: i64,
     block: i64,
     before: i64,
     now: i64,
@@ -136,8 +135,7 @@ struct Run {
 impl Run {
     fn new(stamp: i64, delay: i64) -> Self {
         Self {
-            first: stamp,
-            start: delay,
+            all: delay,
             block: stamp,
             before: delay,
             now: delay,
@@ -145,23 +143,20 @@ impl Run {
     }
 
     fn add(&mut self, stamp: i64, delay: i64) {
-        if stamp - self.first < DELAY_OVER {
-            self.start = self.start.min(delay);
-        }
-        if stamp - self.block >= DELAY_OVER {
+        self.all = self.all.min(delay);
+        if 2 * (stamp - self.block) >= DELAY_OVER {
             (self.block, self.before, self.now) = (stamp, self.now, delay);
         }
         self.now = self.now.min(delay);
     }
 
-    fn end(&self) -> i64 {
+    fn recent(&self) -> i64 {
         self.before.min(self.now)
     }
 }
 
 impl Stamps {
     fn add(&mut self, t: i64, stamp: i64, stride: i64, index: u64) {
-        self.first.get_or_insert(stamp);
         let delay = t - stamp;
         if let Some((last_t, last)) = self.last.replace((t, stamp)) {
             let d = stamp - last;
@@ -188,27 +183,30 @@ impl Stamps {
         if self.missing {
             return None;
         }
-        let (first, last) = (self.runs.first()?, self.runs.last()?);
-        let span = (self.first? + first.start, self.last?.1 + last.end());
-        let silences = self.jumps.iter().zip(self.runs.windows(2));
-        let long = silences.filter_map(|(jump, runs)| {
+        // The smallest delay since the sensor's clock was last set.
+        let mut smallest = self.runs.first()?.all;
+        let mut long = Vec::new();
+        for (jump, runs) in self.jumps.iter().zip(self.runs.windows(2)) {
             let (arrivals, d) = jump.by;
-            let delay = runs[0].end();
-            // The delay changed for good: the sensor's clock was set, nothing is missing.
-            if (delay - runs[1].start).abs().saturating_mul(2) > d.abs() {
-                return (arrivals >= MIN_GAP).then_some((jump.from.0, arrivals));
+            let (before, after) = (&runs[0], &runs[1]);
+            // Set forward: messages then seem to arrive earlier than any did before. A delay
+            // that only falls back to a usual one is a late burst that ends.
+            let set = d < 0 || (smallest - after.all).saturating_mul(2) > d;
+            if !set {
+                long.push((jump.from.1 + before.recent(), d));
+                smallest = smallest.min(after.all);
+                continue;
             }
-            (d > 0).then_some((jump.from.1 + delay, d))
-        });
+            if arrivals >= MIN_GAP {
+                long.push((jump.from.0, arrivals));
+            }
+            smallest = after.all;
+        }
         let timing = Timing {
-            span: Some(span),
             stride: arrivals.stride,
-            long: long.collect(),
-            backwards: arrivals.backwards,
-            first_backwards: arrivals.first_backwards,
             sample: self.sample,
-            moves: None,
-            by_sensor: true,
+            long,
+            ..Timing::default()
         };
         timing.regular().is_some().then_some(timing)
     }
@@ -389,13 +387,8 @@ impl Scan {
                 names(&values)
             ));
         }
-        let moves = self.timing.moves.take();
-        let timing = self.stamps.timing(&self.timing);
-        let timing = Timing {
-            moves,
-            ..timing.unwrap_or(self.timing)
-        };
-        (checks, notes, timing)
+        self.timing.sensor = self.stamps.timing(&self.timing).map(Box::new);
+        (checks, notes, self.timing)
     }
 }
 
@@ -527,7 +520,9 @@ pub fn judge(streams: &mut [StreamMeta]) -> Vec<(i64, i64)> {
     let mut continuous = Vec::new();
     for (index, (s, t)) in streams.iter_mut().zip(&timings).enumerate() {
         let Some((start, end, t)) = t else { continue };
-        let rhythm = t.rhythm(&holes);
+        // Samples are missing when none was made: the delay of the messages plays no part.
+        let made = t.sensor.as_deref().unwrap_or(t);
+        let rhythm = made.rhythm(&holes);
         let usual = rhythm.filter(|(_, most)| *most).map(|(usual, _)| usual);
         s.checks.period_ns = usual;
         if t.backwards > 0 && rhythm.is_some() {
@@ -541,7 +536,7 @@ pub fn judge(streams: &mut [StreamMeta]) -> Vec<(i64, i64)> {
         let Some((pace, _)) = rhythm else {
             continue;
         };
-        let mut silences: Vec<(i64, i64, i64)> = t
+        let mut silences: Vec<(i64, i64, i64)> = made
             .long
             .iter()
             .map(|(at, d)| (*at, at + d, net(&holes, *at, at + d)))
@@ -552,7 +547,11 @@ pub fn judge(streams: &mut [StreamMeta]) -> Vec<(i64, i64)> {
         if let Some((at, _, d)) = silences.first() {
             let (n, d, at) = (silences.len(), duration(*d), time(*at));
             let pace = duration(pace);
-            let by = if t.by_sensor { " by t_sensor" } else { "" };
+            let by = if t.sensor.is_some() {
+                " by t_sensor"
+            } else {
+                ""
+            };
             s.notes.push(match usual {
                 Some(_) => format!(
                     "silent {n} time(s){by} longer than {GAP_FACTOR}× its usual interval ({pace}), longest {d} at {at}"
@@ -805,22 +804,22 @@ mod tests {
     /// Late messages arrive in bursts and fill the hole: the sensor's own times show it.
     #[test]
     fn a_silence_is_judged_on_the_sensor_s_time() {
-        // Every 100 ms with a delay of 5 ms, nothing made between 30 and 33 s; what was made
-        // from 28 s on arrives from 30 to 32 s, and every other message is late.
-        let made = (1..600)
-            .map(|i| i * 100)
-            .filter(|s| !(30_100..33_000).contains(s));
-        let rows = made.map(|s| match s {
-            28_000..=30_000 => (s + 5 + (s - 28_000) / 2 + 900, s),
-            s => (s + 5 + 90 * (s / 100 % 2), s),
-        });
-        let (checks, notes) = stamped(&rows.collect::<Vec<_>>());
-        let silence = checks.silence.unwrap();
-        assert_eq!((silence.at_ns, silence.ns), (30_005_000_000, 3 * SEC));
-        assert_eq!(
-            notes[1],
-            "silent 1 time(s) by t_sensor longer than 5× its usual interval (100 ms), longest 3 s at 30.005 s"
-        );
+        // Every 100 ms, every other message late by 90 ms, and nothing made between 30 and
+        // 33 s. In the second case all are late by 1.9 s from 15 s on, until the silence.
+        for (late, at) in [(0, 30_095), (1_900, 31_995)] {
+            let made = (1..600).map(|i| i * 100);
+            let made = made.filter(|s| !(30_100..33_000).contains(s));
+            let rows = made.map(|s| match s {
+                15_000..=30_000 => (s + 5 + 90 * (s / 100 % 2) + late, s),
+                s => (s + 5 + 90 * (s / 100 % 2), s),
+            });
+            let (checks, notes) = stamped(&rows.collect::<Vec<_>>());
+            let silence = checks.silence.unwrap();
+            assert!((at * 1_000_000 - silence.at_ns).abs() <= 90_000_000);
+            assert_eq!(silence.ns, 3 * SEC);
+            let by = "silent 1 time(s) by t_sensor longer than 5× its usual interval (100 ms), longest 3 s";
+            assert!(notes.last().unwrap().starts_with(by));
+        }
         // Late, not missing.
         let late = (1..600).map(|i| i * 100).map(|s| match s {
             20_000..24_000 => (23_700 + s / 100, s),
@@ -841,6 +840,19 @@ mod tests {
             assert_eq!(checks.period_ns, Some(SEC / 10));
             assert_eq!((checks.silence, checks.ended), (None, None));
         }
+    }
+
+    /// The recorder falls behind: the last message was made seconds before it arrived.
+    #[test]
+    fn a_late_recorder_is_not_an_end() {
+        let rows = (1..500).map(|i| i * 100);
+        let rows = rows.map(|s| (s + 5 + (s - 40_000).max(0), s));
+        let (checks, _) = stamped(&rows.collect::<Vec<_>>());
+        assert_eq!(checks.period_ns, Some(SEC / 10));
+        assert_eq!(
+            (checks.silence, checks.shared, checks.ended),
+            (None, None, None)
+        );
     }
 
     /// One stream that lingers doesn't make the others end early.
