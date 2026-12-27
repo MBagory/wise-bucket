@@ -165,6 +165,8 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
                 Value::I64(x) => u64::try_from(*x).ok(),
                 _ => None,
             })
+            // A damaged record: nanoseconds can't hold that time.
+            .filter(|us| *us <= i64::MAX as u64 / 1000)
         {
             last_us = us;
             first_us.get_or_insert(us);
@@ -185,7 +187,7 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
                 if let (Some(subsys), Some(code)) = (get("Subsys"), get("ECode"))
                     && code != 0.0
                 {
-                    errors.add_code(&format!("Subsys {subsys} ECode {code}"));
+                    errors.add_code(t_ns, &format!("Subsys {subsys} ECode {code}"));
                 }
             }
             "VER" => {

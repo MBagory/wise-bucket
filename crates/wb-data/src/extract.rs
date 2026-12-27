@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use datafusion::arrow::array::{Array, AsArray};
 use datafusion::arrow::compute::cast;
-use datafusion::arrow::datatypes::{DataType, UInt8Type};
+use datafusion::arrow::datatypes::{DataType, Int64Type, UInt8Type};
 
 use wb_core::error::{ErrorKind, Result, err};
 use wb_core::roots::{DbcChoice, RecordingKind};
@@ -114,8 +114,8 @@ pub async fn extract(
 /// The warnings and errors of a log stream, for a recording note that points to them.
 #[derive(Debug, Default)]
 pub(crate) struct LogTally {
-    /// Template → `(level, is an error, first message, count)`, at most [`KINDS`].
-    kinds: BTreeMap<String, (String, bool, String, u64)>,
+    /// Template → the kind, at most [`KINDS`].
+    kinds: BTreeMap<String, LogKind>,
 }
 
 /// Longest message quoted in a note, in characters.
@@ -125,41 +125,45 @@ const KINDS: usize = 200;
 
 impl LogTally {
     /// Counts one message at a warning level or worse; its numbers don't make another kind.
-    pub fn add(&mut self, level: &str, is_error: bool, message: &str) {
-        self.count(level, is_error, message, template);
+    pub fn add(&mut self, t: i64, level: &str, is_error: bool, message: &str) {
+        self.count(t, level, is_error, message, template);
     }
 
     /// Counts one code: its numbers are what it says.
-    pub fn add_code(&mut self, code: &str) {
-        self.count("ERR", true, code, str::to_string);
+    pub fn add_code(&mut self, t: i64, code: &str) {
+        self.count(t, "ERR", true, code, str::to_string);
     }
 
-    fn count(&mut self, level: &str, is_error: bool, message: &str, kind: fn(&str) -> String) {
+    fn count(&mut self, t: i64, level: &str, error: bool, message: &str, kind: fn(&str) -> String) {
         let one_line = message.split_whitespace().collect::<Vec<_>>().join(" ");
-        let quote = match one_line.char_indices().nth(QUOTE) {
+        let first = match one_line.char_indices().nth(QUOTE) {
             Some((cut, _)) => format!("{}…", &one_line[..cut]),
             None => one_line,
         };
-        let template = kind(&quote);
+        let template = kind(&first);
         if let Some(k) = self.kinds.get_mut(&template) {
-            k.3 += 1;
+            k.n += 1;
         } else if self.kinds.len() < KINDS {
-            self.kinds
-                .insert(template, (level.to_string(), is_error, quote, 1));
+            let kind = LogKind {
+                stream: String::new(),
+                level: level.to_string(),
+                error,
+                template: template.clone(),
+                first,
+                at_ns: t,
+                n: 1,
+            };
+            self.kinds.insert(template, kind);
         }
     }
 
     /// The kinds of messages counted, for the comparison with other recordings.
-    pub fn kinds(&self, stream: &str) -> Vec<LogKind> {
-        self.kinds
-            .iter()
-            .map(|(template, (level, error, first, n))| LogKind {
+    pub fn kinds(self, stream: &str) -> Vec<LogKind> {
+        let kinds = self.kinds.into_values();
+        kinds
+            .map(|k| LogKind {
                 stream: stream.to_string(),
-                level: level.clone(),
-                error: *error,
-                template: template.clone(),
-                first: first.clone(),
-                n: *n,
+                ..k
             })
             .collect()
     }
@@ -516,7 +520,7 @@ impl Topics {
             .iter()
             .any(|t| t.log.is_some() && t.sink.meta.name == "/rosout");
         for mut topic in self.topics {
-            if let Some((l, _)) = &topic.log
+            if let Some((l, _)) = topic.log.take()
                 && !(rosout && topic.sink.meta.name == "/rosout_agg")
             {
                 log_kinds.extend(l.kinds(&topic.sink.meta.name));
@@ -569,6 +573,8 @@ fn tally_ros_log(
         return;
     };
     let (levels, msgs) = (levels.as_primitive::<UInt8Type>(), msgs.as_string::<i32>());
+    let t = column(columns::T, &DataType::Int64);
+    let t = t.as_ref().map(|t| t.as_primitive::<Int64Type>());
     for i in 0..levels.len() {
         let (is_error, name) = match levels.value(i) {
             l if l >= fatal => (true, "FATAL"),
@@ -577,7 +583,7 @@ fn tally_ros_log(
             _ => continue,
         };
         let msg = if msgs.is_null(i) { "" } else { msgs.value(i) };
-        tally.add(name, is_error, msg);
+        tally.add(t.map_or(0, |t| t.value(i)), name, is_error, msg);
     }
 }
 
@@ -624,12 +630,13 @@ mod tests {
     #[test]
     fn log_messages_are_counted_by_kind() {
         let mut t = LogTally::default();
-        t.add("ERROR", true, "lost\nlink 1");
-        t.add("ERROR", true, "lost link 22");
-        t.add("WARN", false, &"é".repeat(150));
+        t.add(5, "ERROR", true, "lost\nlink 1");
+        t.add(6, "ERROR", true, "lost link 22");
+        t.add(7, "WARN", false, &"é".repeat(150));
         let kinds = t.kinds("/rosout");
         assert_eq!(kinds.len(), 2);
-        assert_eq!((kinds[0].first.as_str(), kinds[0].n), ("lost link 1", 2));
+        let k = &kinds[0];
+        assert_eq!((k.first.as_str(), k.at_ns, k.n), ("lost link 1", 5, 2));
         assert_eq!(kinds[1].first, format!("{}…", "é".repeat(100)));
     }
 }

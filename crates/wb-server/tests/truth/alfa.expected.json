@@ -1,25 +1,25 @@
 {
   "events": {
     "problems": 22,
-    "found": 10,
-    "by_luck": 0.2
+    "found": 12,
+    "by_luck": 0.5
   },
   "ordinary": {
     "recordings": 4,
-    "pointers": 14
+    "pointers": 12
   },
   "recordings": {
     "carbonZ_2018-07-18-16-37-39.bag": {
       "engine fails at 537.39 s": "summary"
     },
     "carbonZ_2018-07-30-16-28-00.bag": {
-      "engine fails at 850492.58 s": "missed"
+      "engine fails at 850492.58 s": "summary"
     },
     "carbonZ_2018-07-30-16-29-45.bag": {
       "engine fails at 335.58 s": "summary"
     },
     "carbonZ_2018-07-30-17-02-48.bag": {
-      "pointers": 3
+      "pointers": 1
     },
     "carbonZ_2018-07-30-17-10-45.bag": {
       "engine fails at 347.32 s": "summary"
@@ -34,13 +34,13 @@
       "engine fails at 195.07 s": "summary"
     },
     "carbonZ_2018-09-11-11-33-39.bag": {
-      "pointers": 2
+      "pointers": 1
     },
     "carbonZ_2018-09-11-11-56-30.bag": {
       "engine fails at 510.91 s": "missed"
     },
     "carbonZ_2018-09-11-14-16-55.bag": {
-      "pointers": 3
+      "pointers": 2
     },
     "carbonZ_2018-09-11-14-22-07.bag": {
       "engine fails at 246.08 s": "summary",
@@ -55,7 +55,7 @@
       "elevator fails at 416.29 s": "missed"
     },
     "carbonZ_2018-09-11-17-25-17.bag": {
-      "pointers": 6
+      "pointers": 8
     },
     "carbonZ_2018-09-11-17-55-30.bag": {
       "left aileron fails at 647.1 s": "missed",
@@ -74,7 +74,7 @@
       "engine fails at 326.4 s": "summary"
     },
     "carbonZ_2018-10-18-11-04-35.bag": {
-      "engine fails at 241.13 s": "missed"
+      "engine fails at 241.13 s": "summary"
     },
     "carbonZ_2018-10-18-11-06-06.bag": {
       "engine fails at 370.5 s": "summary"

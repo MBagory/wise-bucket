@@ -1,37 +1,37 @@
-//! What is unusual in a recording, against its peers: the recordings of the same machine.
+//! What is least usual in a recording, against its peers: the recordings of the same
+//! machine, or of the same kind of machine when none is named.
 //!
 //! Each recording gives a set of yes/no facts, from what extraction already keeps in
-//! `recording.json`: a stream that stopped while the others kept recording, one that ended
-//! early, is missing or flat, a kind of log message, a mode. A fact is rare when few peers
-//! share it. Nothing here knows a format or a stream by name, and nothing is stored: the
+//! `recording.json`: a stream silent while the others recorded, one that ended early or is
+//! missing, a kind of log message, a mode. The facts fewest peers share come first, with
+//! their count. Nothing here knows a format or a stream by name, and nothing is stored: the
 //! counts are made per query, so they follow the recordings and `note` at once.
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde::{Deserialize, Serialize};
 use wb_core::context::Context;
 
-use crate::checks::{self, duration, time};
-use crate::sink::StreamMeta;
+use crate::checks::{Silence, duration, time};
 use crate::store::{RecordingMeta, Row};
 
-/// Fewest recordings (this one included) to call anything rare.
-pub const MIN_PEERS: usize = 20;
-/// A fact is rare when at most this share of the peers has it, or this recording alone.
+/// A fact is rare when at most this share of the peers has it. So nothing is among fewer
+/// than 50.
 const RARE: f64 = 0.02;
-/// A fact is named, after the rare ones, when at most this share of the peers has it; the
-/// others are only counted.
-const NAMED: f64 = 0.5;
-/// Facts quoted in a note, at most.
+/// Facts named in a note, at most.
 const SHOWN: usize = 5;
-/// Less rare facts quoted after them, at most.
-const SHOWN_LESS: usize = 3;
-/// Streams or messages named in one fact, at most.
-const NAMES: usize = 4;
-/// Fewest other streams alive during a gap to tell a stopped stream from a paused recorder.
-const MIN_WITNESSES: usize = 3;
-/// Properties that identify the machine, the most specific first.
-const IDENTITY: [&str; 2] = ["sys_uuid", "ver_hw"];
+/// …and in at most this many characters, whatever the length of the streams' names. The first
+/// one is always given.
+const LENGTH: usize = 500;
+/// Errors named after them, at most: those left out, then those most peers log too.
+const SHOWN_ERRORS: usize = 3;
+/// Streams named in one fact, at most.
+const NAMES: usize = 3;
+/// Properties that name the machine: its recordings are peers whatever they record.
+const MACHINE: [&str; 1] = ["sys_uuid"];
+/// Properties that name a model.
+const MODEL: [&str; 1] = ["ver_hw"];
 
 /// A kind of warning or error a recording logged: its text without the numbers.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -41,8 +41,9 @@ pub struct LogKind {
     /// An error or worse, not a warning.
     pub error: bool,
     pub template: String,
-    /// The first message of this kind.
+    /// The first message of this kind, and when.
     pub first: String,
+    pub at_ns: i64,
     pub n: u64,
 }
 
@@ -75,242 +76,329 @@ pub fn template(message: &str) -> String {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 enum Fact {
-    Stopped(String),
-    /// A gap with too few other streams recording to tell a stop from a pause.
-    Unwitnessed(String),
+    /// Silent while most others recorded.
+    Silent(String),
+    Log(String, String),
+    /// Most streams silent at once.
     Paused,
-    Early(String),
+    /// Nothing recorded at all.
+    Hole,
     Backwards(String),
+    OnOff(String),
+    Early(String),
     Missing(String),
     Flat(String),
-    Log(String, String),
     Event(String, String),
-}
-
-/// Whether two gaps `(start, duration)` cover mostly the same time as the first.
-fn overlaps(a: (i64, i64), b: (i64, i64)) -> bool {
-    2 * ((a.0 + a.1).min(b.0 + b.1) - a.0.max(b.0)) > a.1
-}
-
-/// The other periodic streams recording around a gap: `(all, those without the gap)`.
-fn witnesses(streams: &[StreamMeta], of: &StreamMeta, gap: (i64, i64)) -> (usize, usize) {
-    let alive = streams.iter().filter(|s| {
-        s.name != of.name
-            && s.checks.period_ns.is_some()
-            && s.start_ns.is_some_and(|t| t <= gap.0)
-            && s.end_ns.is_some_and(|t| t >= gap.0 + gap.1)
-    });
-    alive.fold((0, 0), |(all, kept), s| {
-        let hit = s.checks.max_gap.is_some_and(|g| overlaps(gap, g));
-        (all + 1, kept + usize::from(!hit))
-    })
 }
 
 fn facts(m: &RecordingMeta) -> BTreeSet<Fact> {
     let mut out = BTreeSet::new();
     for s in &m.streams {
-        if let Some(gap) = s.checks.max_gap {
-            let (all, kept) = witnesses(&m.streams, s, gap);
-            out.insert(if all < MIN_WITNESSES {
-                Fact::Unwitnessed(s.name.clone())
-            } else if 2 * kept >= all {
-                Fact::Stopped(s.name.clone())
-            } else {
-                Fact::Paused
-            });
-        }
-        if s.checks.backwards > 0 {
-            out.insert(Fact::Backwards(s.name.clone()));
-        }
-        if s.checks.flat {
-            out.insert(Fact::Flat(s.name.clone()));
-        }
+        let c = &s.checks;
+        let name = || s.name.clone();
+        out.extend(c.silence.as_ref().map(|_| Fact::Silent(name())));
+        out.extend(c.shared.map(|_| Fact::Paused));
+        out.extend(c.early_ns.map(|_| Fact::Early(name())));
+        out.extend(c.on_off.then(|| Fact::OnOff(name())));
+        out.extend((c.backwards > 0).then(|| Fact::Backwards(name())));
+        out.extend(c.flat.then(|| Fact::Flat(name())));
     }
-    for (name, _) in checks::early(&m.streams) {
-        out.insert(Fact::Early(name.to_string()));
-    }
-    for l in &m.log_kinds {
-        out.insert(Fact::Log(l.stream.clone(), l.template.clone()));
-    }
-    for e in &m.events {
-        out.insert(Fact::Event(e.kind.clone(), e.name.clone()));
-    }
+    out.extend((!m.holes.is_empty()).then_some(Fact::Hole));
+    let logs = m.log_kinds.iter();
+    out.extend(logs.map(|l| Fact::Log(l.stream.clone(), l.template.clone())));
+    let events = m.events.iter();
+    out.extend(events.map(|e| Fact::Event(e.kind.clone(), e.name.clone())));
     out
 }
 
-/// What makes recordings peers: the same format, and the same machine or root.
+/// What makes recordings peers: the same format, and the same machine, model or root.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-struct Peers {
+struct Key {
     kind: String,
     key: &'static str,
     value: String,
 }
 
-impl Peers {
+impl Key {
+    /// Whether it names the machine. Otherwise peers must also record mostly the same streams.
+    fn is_machine(&self) -> bool {
+        self.key == "hardware" || MACHINE.contains(&self.key)
+    }
+
     fn label(&self) -> String {
         let Self { kind, key, value } = self;
-        if IDENTITY.contains(key) {
+        let of = if MACHINE.contains(key) || MODEL.contains(key) {
             // The value is in `properties`; a serial number says nothing here.
             format!("{kind} recordings of the same {key}")
         } else {
             format!("{kind} recordings of {key} {value}")
+        };
+        if self.is_machine() {
+            of
+        } else {
+            format!("{of} with mostly the same streams")
         }
     }
 }
 
-/// Recordings compared together, and how many have each fact and stream.
-struct Group {
-    label: String,
-    n: usize,
-    facts: HashMap<Fact, usize>,
-    streams: HashMap<String, usize>,
-}
-
-impl Group {
-    fn is_rare(&self, count: usize) -> bool {
-        count <= ((self.n as f64 * RARE) as usize).max(1)
-    }
-
-    fn is_named(&self, count: usize) -> bool {
-        self.is_rare(count) || count as f64 <= self.n as f64 * NAMED
-    }
-}
-
-/// The peers a recording could be compared with, the closest first.
-fn peers_of(r: &Row, m: &RecordingMeta, context: &Context) -> Vec<Peers> {
+/// The keys a recording could be compared by, the closest first.
+fn keys(r: &Row, m: &RecordingMeta, context: &Context) -> Vec<Key> {
     let kind = serde_json::to_value(r.kind)
         .ok()
         .and_then(|v| v.as_str().map(str::to_string))
         .unwrap_or_default();
-    let peers = |key, value: &str| Peers {
+    let of = |key, value: &str| Key {
         kind: kind.clone(),
         key,
         value: value.to_string(),
     };
-    let mut out = Vec::new();
-    if let Some(h) = context.of(&r.recording).get("hardware") {
-        out.push(peers("hardware", h));
-    }
-    for key in IDENTITY {
-        if let Some((_, v)) = m.properties.iter().find(|(k, _)| k == key) {
-            out.push(peers(key, v));
-        }
-    }
-    out.push(peers("root", &r.root));
+    let property = |key| m.properties.iter().find(|(k, _)| k == key);
+    let context = context.of(&r.recording);
+    let mut out: Vec<Key> = context
+        .get("hardware")
+        .map(|h| of("hardware", h))
+        .into_iter()
+        .collect();
+    let named = MACHINE.iter().chain(&MODEL);
+    out.extend(named.filter_map(|key| Some(of(key, &property(key)?.1))));
+    out.push(of("root", &r.root));
     out
 }
 
-/// The first part of each recording's notes: what it has that few peers have, or, with
-/// too few peers to tell, everything the checks found.
-pub fn notes(rows: &[Row], context: &Context) -> Vec<Vec<String>> {
-    let of_row: Vec<Option<(BTreeSet<Fact>, Vec<Peers>)>> = rows
-        .iter()
-        .map(|r| {
-            let m = r.meta.as_ref()?;
-            Some((facts(m), peers_of(r, m, context)))
-        })
-        .collect();
-    let mut sizes: HashMap<&Peers, usize> = HashMap::new();
-    for g in of_row.iter().flatten().flat_map(|(_, g)| g) {
-        *sizes.entry(g).or_default() += 1;
-    }
-    // The closest group that is large enough, with every recording that belongs to it.
-    let chosen: Vec<Option<&Peers>> = of_row
-        .iter()
-        .map(|x| {
-            let (_, g) = x.as_ref()?;
-            g.iter().find(|g| sizes[g] >= MIN_PEERS)
-        })
-        .collect();
-    let mut groups: HashMap<&Peers, Group> = HashMap::new();
-    for g in chosen.iter().flatten() {
-        groups.entry(g).or_insert_with(|| Group {
-            label: g.label(),
-            n: sizes[g],
-            facts: HashMap::new(),
-            streams: HashMap::new(),
-        });
-    }
-    for (r, x) in rows.iter().zip(&of_row) {
-        let (Some(m), Some((facts, names))) = (&r.meta, x) else {
-            continue;
-        };
-        for name in names {
-            let Some(g) = groups.get_mut(name) else {
-                continue;
-            };
-            for f in facts {
-                *g.facts.entry(f.clone()).or_default() += 1;
-            }
-            for s in &m.streams {
-                *g.streams.entry(s.name.clone()).or_default() += 1;
-            }
-        }
-    }
-    rows.iter()
-        .zip(&of_row)
-        .zip(&chosen)
-        .map(|((r, x), g)| match (&r.meta, x, g) {
-            (Some(m), Some((facts, _)), Some(g)) => compared(m, facts, &groups[g]),
-            (Some(m), Some((facts, _)), None) => listed(m, facts),
-            _ => Vec::new(),
-        })
-        .collect()
+/// One recording to compare.
+struct Seen<'a> {
+    meta: &'a RecordingMeta,
+    facts: BTreeSet<Fact>,
+    /// Number of its set of streams.
+    set: usize,
 }
 
-/// With peers: the least shared facts first, with how many peers have each, then the
-/// facts most peers share, only counted.
-fn compared(m: &RecordingMeta, facts: &BTreeSet<Fact>, g: &Group) -> Vec<String> {
-    let (named, common): (Vec<_>, Vec<_>) = facts
-        .iter()
-        // The events have a note of their own: only the rare ones are repeated here.
-        .filter(|f| !matches!(f, Fact::Event(..)) || g.is_rare(g.facts[*f]))
-        .partition(|f| g.is_named(g.facts[*f]));
-    let missing: Vec<(usize, Fact)> = g
-        .streams
-        .iter()
-        .filter(|(s, n)| {
-            g.is_rare(g.n - **n) && **n < g.n && !m.streams.iter().any(|x| x.name == **s)
-        })
-        .map(|(s, n)| (g.n - n, Fact::Missing(s.clone())))
-        .collect();
-    let mut named: Vec<(usize, &Fact)> = named.into_iter().map(|f| (g.facts[f], f)).collect();
-    named.extend(missing.iter().map(|(n, f)| (*n, f)));
-    // Described apart: a rare stop is not hidden in a common one.
-    let (rare, less): (Vec<_>, Vec<_>) = named.into_iter().partition(|(n, _)| g.is_rare(*n));
-    let (rare, less) = (describe(m, &rare, true), describe(m, &less, true));
-    let quote = |items: &[(usize, String)], most: usize| {
-        let shown: Vec<&str> = items.iter().take(most).map(|(_, t)| t.as_str()).collect();
-        format!("{}{}", shown.join("; "), more(items.len(), most))
-    };
-    let mut out = vec![if rare.is_empty() {
-        format!("nothing rare among {} {}", g.n, g.label)
-    } else {
-        format!("rare among {} {}: {}", g.n, g.label, quote(&rare, SHOWN))
-    }];
-    if !less.is_empty() {
-        let room = SHOWN.saturating_sub(rare.len()).clamp(1, SHOWN_LESS);
-        out.push(format!("less rare: {}", quote(&less, room)));
+/// The recordings compared together, and how many have each fact and stream.
+struct Peers<'a> {
+    label: String,
+    n: usize,
+    facts: HashMap<&'a Fact, usize>,
+    streams: HashMap<&'a str, usize>,
+}
+
+impl Peers<'_> {
+    fn is_rare(&self, count: usize) -> bool {
+        count as f64 <= self.n as f64 * RARE
     }
-    let count = |f: fn(&Fact) -> bool| common.iter().filter(|x| f(x)).count();
-    let usual: Vec<String> = [
-        (count(|f| matches!(f, Fact::Log(..))), "log message(s)"),
-        (
-            count(|f| matches!(f, Fact::Stopped(_) | Fact::Unwitnessed(_))),
-            "gap(s)",
-        ),
+}
+
+/// The recordings that share a key, by set of streams.
+type Members = BTreeMap<usize, Vec<usize>>;
+
+/// The first part of each recording's notes: what the checks found in it, the facts fewest
+/// peers share first.
+pub fn notes(rows: &[Row], context: &Context) -> Vec<Vec<String>> {
+    let mut sets: HashMap<BTreeSet<&str>, usize> = HashMap::new();
+    let mut seen: HashMap<usize, Seen> = HashMap::new();
+    let mut members: HashMap<Key, Members> = HashMap::new();
+    let mut keys_of: Vec<Vec<Key>> = Vec::new();
+    for (i, r) in rows.iter().enumerate() {
+        keys_of.push(Vec::new());
+        let Some(meta) = &r.meta else { continue };
+        let streams = meta.streams.iter().map(|s| s.name.as_str()).collect();
+        let next = sets.len();
+        let set = *sets.entry(streams).or_insert(next);
+        let facts = facts(meta);
+        seen.insert(i, Seen { meta, facts, set });
+        keys_of[i] = keys(r, meta, context);
+        for k in &keys_of[i] {
+            let of = members.entry(k.clone()).or_default();
+            of.entry(set).or_default().push(i);
+        }
+    }
+    let mut streams_of: Vec<&BTreeSet<&str>> = vec![&EMPTY; sets.len()];
+    for (streams, i) in &sets {
+        streams_of[*i] = streams;
+    }
+
+    // The sets of streams to compare a recording with, for each key and set.
+    let mut alike: HashMap<(&Key, usize), (usize, Vec<usize>)> = HashMap::new();
+    let mut compared: HashMap<(&Key, usize), Vec<usize>> = HashMap::new();
+    for (i, keys) in keys_of.iter().enumerate() {
+        let Some(s) = seen.get(&i) else { continue };
+        let mut best: Option<(usize, (&Key, usize))> = None;
+        for k in keys {
+            // Recordings of a named machine are all alike.
+            let of = &members[k];
+            let id = (k, if k.is_machine() { usize::MAX } else { s.set });
+            let (n, _) = alike.entry(id).or_insert_with(|| {
+                let like = |o: &usize| k.is_machine() || overlap(streams_of[s.set], streams_of[*o]);
+                let like: Vec<usize> = of.keys().copied().filter(like).collect();
+                (like.iter().map(|o| of[o].len()).sum(), like)
+            });
+            if best.is_none_or(|(most, _)| *n > most) {
+                best = Some((*n, id));
+            }
+            if *n as f64 * RARE >= 1.0 {
+                break;
+            }
+        }
+        if let Some((_, id)) = best {
+            compared.entry(id).or_default().push(i);
+        }
+    }
+
+    let mut out = vec![Vec::new(); rows.len()];
+    for (id, of) in compared {
+        let (n, like) = &alike[&id];
+        let mut peers = Peers {
+            label: id.0.label(),
+            n: *n,
+            facts: HashMap::new(),
+            streams: HashMap::new(),
+        };
+        for i in like.iter().flat_map(|set| &members[id.0][set]) {
+            let s = &seen[i];
+            for f in &s.facts {
+                *peers.facts.entry(f).or_default() += 1;
+            }
+            for name in streams_of[s.set] {
+                *peers.streams.entry(name).or_default() += 1;
+            }
+        }
+        for i in of {
+            out[i] = compose(&seen[&i], &peers);
+        }
+    }
+    out
+}
+
+static EMPTY: BTreeSet<&str> = BTreeSet::new();
+
+/// Whether two recordings share at least half of all their streams.
+fn overlap(a: &BTreeSet<&str>, b: &BTreeSet<&str>) -> bool {
+    let shared = a.intersection(b).count();
+    2 * shared >= a.len() + b.len() - shared
+}
+
+/// Rank of an error among items as shared.
+const ERROR: u8 = 1;
+
+/// One thing a note says.
+struct Item {
+    /// Peers that have it, this recording included.
+    count: usize,
+    /// Among equals: silences (the fewest times first, then the longest), errors, warnings…
+    rank: (u8, usize, Reverse<i64>),
+    text: String,
+}
+
+impl Item {
+    fn is_error(&self) -> bool {
+        self.rank.0 == ERROR
+    }
+}
+
+fn compose(s: &Seen, peers: &Peers) -> Vec<String> {
+    let m = s.meta;
+    let n = peers.n;
+    let missing: Vec<Fact> = peers
+        .streams
+        .keys()
+        .filter(|name| !m.streams.iter().any(|x| x.name == **name))
+        .map(|name| Fact::Missing(name.to_string()))
+        .collect();
+    let count = |f: &Fact| match f {
+        Fact::Missing(name) => n - peers.streams[name.as_str()],
+        f => peers.facts[f],
+    };
+    let is_error = |f: &Fact| match f {
+        Fact::Log(stream, template) => m
+            .log_kinds
+            .iter()
+            .any(|l| l.error && l.stream == *stream && l.template == *template),
+        _ => false,
+    };
+    let all: Vec<(usize, &Fact)> = s
+        .facts
+        .iter()
+        .chain(&missing)
+        .map(|f| (count(f), f))
+        // The events have a note of their own: only the rare ones are repeated here.
+        .filter(|(c, f)| !matches!(f, Fact::Event(..)) || peers.is_rare(*c))
+        .collect();
+    // A recording alone shares everything with all of its peers: itself.
+    let (named, common): (Vec<_>, Vec<_>) =
+        all.into_iter().partition(|(c, _)| n == 1 || 2 * c <= n);
+    // What most peers lack too is nothing to report.
+    let common = common
+        .into_iter()
+        .filter(|(_, f)| !matches!(f, Fact::Missing(_)));
+    let (errors, common): (Vec<_>, Vec<_>) = common.partition(|(_, f)| is_error(f));
+    // Described apart: a rare silence is not hidden in a common one.
+    let (rare, less): (Vec<_>, Vec<_>) = named.into_iter().partition(|(c, _)| peers.is_rare(*c));
+    let (rare, less) = (describe(m, &rare, n > 1), describe(m, &less, n > 1));
+    let errors = describe(m, &errors, true);
+
+    let can_be_rare = n as f64 * RARE >= 1.0;
+    let mut room = Room {
+        items: SHOWN,
+        length: LENGTH,
+        errors: Vec::new(),
+    };
+    let mut out = Vec::new();
+    let among = format!("{n} {}", peers.label);
+    if n == 1 {
+        out.push("no similar recordings to compare with".to_string());
+    } else if can_be_rare && !rare.is_empty() {
+        out.push(format!("rare among {among}: {}", room.quote(&rare)));
+    } else if can_be_rare {
+        out.push(format!("nothing rare among {among}"));
+    }
+    if !less.is_empty() {
+        let less = room.quote(&less);
+        let less_is_empty = less.is_empty();
+        let line = match (n, can_be_rare) {
+            (1, _) => less,
+            (_, true) => format!("less rare: {less}"),
+            (_, false) => format!("among {among}: {less}"),
+        };
+        // Only errors were left, quoted below.
+        if !less_is_empty {
+            out.push(line);
+        }
+    } else if n > 1 && !can_be_rare {
+        out.push(format!(
+            "among {among}: nothing that most of them don't have"
+        ));
+    }
+
+    // What the recording itself calls an error is quoted, whoever shares it.
+    let mut left = room.errors;
+    left.extend(errors.into_iter().map(|e| e.text));
+    if !left.is_empty() {
+        let more = left.len().saturating_sub(SHOWN_ERRORS);
+        left.truncate(SHOWN_ERRORS);
+        if more > 0 {
+            left.push(format!("and {more} more"));
+        }
+        out.push(format!("also logged: {}", left.join("; ")));
+    }
+
+    let count = |is: fn(&Fact) -> bool| common.iter().filter(|(_, f)| is(f)).count();
+    let counts = [
+        (count(|f| matches!(f, Fact::Log(..))), "kind(s) of warning"),
+        (count(|f| matches!(f, Fact::Silent(_))), "silent stream(s)"),
         (
             count(|f| matches!(f, Fact::Paused)),
             "pause of most streams",
         ),
+        (
+            count(|f| matches!(f, Fact::Hole)),
+            "time without any sample",
+        ),
         (count(|f| matches!(f, Fact::Early(_))), "early end(s)"),
+        (count(|f| matches!(f, Fact::OnOff(_))), "on and off"),
         (count(|f| matches!(f, Fact::Backwards(_))), "backward t"),
         (count(|f| matches!(f, Fact::Flat(_))), "constant stream(s)"),
-    ]
-    .into_iter()
-    .filter(|(n, _)| *n > 0)
-    .map(|(n, what)| format!("{n} {what}"))
-    .collect();
+    ];
+    let counts = counts.iter().filter(|(n, _)| *n > 0);
+    let usual: Vec<String> = counts.map(|(n, what)| format!("{n} {what}")).collect();
     if !usual.is_empty() {
         let logs: BTreeSet<&str> = m.log_kinds.iter().map(|l| l.stream.as_str()).collect();
         let places: Vec<&str> = std::iter::once("streams.notes").chain(logs).collect();
@@ -323,139 +411,114 @@ fn compared(m: &RecordingMeta, facts: &BTreeSet<Fact>, g: &Group) -> Vec<String>
     out
 }
 
-/// Without enough peers: every fact but the events (counted in their own note).
-fn listed(m: &RecordingMeta, facts: &BTreeSet<Fact>) -> Vec<String> {
-    let all: Vec<(usize, &Fact)> = facts
-        .iter()
-        .filter(|f| !matches!(f, Fact::Event(..)))
-        .map(|f| (rank(m, f), f))
-        .collect();
-    let items = describe(m, &all, false);
-    if items.is_empty() {
-        return Vec::new();
-    }
-    let shown: Vec<&str> = items.iter().take(SHOWN).map(|(_, t)| t.as_str()).collect();
-    vec![format!("{}{}", shown.join("; "), more(items.len(), SHOWN))]
+/// What is left of a note's room for named facts.
+struct Room {
+    items: usize,
+    length: usize,
+    /// The errors that didn't fit.
+    errors: Vec<String>,
 }
 
-/// Order of a fact in a list without counts.
-fn rank(m: &RecordingMeta, f: &Fact) -> usize {
-    match f {
-        Fact::Stopped(_) => 0,
-        Fact::Unwitnessed(_) => 1,
-        Fact::Log(_, t) => {
-            let error = m.log_kinds.iter().any(|l| l.template == *t && l.error);
-            if error { 2 } else { 3 }
-        }
-        Fact::Paused => 4,
-        Fact::Backwards(_) => 5,
-        Fact::Early(_) => 6,
-        _ => 7,
-    }
-}
-
-fn more(n: usize, shown: usize) -> String {
-    match n.saturating_sub(shown) {
-        0 => String::new(),
-        n => format!("; and {n} more"),
-    }
-}
-
-/// Facts in words, by the number each comes with; streams that stopped together make one.
-/// `counted` writes that number after each name.
-fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<(usize, String)> {
-    let with = |n: usize| {
-        if counted {
-            format!(" (in {n})")
-        } else {
-            String::new()
-        }
-    };
-    // Counted notes name the log streams once, at the end.
-    let place = |stream: &str| {
-        if counted {
-            String::new()
-        } else {
-            format!(" in {stream}")
-        }
-    };
-    let mut out: Vec<(usize, String)> = Vec::new();
-    let mut together: BTreeMap<&str, Vec<(usize, String)>> = BTreeMap::new();
-    let mut stops: Vec<(usize, &StreamMeta, (i64, i64))> = Vec::new();
-    for (n, f) in facts {
-        let mut add = |what: &'static str, name: String| {
-            together.entry(what).or_default().push((*n, name));
+impl Room {
+    /// The items that fit, and how many are left, errors aside.
+    fn quote(&mut self, items: &[Item]) -> String {
+        let fits = |i: &&Item| {
+            let length = i.text.chars().count();
+            let fits = self.items == SHOWN || (self.items > 0 && length <= self.length);
+            self.items = if fits { self.items - 1 } else { 0 };
+            self.length = self.length.saturating_sub(length);
+            fits
         };
+        let shown: Vec<&Item> = items.iter().take_while(fits).collect();
+        let left = &items[shown.len()..];
+        let errors = left.iter().filter(|i| i.is_error());
+        self.errors.extend(errors.map(|i| i.text.clone()));
+        let left = left.iter().filter(|i| !i.is_error()).count();
+        let mut text: Vec<String> = shown.iter().map(|i| i.text.clone()).collect();
+        match (left, text.is_empty()) {
+            (0, _) => {}
+            (n, true) => text.push(format!("{n} (see streams.notes)")),
+            (n, false) => text.push(format!("and {n} more")),
+        }
+        text.join("; ")
+    }
+}
+
+/// Facts in words, by the number of peers each comes with; streams silent together make one
+/// item. `counted` writes that number after each name.
+fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<Item> {
+    let with = |n: usize| match counted {
+        true => format!(" (in {n})"),
+        false => String::new(),
+    };
+    let mut out: Vec<Item> = Vec::new();
+    let mut together: BTreeMap<(u8, &str), Vec<(usize, String)>> = BTreeMap::new();
+    let mut silences: Vec<(usize, &str, &Silence)> = Vec::new();
+    for (n, f) in facts {
+        let mut add = |rank, what, name: String| {
+            together.entry((rank, what)).or_default().push((*n, name));
+        };
+        let stream = |name: &str| m.streams.iter().find(|s| s.name == name);
+        let longest = |of: &mut dyn Iterator<Item = (i64, i64)>| of.max_by_key(|(_, d)| *d);
         match f {
-            Fact::Stopped(name) => {
-                if let Some(s) = m.streams.iter().find(|s| s.name == *name)
-                    && let Some(gap) = s.checks.max_gap
-                {
-                    stops.push((*n, s, gap));
-                }
+            Fact::Silent(name) => {
+                let s = stream(name).and_then(|s| Some((s, s.checks.silence.as_ref()?)));
+                silences.extend(s.map(|(s, x)| (*n, s.name.as_str(), x)));
             }
-            Fact::Paused => {
-                if let Some((at, d)) = pause(m) {
-                    out.push((
-                        *n,
-                        format!(
-                            "most streams stopped together for {} at {}{}",
-                            duration(d),
-                            time(at),
-                            with(*n)
-                        ),
-                    ));
-                }
-            }
-            Fact::Unwitnessed(name) => {
-                let gap = m.streams.iter().find(|s| s.name == *name);
-                if let Some((at, d)) = gap.and_then(|s| s.checks.max_gap) {
-                    out.push((
-                        *n,
-                        format!(
-                            "{name}{} has a gap of {} at {}",
-                            with(*n),
-                            duration(d),
-                            time(at)
-                        ),
-                    ));
+            Fact::Paused | Fact::Hole => {
+                let (what, of) = if **f == Fact::Hole {
+                    let of = longest(&mut m.holes.iter().copied());
+                    let rest = m
+                        .streams
+                        .iter()
+                        .filter_map(|s| Some(s.end_ns? - s.start_ns?))
+                        .max();
+                    // Longer than all the rest: the clock, or a file cut in two.
+                    let jump = of.is_some_and(|(_, d)| rest.is_some_and(|r| d > r - d));
+                    let what = if jump {
+                        "t jumps for all streams"
+                    } else {
+                        "no stream recorded"
+                    };
+                    (what, of)
+                } else {
+                    let shared = m.streams.iter().filter_map(|s| s.checks.shared);
+                    (
+                        "most streams silent together",
+                        longest(&mut shared.into_iter()),
+                    )
+                };
+                if let Some((at, d)) = of {
+                    out.push(Item {
+                        count: *n,
+                        rank: (3, 0, Reverse(d)),
+                        text: format!("{what} for {} at {}{}", duration(d), time(at), with(*n)),
+                    });
                 }
             }
             Fact::Early(name) => {
-                let before = checks::early(&m.streams)
-                    .into_iter()
-                    .find(|(s, _)| s == name)
-                    .map(|(_, d)| d);
-                add(
-                    "ended early",
-                    format!("{name} by {}", duration(before.unwrap_or_default())),
-                );
+                let before = stream(name).and_then(|s| s.checks.early_ns);
+                let by = duration(before.unwrap_or_default());
+                add(6, "ended early", format!("{name} by {by}"));
             }
-            Fact::Backwards(s) => add("t goes backwards in", s.clone()),
-            Fact::Missing(s) => add("stream missing", s.clone()),
-            Fact::Flat(s) => add("constant or empty", s.clone()),
-            Fact::Event(_, name) => add("event", name.clone()),
+            Fact::Backwards(s) => add(4, "t goes backwards in", s.clone()),
+            Fact::OnOff(s) => add(5, "on and off", s.clone()),
+            Fact::Missing(s) => add(7, "stream missing", s.clone()),
+            Fact::Flat(s) => add(8, "constant or empty", s.clone()),
+            Fact::Event(_, name) => add(9, "event", name.clone()),
             Fact::Log(stream, template) => {
-                if let Some(l) = m
-                    .log_kinds
-                    .iter()
-                    .find(|l| l.stream == *stream && l.template == *template)
-                {
-                    let times = if l.n > 1 {
-                        format!(" ×{}", l.n)
-                    } else {
-                        String::new()
+                let is = |l: &&LogKind| l.stream == *stream && l.template == *template;
+                if let Some(l) = m.log_kinds.iter().find(is) {
+                    let times = match l.n {
+                        1 => String::new(),
+                        n => format!(" ×{n}, first"),
                     };
-                    out.push((
-                        *n,
-                        format!(
-                            "{} \"{}\"{times}{}{}",
-                            l.level,
-                            l.first,
-                            place(&l.stream),
-                            with(*n)
-                        ),
-                    ));
+                    let (level, first, at) = (&l.level, &l.first, time(l.at_ns));
+                    out.push(Item {
+                        count: *n,
+                        rank: (if l.error { ERROR } else { 2 }, 0, Reverse(0)),
+                        text: format!("{level} \"{first}\"{times} at {at}{}", with(*n)),
+                    });
                 }
             }
         }
@@ -468,53 +531,50 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<(
             .collect();
         names(&of)
     };
-    // Rarest stop first; each takes along the streams that stopped at the same time.
-    stops.sort_by_key(|(n, _, g)| (*n, std::cmp::Reverse(g.1)));
-    let mut stopped_together = Vec::new();
-    while !stops.is_empty() {
-        let (n, s, gap) = stops.remove(0);
-        let (same, rest): (Vec<_>, Vec<_>) = stops
+    // The least shared first, then the least repeated, then the longest; each takes along the
+    // streams silent at the same time.
+    silences.sort_by_key(|(n, _, s)| (*n, s.times, Reverse(s.ns)));
+    while !silences.is_empty() {
+        let (count, name, s) = silences.remove(0);
+        let (same, rest): (Vec<_>, Vec<_>) = silences
             .into_iter()
-            .partition(|(_, _, g)| overlaps(gap, *g) && overlaps(*g, gap));
-        stops = rest;
-        let stopped = std::iter::once((n, s.name.clone()))
-            .chain(same.iter().map(|(n, s, _)| (*n, s.name.clone())))
+            .partition(|(_, _, o)| overlaps(s, o) && overlaps(o, s));
+        silences = rest;
+        let of = std::iter::once((count, name.to_string()))
+            .chain(same.into_iter().map(|(n, name, _)| (n, name.to_string())))
             .collect();
-        let (all, kept) = witnesses(&m.streams, s, gap);
-        stopped_together.push((
-            n,
-            format!(
-                "{} stopped for {} at {} while {kept} of {all} other streams kept recording",
-                list(stopped),
-                duration(gap.1),
-                time(gap.0)
+        let times = match s.times {
+            1 => String::new(),
+            n => format!(" {n} times, longest"),
+        };
+        let through = match s.others {
+            0 => "with no other stream to compare".to_string(),
+            all => format!("while {} of {all} other streams kept recording", s.kept),
+        };
+        out.push(Item {
+            count,
+            rank: (0, s.times, Reverse(s.ns)),
+            text: format!(
+                "{} silent{times} for {} at {} {through}",
+                list(of),
+                duration(s.ns),
+                time(s.at_ns)
             ),
-        ));
+        });
     }
-    out.splice(0..0, stopped_together);
-    out.extend(together.into_iter().map(|(what, of)| {
-        let n = of.iter().map(|(n, _)| *n).min().unwrap_or_default();
-        (n, format!("{what}: {}", list(of)))
+    out.extend(together.into_iter().map(|((rank, what), of)| Item {
+        count: of.iter().map(|(n, _)| *n).min().unwrap_or_default(),
+        rank: (rank, 0, Reverse(0)),
+        text: format!("{what}: {}", list(of)),
     }));
-    // Stable: among equals, stopped streams first, the longest stop first.
-    out.sort_by_key(|(n, _)| *n);
+    out.sort_by(|a, b| (a.count, &a.rank).cmp(&(b.count, &b.rank)));
     out
 }
 
-/// The longest gap most streams share.
-fn pause(m: &RecordingMeta) -> Option<(i64, i64)> {
-    let gaps: Vec<(&StreamMeta, (i64, i64))> = m
-        .streams
-        .iter()
-        .filter_map(|s| s.checks.max_gap.map(|g| (s, g)))
-        .collect();
-    gaps.iter()
-        .filter(|(s, g)| {
-            let (all, kept) = witnesses(&m.streams, s, *g);
-            all >= MIN_WITNESSES && 2 * kept < all
-        })
-        .map(|(_, g)| *g)
-        .max_by_key(|g| g.1)
+/// Whether two silences cover mostly the same time as the first.
+fn overlaps(a: &Silence, b: &Silence) -> bool {
+    let shared = (a.at_ns + a.ns).min(b.at_ns + b.ns) - a.at_ns.max(b.at_ns);
+    2 * shared > a.ns
 }
 
 fn names(list: &[String]) -> String {
@@ -533,11 +593,12 @@ mod tests {
 
     use super::*;
     use crate::checks::Checks;
+    use crate::sink::StreamMeta;
     use crate::store::Status;
 
     const SEC: i64 = 1_000_000_000;
 
-    fn stream(name: &str, gap: Option<(i64, i64)>) -> StreamMeta {
+    fn stream(name: &str, checks: Checks) -> StreamMeta {
         StreamMeta {
             name: name.into(),
             type_: "x".into(),
@@ -550,17 +611,38 @@ mod tests {
             dataset: String::new(),
             notes: Vec::new(),
             qos: None,
-            checks: Checks {
-                period_ns: Some(SEC / 10),
-                gaps: u64::from(gap.is_some()),
-                max_gap: gap.map(|(at, d)| (at * SEC, d * SEC)),
-                ..Checks::default()
-            },
+            checks,
+            timing: None,
         }
     }
 
-    fn row(i: usize, gaps: &[(&str, (i64, i64))], logs: &[&str]) -> Row {
-        let gap = |n: &str| gaps.iter().find(|(s, _)| *s == n).map(|(_, g)| *g);
+    fn silent(at: i64, s: i64, times: usize) -> Checks {
+        let silence = Silence {
+            at_ns: at * SEC,
+            ns: s * SEC,
+            others: 4,
+            kept: 3,
+            times,
+        };
+        Checks {
+            silence: Some(silence),
+            ..Checks::default()
+        }
+    }
+
+    fn log(first: &str, error: bool) -> LogKind {
+        LogKind {
+            stream: "/rosout".into(),
+            level: if error { "ERROR" } else { "WARN" }.into(),
+            error,
+            template: template(first),
+            first: first.into(),
+            at_ns: 3 * SEC,
+            n: 1,
+        }
+    }
+
+    fn row(i: usize, streams: Vec<StreamMeta>, logs: Vec<LogKind>) -> Row {
         let recording = format!("bags:run{i}.mcap");
         let meta = RecordingMeta {
             recording: recording.clone(),
@@ -570,24 +652,13 @@ mod tests {
             size_bytes: 0,
             mtime_ns: 0,
             extractor_version: crate::EXTRACTOR_VERSION,
-            streams: ["/imu", "/odom", "/scan", "/joints", "/tf"]
-                .map(|n| stream(n, gap(n)))
-                .into(),
+            streams,
             notes: Vec::new(),
             properties: Vec::new(),
             declared_start_ns: None,
             events: Vec::new(),
-            log_kinds: logs
-                .iter()
-                .map(|l| LogKind {
-                    stream: "/rosout".into(),
-                    level: "WARN".into(),
-                    error: false,
-                    template: template(l),
-                    first: (*l).into(),
-                    n: 1,
-                })
-                .collect(),
+            log_kinds: logs,
+            holes: Vec::new(),
         };
         Row {
             recording,
@@ -603,6 +674,22 @@ mod tests {
         }
     }
 
+    /// The streams of a robot, some of them with checks.
+    fn robot(names: [&str; 4], mut of: Vec<(&str, Checks)>) -> Vec<StreamMeta> {
+        let mut checks = |n: &str| {
+            let i = of.iter().position(|(s, _)| *s == n);
+            i.map(|i| of.remove(i).1).unwrap_or_default()
+        };
+        names.map(|n| stream(n, checks(n))).into()
+    }
+
+    const ARM: [&str; 4] = ["/imu", "/odom", "/scan", "/tf"];
+
+    fn text(rows: &[Row]) -> Vec<String> {
+        let notes = notes(rows, &Context::default());
+        notes.into_iter().map(|n| n.join("; ")).collect()
+    }
+
     #[test]
     fn templates_leave_the_numbers_out() {
         assert_eq!(template("RTT too high: 12.5 ms."), "RTT too high: # ms.");
@@ -610,55 +697,90 @@ mod tests {
         assert_eq!(template("no numbers"), "no numbers");
     }
 
-    /// Every run has a long gap in `/scan`; run 0 also has a shorter one in two streams.
+    /// Every run has a long silence in `/scan` and an error; run 0 also has a shorter silence
+    /// in two streams.
     #[test]
-    fn the_rare_gap_comes_before_the_longest() {
-        let usual = [("/scan", (5, 60))];
-        let mut rows = vec![row(
-            0,
-            &[("/scan", (5, 60)), ("/odom", (70, 14)), ("/imu", (70, 14))],
-            &["low battery 11 V"],
-        )];
-        rows.extend((1..30).map(|i| row(i, &usual, &["low battery 9 V"])));
-        let notes = notes(&rows, &Context::default());
+    fn the_least_shared_comes_first_and_errors_are_always_quoted() {
+        let usual = || ("/scan", silent(5, 60, 1));
+        let two = vec![
+            usual(),
+            ("/odom", silent(70, 14, 1)),
+            ("/imu", silent(70, 14, 1)),
+        ];
+        let error = || vec![log("motor 1 failed", true), log("low battery", false)];
+        let mut rows = vec![row(0, robot(ARM, two), error())];
+        rows.extend((1..60).map(|i| row(i, robot(ARM, vec![usual()]), error())));
+        let notes = text(&rows);
         assert_eq!(
             notes[0],
-            [
-                "rare among 30 mcap recordings of root bags: /imu (in 1), /odom (in 1) stopped for 14 s at 70 s while 3 of 4 other streams kept recording",
-                "as in most: 1 log message(s), 1 gap(s) (see streams.notes, /rosout)"
-            ]
+            "rare among 60 mcap recordings of root bags with mostly the same streams: \
+             /imu (in 1), /odom (in 1) silent for 14 s at 70 s while 3 of 4 other streams kept recording; \
+             also logged: ERROR \"motor 1 failed\" at 3 s (in 60); as in most: 1 kind(s) of warning, 1 silent stream(s) \
+             (see streams.notes, /rosout)"
         );
-        assert_eq!(
-            notes[1][0],
-            "nothing rare among 30 mcap recordings of root bags"
+        assert!(
+            notes[1].starts_with("nothing rare among 60 "),
+            "{}",
+            notes[1]
+        );
+
+        // In 1 of 10 is not rare, and still comes first.
+        let notes = text(&rows[..10]);
+        assert!(
+            notes[0].starts_with(
+                "among 10 mcap recordings of root bags with mostly the same streams: /imu (in 1)"
+            ),
+            "{}",
+            notes[0]
         );
     }
 
-    /// A single recording: nothing to compare with, but every stopped stream is named.
+    /// Two robots in one folder are not compared, unless they record mostly the same.
     #[test]
-    fn without_peers_everything_is_listed() {
-        let rows = [row(
-            0,
-            &[("/scan", (5, 60)), ("/odom", (70, 14))],
-            &["low battery 11 V"],
-        )];
+    fn peers_record_the_same_streams() {
+        let leg = ["/imu", "/feet", "/joints", "/gait"];
+        let mut rows: Vec<Row> = (0..3).map(|i| row(i, robot(ARM, vec![]), vec![])).collect();
+        rows.extend((3..5).map(|i| row(i, robot(leg, vec![]), vec![])));
+        let mut fewer = robot(ARM, vec![]);
+        fewer.pop();
+        rows.push(row(5, fewer, vec![]));
+        rows.push(row(6, vec![stream("/chatter", Checks::default())], vec![]));
+        let notes = text(&rows);
+        assert!(notes[0].starts_with("among 4 "), "{}", notes[0]);
+        assert!(notes[3].starts_with("among 2 "), "{}", notes[3]);
+        assert!(
+            notes[5].contains(": stream missing: /tf (in 1)"),
+            "{}",
+            notes[5]
+        );
+        assert_eq!(notes[6], "no similar recordings to compare with");
+    }
+
+    /// A single recording: a silence that repeats comes after one that doesn't.
+    #[test]
+    fn without_peers_habits_come_last() {
+        let streams = robot(
+            ARM,
+            vec![("/scan", silent(5, 60, 7)), ("/odom", silent(70, 14, 1))],
+        );
         assert_eq!(
-            notes(&rows, &Context::default())[0],
-            [
-                "/scan stopped for 60 s at 5 s while 4 of 4 other streams kept recording; \
-                 /odom stopped for 14 s at 70 s while 4 of 4 other streams kept recording; \
-                 WARN \"low battery 11 V\" in /rosout"
-            ]
+            text(&[row(0, streams, vec![log("low battery 11 V", false)])]),
+            ["no similar recordings to compare with; \
+              /odom silent for 14 s at 70 s while 3 of 4 other streams kept recording; \
+              /scan silent 7 times, longest for 60 s at 5 s while 3 of 4 other streams kept recording; \
+              WARN \"low battery 11 V\" at 3 s"]
         );
     }
 
-    /// Everything stopping at once is the recorder's pause, not a stream's.
+    /// Whatever the length of the names, a note stays short, and says how much it leaves out.
     #[test]
-    fn a_pause_of_the_recorder_is_one_fact() {
-        let all = ["/imu", "/odom", "/scan", "/joints", "/tf"].map(|s| (s, (10, 3)));
-        assert_eq!(
-            notes(&[row(0, &all, &[])], &Context::default())[0],
-            ["most streams stopped together for 3 s at 10 s"]
-        );
+    fn a_note_has_a_length() {
+        let names: Vec<String> = (0..4).map(|i| format!("/{i}{}", "x".repeat(300))).collect();
+        let streams = names.iter().enumerate();
+        let streams = streams
+            .map(|(i, n)| stream(n, silent(20 * i as i64, 5, 1)))
+            .collect();
+        let note = &text(&[row(0, streams, vec![])])[0];
+        assert!(note.ends_with("; and 3 more"), "{note}");
     }
 }

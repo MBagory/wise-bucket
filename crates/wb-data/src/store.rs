@@ -60,6 +60,9 @@ pub struct RecordingMeta {
     /// The kinds of warnings and errors it logged.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub log_kinds: Vec<crate::peers::LogKind>,
+    /// When no stream recorded: `(start, duration)`, in nanoseconds.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub holes: Vec<(i64, i64)>,
 }
 
 impl RecordingMeta {
@@ -438,7 +441,8 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
     let outcome = match extract::extract(&source, candidate.kind, candidate.dbc.as_ref(), &tmp)
         .await
     {
-        Ok(x) => {
+        Ok(mut x) => {
+            let holes = crate::checks::judge(&mut x.streams);
             let events =
                 crate::events::from_streams(candidate.kind, &tmp, &x.streams, &x.properties);
             let meta = RecordingMeta {
@@ -455,6 +459,7 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
                 declared_start_ns: x.declared_start_ns,
                 events,
                 log_kinds: x.log_kinds,
+                holes,
             };
             let json = serde_json::to_vec_pretty(&meta)
                 .map_err(|e| err(ErrorKind::Internal, e.to_string()))?;

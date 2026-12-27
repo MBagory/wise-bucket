@@ -363,9 +363,9 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
 /// The kinds of warnings and errors logged.
 fn log_kinds(r: &Records) -> Vec<LogKind> {
     let mut tally = LogTally::default();
-    for (_, rank, level, message, _) in &r.logged {
+    for (t, rank, level, message, _) in &r.logged {
         if *rank <= 4 {
-            tally.add(level, *rank <= 3, message);
+            tally.add(ns(*t), level, *rank <= 3, message);
         }
     }
     tally.kinds("logged_messages")

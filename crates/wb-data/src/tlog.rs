@@ -13,7 +13,11 @@ use crate::raw::{RAW, RawRecords};
 use crate::rows::Rows;
 
 /// Counts a `STATUSTEXT` of severity WARNING or worse (RFC 5424: 0 EMERGENCY … 4 WARNING).
-fn tally_statustext(log: &mut LogTally, fields: &serde_json::Map<String, serde_json::Value>) {
+fn tally_statustext(
+    log: &mut LogTally,
+    t: i64,
+    fields: &serde_json::Map<String, serde_json::Value>,
+) {
     let severity = match fields.get("severity") {
         Some(serde_json::Value::Object(o)) => o.get("type").and_then(|v| v.as_str()),
         Some(v) => v.as_str(),
@@ -28,7 +32,7 @@ fn tally_statustext(log: &mut LogTally, fields: &serde_json::Map<String, serde_j
         _ => return,
     };
     let text = fields.get("text").and_then(|v| v.as_str()).unwrap_or("");
-    log.add(level, is_error, text);
+    log.add(t, level, is_error, text);
 }
 
 /// Length of the MAVLink frame starting at `b[0]`, if `b` starts like one.
@@ -83,7 +87,7 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
                 };
                 fields.remove("type");
                 if msg.message_name() == "STATUSTEXT" {
-                    tally_statustext(&mut log, &fields);
+                    tally_statustext(&mut log, t, &fields);
                 }
                 fields.insert("system_id".into(), header.system_id.into());
                 fields.insert("component_id".into(), header.component_id.into());

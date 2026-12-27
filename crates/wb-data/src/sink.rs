@@ -16,7 +16,7 @@ use parquet::file::properties::{EnabledStatistics, WriterProperties};
 use serde::{Deserialize, Serialize};
 use wb_core::error::{ErrorKind, Result, WbError, err};
 
-use crate::checks::{Checks, Scan};
+use crate::checks::{Checks, Scan, Timing};
 use crate::columns::T;
 
 /// Stream note for a time that never changes.
@@ -47,6 +47,9 @@ pub struct StreamMeta {
     /// What the extraction checks found, for the recording's notes.
     #[serde(default, skip_serializing_if = "Checks::is_empty")]
     pub checks: Checks,
+    /// Its intervals, until the checks compare the streams of the recording.
+    #[serde(skip)]
+    pub timing: Option<Timing>,
 }
 
 pub fn io_err(what: impl std::fmt::Display) -> impl FnOnce(std::io::Error) -> WbError {
@@ -88,6 +91,7 @@ impl StreamSink {
                 notes: Vec::new(),
                 qos: None,
                 checks: Checks::default(),
+                timing: None,
             },
             checked: true,
             spill: dir.join(format!("spill-{index:04}.arrow")),
@@ -183,8 +187,9 @@ impl StreamSink {
         }
         out.close().map_err(parquet_err)?;
         if let Some(scan) = scan {
-            let (checks, notes) = scan.finish(self.meta.rows);
+            let (checks, notes, timing) = scan.finish(self.meta.rows);
             self.meta.checks = checks;
+            self.meta.timing = Some(timing);
             for n in notes {
                 self.note(n);
             }

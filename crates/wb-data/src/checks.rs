@@ -13,42 +13,82 @@ use crate::columns::{T, T_SENSOR};
 use crate::sink::StreamMeta;
 
 const SEC: i64 = 1_000_000_000;
-/// A gap is an interval longer than this many median intervals…
+/// A silence is an interval longer than this many usual intervals…
 const GAP_FACTOR: i64 = 5;
 /// …and longer than this.
 const MIN_GAP: i64 = SEC;
-/// A stream is periodic when this share of its intervals is within ±50% of the median.
-const PERIODIC_SHARE: f64 = 0.8;
-/// Fewest intervals to call a stream periodic.
+/// A stream is continuous when it spends this share of its time in intervals within ±50% of
+/// its usual one. Arrivals at random spend half of it there.
+const CONTINUOUS_SHARE: f64 = 2.0 / 3.0;
+/// A stream is regular while it records when this share of its intervals, by number, is
+/// within ±50% of the median.
+const REGULAR_SHARE: f64 = 0.8;
+/// Fewest intervals to judge a stream's rhythm.
 const MIN_INTERVALS: usize = 5;
-/// A periodic stream stops early when it ends more than this share of the recording
-/// (and more than a gap) before the recording does.
+/// A continuous stream ends early when it ends more than this share of the recording
+/// (and more than a silence) before the others do.
 const EARLY_SHARE: f64 = 0.05;
+/// Silences of a stream compared with the other streams, at most: the longest.
+const COMPARED: usize = 20;
 /// `t - t_sensor` varying by more than this is a drift or a jump.
 const MAX_OFFSET_RANGE: i64 = SEC;
 /// Intervals kept to find the median, at most.
-const SAMPLE: u64 = 1_000_000;
+const SAMPLE: u64 = 200_000;
 /// Column names quoted in a note, at most.
 const NAMES: usize = 10;
 /// Times before 2000 count from boot (PX4 ULog).
 const Y2000: i64 = 946_684_800 * SEC;
 
-/// What the checks found in one stream, for the recording's summary.
+/// A silence of one stream while others recorded.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Silence {
+    pub at_ns: i64,
+    pub ns: i64,
+    /// The other continuous streams recording around it, and how many recorded through it.
+    pub others: usize,
+    pub kept: usize,
+    /// How many times this stream alone, or with few others, fell silent.
+    pub times: usize,
+}
+
+/// What the checks found in one stream, for the recording's notes.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Checks {
-    /// Median interval, when the stream is periodic.
+    /// Usual interval, when the stream is continuous.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub period_ns: Option<i64>,
-    #[serde(default, skip_serializing_if = "is_zero")]
-    pub gaps: u64,
-    /// Largest gap: (start, duration).
+    /// Regular while it records, but silent for much of the time, several times.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub on_off: bool,
+    /// Longest silence that at least half of the other streams recorded through.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub max_gap: Option<(i64, i64)>,
+    pub silence: Option<Silence>,
+    /// Longest silence most other streams share: (start, duration).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared: Option<(i64, i64)>,
+    /// How long before the other continuous streams it ends, when that is early.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub early_ns: Option<i64>,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub backwards: u64,
     /// Every float column is constant or without values.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub flat: bool,
+}
+
+/// The intervals of one stream, kept until all streams of the recording are written.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Timing {
+    /// The times of the first and last rows. Not the smallest and largest: one wrong time
+    /// would move the end of the recording.
+    span: Option<(i64, i64)>,
+    /// One interval in `stride`.
+    sample: Vec<i64>,
+    stride: i64,
+    /// Every interval of at least [`MIN_GAP`]: (start, duration).
+    long: Vec<(i64, i64)>,
+    backwards: u64,
+    first_backwards: Option<i64>,
 }
 
 fn is_zero(n: &u64) -> bool {
@@ -71,14 +111,9 @@ struct Floats {
 
 /// Accumulates one stream's batches.
 pub struct Scan {
-    stride: u64,
     index: u64,
     last: Option<i64>,
-    sample: Vec<i64>,
-    /// Intervals of at least [`MIN_GAP`]: (start, duration).
-    long: Vec<(i64, i64)>,
-    backwards: u64,
-    first_backwards: Option<i64>,
+    timing: Timing,
     offset: Option<(i64, i64)>,
     floats: Vec<Floats>,
 }
@@ -86,13 +121,12 @@ pub struct Scan {
 impl Scan {
     pub fn new(rows: u64) -> Self {
         Self {
-            stride: rows.div_ceil(SAMPLE).max(1),
             index: 0,
             last: None,
-            sample: Vec::new(),
-            long: Vec::new(),
-            backwards: 0,
-            first_backwards: None,
+            timing: Timing {
+                stride: rows.div_ceil(SAMPLE).max(1) as i64,
+                ..Timing::default()
+            },
             offset: None,
             floats: Vec::new(),
         }
@@ -106,22 +140,25 @@ impl Scan {
         };
         let t = int(T);
         if let Some(t) = &t {
+            let k = &mut self.timing;
             for v in t.as_primitive::<Int64Type>().iter().flatten() {
                 if let Some(last) = self.last {
                     let d = v - last;
                     if d < 0 {
-                        self.backwards += 1;
-                        self.first_backwards.get_or_insert(last);
+                        k.backwards += 1;
+                        k.first_backwards.get_or_insert(last);
+                        k.back_to(v);
                     }
-                    if self.index.is_multiple_of(self.stride) {
-                        self.sample.push(d);
+                    if self.index.is_multiple_of(k.stride as u64) {
+                        k.sample.push(d);
                     }
                     if d >= MIN_GAP {
-                        self.long.push((last, d));
+                        k.long.push((last, d));
                     }
                     self.index += 1;
                 }
                 self.last = Some(v);
+                k.span = Some((k.span.map_or(v, |(first, _)| first), v));
             }
         }
         if let (Some(t), Some(s)) = (&t, int(T_SENSOR)) {
@@ -177,40 +214,10 @@ impl Scan {
         }
     }
 
-    /// The stream's checks and its notes.
-    pub fn finish(mut self, rows: u64) -> (Checks, Vec<String>) {
+    /// The checks and notes that need this stream alone, and its intervals for [`judge`].
+    pub fn finish(self, rows: u64) -> (Checks, Vec<String>, Timing) {
         let mut checks = Checks::default();
         let mut notes = Vec::new();
-
-        // Gaps and backward steps mean something in periodic streams only: event
-        // streams, records and tables are not time-sorted or regular by nature.
-        if let Some(period) = periodic(&mut self.sample) {
-            checks.period_ns = Some(period);
-            let gaps: Vec<_> = self
-                .long
-                .iter()
-                .filter(|(_, d)| *d > GAP_FACTOR * period)
-                .collect();
-            checks.gaps = gaps.len() as u64;
-            checks.max_gap = gaps.iter().max_by_key(|(_, d)| *d).map(|g| **g);
-            if let Some((at, d)) = checks.max_gap {
-                notes.push(format!(
-                    "{} gap(s) longer than {GAP_FACTOR}× the median interval ({}), largest {} at {}",
-                    checks.gaps,
-                    duration(period),
-                    duration(d),
-                    time(at)
-                ));
-            }
-            if self.backwards > 0 {
-                checks.backwards = self.backwards;
-                notes.push(format!(
-                    "t goes backwards {} time(s), first after {}",
-                    self.backwards,
-                    time(self.first_backwards.unwrap_or_default())
-                ));
-            }
-        }
         if let Some((a, b)) = self.offset
             && b - a > MAX_OFFSET_RANGE
         {
@@ -238,48 +245,221 @@ impl Scan {
                 names(&values)
             ));
         }
-        (checks, notes)
+        (checks, notes, self.timing)
     }
 }
 
-/// The median interval, when most intervals are close to it.
-fn periodic(sample: &mut [i64]) -> Option<i64> {
-    if sample.len() < MIN_INTERVALS {
-        return None;
+impl Timing {
+    /// `t` went back to `v`: the jumps past it were the clock's, not silences.
+    fn back_to(&mut self, v: i64) {
+        let mut from = None;
+        while let Some((at, _)) = self.long.pop_if(|(at, d)| *at + *d > v) {
+            from = Some(at);
+        }
+        if let Some(at) = from.filter(|at| v - at >= MIN_GAP) {
+            self.long.push((at, v - at));
+        }
     }
-    let mid = sample.len() / 2;
-    let median = *sample.select_nth_unstable(mid).1;
-    if median <= 0 {
-        return None;
+
+    /// The median interval.
+    fn median(&self) -> Option<i64> {
+        if self.sample.len() < MIN_INTERVALS {
+            return None;
+        }
+        let mut s = self.sample.clone();
+        let mid = s.len() / 2;
+        Some(*s.select_nth_unstable(mid).1).filter(|m| *m > 0)
     }
-    let close = sample
+
+    /// The median interval of a stream that keeps to it while it records, and whether it
+    /// records most of the time.
+    fn rhythm(&self, holes: &[(i64, i64)]) -> Option<(i64, bool)> {
+        let usual = self.median()?;
+        let close: Vec<i64> = self
+            .sample
+            .iter()
+            .copied()
+            .filter(|d| near(*d, usual))
+            .collect();
+        if (close.len() as f64) < REGULAR_SHARE * self.sample.len() as f64 {
+            return None;
+        }
+        let stride = self.stride as f64;
+        let sum = |of: &mut dyn Iterator<Item = i64>| of.map(|d| d as f64).sum::<f64>();
+        let regular = sum(&mut close.into_iter()) * stride;
+        // Many rows in one short burst show no rhythm.
+        if regular <= MIN_GAP as f64 {
+            return None;
+        }
+        let short = self.sample.iter().copied();
+        let short = sum(&mut short.filter(|d| (1..MIN_GAP).contains(d))) * stride;
+        // The longest interval is left out: a silence is no evidence that silences are usual.
+        let long = self.long.iter().map(|(at, d)| net(holes, *at, at + d));
+        let long: Vec<i64> = long.collect();
+        let longest = long.iter().max().copied().unwrap_or_default();
+        let total = short + sum(&mut long.into_iter()) - longest as f64;
+        Some((usual, regular >= CONTINUOUS_SHARE * total))
+    }
+}
+
+/// Within ±50% of `usual`.
+fn near(d: i64, usual: i64) -> bool {
+    (d - usual).abs().saturating_mul(2) <= usual
+}
+
+/// The time from `a` to `b` without the recording's holes.
+fn net(holes: &[(i64, i64)], a: i64, b: i64) -> i64 {
+    let first = holes.partition_point(|(at, d)| at + d <= a);
+    let lost: i64 = holes[first..]
         .iter()
-        .filter(|d| (**d - median).abs() * 2 <= median)
-        .count();
-    (close as f64 >= PERIODIC_SHARE * sample.len() as f64).then_some(median)
+        .take_while(|(at, _)| *at < b)
+        .map(|(at, d)| (at + d).min(b) - (*at).max(a))
+        .sum();
+    b - a - lost
 }
 
-/// Periodic streams that stop before the others: `(name, how long before)`, longest first.
-pub fn early(streams: &[StreamMeta]) -> Vec<(&str, i64)> {
-    // The span of the periodic streams: records (parameters, texts) may be stamped
-    // long after the last sample.
-    let periodic = || streams.iter().filter(|s| s.checks.period_ns.is_some());
-    let span = periodic()
-        .filter_map(|s| s.start_ns)
-        .min()
-        .zip(periodic().filter_map(|s| s.end_ns).max());
-    let mut early: Vec<(&str, i64)> = periodic()
-        .filter_map(|s| {
-            let (start, end) = span?;
-            let early_min = ((end - start) as f64 * EARLY_SHARE) as i64;
-            let (period, last) = (s.checks.period_ns?, s.end_ns?);
-            let before = end - last;
-            (before > early_min && before > MIN_GAP.max(GAP_FACTOR * period))
-                .then_some((s.name.as_str(), before))
+/// The times when no stream recorded, in order: `(start, duration)`. Longer than a silence of
+/// the fastest stream would be.
+fn holes(streams: &[(i64, i64, &Timing)]) -> Vec<(i64, i64)> {
+    let Some(fastest) = streams.iter().filter_map(|(_, _, t)| t.median()).min() else {
+        return Vec::new();
+    };
+    // +1 when a stream falls silent, -1 when it records again; a sample inside ends a hole.
+    let mut turns: Vec<(i64, i64)> = Vec::new();
+    for (start, end, t) in streams {
+        turns.push((*start, -1));
+        turns.push((*end, 1));
+        turns.extend(t.long.iter().flat_map(|(at, d)| [(*at, 1), (at + d, -1)]));
+    }
+    turns.sort_unstable();
+    let all = streams.len() as i64;
+    let mut silent = all;
+    let mut out = Vec::new();
+    for pair in turns.windows(2) {
+        silent += pair[0].1;
+        let d = pair[1].0 - pair[0].0;
+        if silent >= all && d > MIN_GAP.max(GAP_FACTOR * fastest) {
+            out.push((pair[0].0, d));
+        }
+    }
+    out
+}
+
+/// Judges the rhythm of each stream against its own and the other streams', once all are
+/// written. A time without any sample says nothing about one stream, so it is left out of
+/// everything else. Returns those the recording paused for.
+pub fn judge(streams: &mut [StreamMeta]) -> Vec<(i64, i64)> {
+    let timings: Vec<Option<(i64, i64, Timing)>> = streams
+        .iter_mut()
+        .map(|s| {
+            let t = s.timing.take()?;
+            let (start, end) = t.span?;
+            Some((start, end, t))
         })
         .collect();
-    early.sort_by_key(|(_, before)| std::cmp::Reverse(*before));
-    early
+    let holes = holes(
+        &timings
+            .iter()
+            .flatten()
+            .map(|(a, b, t)| (*a, *b, t))
+            .collect::<Vec<_>>(),
+    );
+
+    /// A continuous stream: its first and last sample, and its silences, the longest first.
+    struct Continuous {
+        index: usize,
+        start: i64,
+        end: i64,
+        usual: i64,
+        /// `(start, end, duration without the holes)`
+        silences: Vec<(i64, i64, i64)>,
+    }
+    let mut continuous = Vec::new();
+    for (index, (s, t)) in streams.iter_mut().zip(&timings).enumerate() {
+        let Some((start, end, t)) = t else { continue };
+        let rhythm = t.rhythm(&holes);
+        let usual = rhythm.filter(|(_, most)| *most).map(|(usual, _)| usual);
+        s.checks.period_ns = usual;
+        if t.backwards > 0 && rhythm.is_some() {
+            s.checks.backwards = t.backwards;
+            s.notes.push(format!(
+                "t goes backwards {} time(s), first after {}",
+                t.backwards,
+                time(t.first_backwards.unwrap_or_default())
+            ));
+        }
+        let Some((pace, _)) = rhythm else {
+            continue;
+        };
+        let mut silences: Vec<(i64, i64, i64)> = t
+            .long
+            .iter()
+            .map(|(at, d)| (*at, at + d, net(&holes, *at, at + d)))
+            .filter(|(_, _, d)| *d > MIN_GAP.max(GAP_FACTOR * pace))
+            .collect();
+        silences.sort_by_key(|(_, _, d)| std::cmp::Reverse(*d));
+        s.checks.on_off = usual.is_none() && silences.len() > 1;
+        if let Some((at, _, d)) = silences.first() {
+            let (n, d, at) = (silences.len(), duration(*d), time(*at));
+            let pace = duration(pace);
+            s.notes.push(match usual {
+                Some(_) => format!(
+                    "silent {n} time(s) longer than {GAP_FACTOR}× its usual interval ({pace}), longest {d} at {at}"
+                ),
+                None => format!(
+                    "on and off: every {pace} while it records, silent {n} time(s), longest {d} at {at}"
+                ),
+            });
+        }
+        if let Some(usual) = usual {
+            continuous.push(Continuous {
+                index,
+                start: *start,
+                end: *end,
+                usual,
+                silences,
+            });
+        }
+    }
+
+    let first = continuous.iter().map(|c| c.start).min().unwrap_or_default();
+    let last = continuous.iter().map(|c| c.end).max().unwrap_or_default();
+    let early_min = (net(&holes, first, last) as f64 * EARLY_SHARE) as i64;
+    for c in &continuous {
+        let checks = &mut streams[c.index].checks;
+        for (a, b, d) in c.silences.iter().take(COMPARED) {
+            let around = continuous
+                .iter()
+                .filter(|o| o.index != c.index && o.start <= *a && o.end >= *b);
+            let (others, kept) = around.fold((0, 0), |(all, kept), o| {
+                let mut longest = o.silences.iter().take(COMPARED);
+                let hit = longest.any(|(x, y, _)| 2 * ((*b).min(*y) - (*a).max(*x)) > b - a);
+                (all + 1, kept + usize::from(!hit))
+            });
+            if 2 * kept >= others {
+                let s = checks.silence.get_or_insert(Silence {
+                    at_ns: *a,
+                    ns: *d,
+                    others,
+                    kept,
+                    times: 0,
+                });
+                s.times += 1;
+            } else {
+                checks.shared.get_or_insert((*a, *d));
+            }
+        }
+        let before = net(&holes, c.end, last);
+        if before > early_min && before > MIN_GAP.max(GAP_FACTOR * c.usual) {
+            checks.early_ns = Some(before);
+        }
+    }
+    // A pause needs something that was recording, before and after.
+    let around = |(at, d): &(i64, i64)| {
+        let mut c = continuous.iter();
+        c.any(|c| c.start <= *at && c.end >= at + d)
+    };
+    holes.iter().copied().filter(around).collect()
 }
 
 fn names(items: &[String]) -> String {
@@ -350,60 +530,145 @@ mod tests {
         .unwrap()
     }
 
-    fn scan(t: &[i64], x: &[f64]) -> (Checks, Vec<String>) {
+    /// A stream of one float column, checked alone; `judge` does the rest.
+    fn stream(name: &str, t: &[i64], x: &[f64]) -> StreamMeta {
         let mut s = Scan::new(t.len() as u64);
         // Two batches, so intervals across batches count.
         let mid = t.len() / 2;
         s.observe(&batch(&t[..mid], &x[..mid]));
         s.observe(&batch(&t[mid..], &x[mid..]));
-        s.finish(t.len() as u64)
-    }
-
-    #[test]
-    fn a_gap_in_a_periodic_stream() {
-        // The NMEA sample: RMC every 2 s, then 16 s.
-        let t: Vec<i64> = [0, 2, 4, 6, 8, 10, 26].iter().map(|s| s * SEC).collect();
-        let (c, notes) = scan(&t, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]);
-        assert_eq!(c.period_ns, Some(2 * SEC));
-        assert_eq!((c.gaps, c.max_gap), (1, Some((10 * SEC, 16 * SEC))));
-        assert_eq!(
+        let (checks, notes, timing) = s.finish(t.len() as u64);
+        StreamMeta {
+            name: name.into(),
+            type_: String::new(),
+            encoding: String::new(),
+            rows: t.len() as u64,
+            start_ns: t.iter().min().copied(),
+            end_ns: t.iter().max().copied(),
+            decoded: true,
+            columns: Vec::new(),
+            dataset: String::new(),
             notes,
-            ["1 gap(s) longer than 5× the median interval (2 s), largest 16 s at 10 s"]
-        );
+            qos: None,
+            checks,
+            timing: Some(timing),
+        }
+    }
+
+    fn seconds(t: impl IntoIterator<Item = i64>) -> Vec<i64> {
+        t.into_iter().map(|s| s * SEC).collect()
+    }
+
+    /// Judges streams given by their times, in seconds.
+    fn judged<const N: usize>(times: [Vec<i64>; N]) -> ([StreamMeta; N], Vec<(i64, i64)>) {
+        let mut i = 0;
+        let mut streams = times.map(|t| {
+            i += 1;
+            let x: Vec<f64> = (0..t.len()).map(|i| i as f64).collect();
+            stream(&format!("s{i}"), &seconds(t), &x)
+        });
+        let holes = judge(&mut streams);
+        (streams, holes)
     }
 
     #[test]
-    fn irregular_and_shared_times_are_not_periodic() {
-        let t: Vec<i64> = [0, 1, 7, 8, 30, 31, 90].iter().map(|s| s * SEC).collect();
-        assert_eq!(scan(&t, &[0.5; 7]).0.period_ns, None);
-        let t = [5 * SEC; 8];
-        assert_eq!(scan(&t, &[0.5; 8]).0.period_ns, None);
+    fn a_silence_while_another_stream_records() {
+        // Every 2 s, then 16 s.
+        let t = vec![0, 2, 4, 6, 8, 10, 26];
+        let ([s, other], holes) = judged([t, (0..30).collect()]);
+        assert_eq!(s.checks.period_ns, Some(2 * SEC));
+        let silence = Silence {
+            at_ns: 10 * SEC,
+            ns: 16 * SEC,
+            others: 1,
+            kept: 1,
+            times: 1,
+        };
+        assert_eq!(s.checks.silence, Some(silence));
+        assert_eq!(
+            s.notes,
+            ["silent 1 time(s) longer than 5× its usual interval (2 s), longest 16 s at 10 s"]
+        );
+        assert_eq!(other.checks.silence, None);
+        assert_eq!(holes, []);
+    }
+
+    /// Nothing else recorded: the recorder paused, and no stream is to blame.
+    #[test]
+    fn a_silence_without_a_witness_is_a_hole() {
+        let t: Vec<i64> = (0..20).chain(120..140).collect();
+        let ([a, b], holes) = judged([t.clone(), t]);
+        assert_eq!(holes, [(19 * SEC, 101 * SEC)]);
+        for s in [a, b] {
+            assert_eq!(s.checks.period_ns, Some(SEC));
+            assert_eq!((s.checks.silence, s.checks.early_ns), (None, None));
+            assert_eq!(s.notes, [""; 0]);
+        }
+    }
+
+    /// A topic sent during tasks is not silent between them; one that dies once is.
+    #[test]
+    fn a_habit_is_not_a_silence() {
+        let tasks = (0..5)
+            .flat_map(|k| (0..10).map(move |i| 40 * k + i))
+            .collect();
+        let dies = (0..10).chain(180..200).collect();
+        let ([tasks, dies, _], _) = judged([tasks, dies, (0..200).collect()]);
+        assert!(tasks.checks.on_off);
+        assert_eq!(tasks.checks.silence, None);
+        assert_eq!(
+            tasks.notes,
+            ["on and off: every 1 s while it records, silent 4 time(s), longest 31 s at 9 s"]
+        );
+        assert_eq!(dies.checks.silence.unwrap().ns, 171 * SEC);
+    }
+
+    /// One wrong time is the clock's: neither a silence, nor the end of the recording.
+    #[test]
+    fn a_jump_forward_and_back_is_not_a_silence() {
+        let t = (0..20).chain([9000]).chain(21..60).collect();
+        let ([bad, good], holes) = judged([t, (0..60).collect()]);
+        assert_eq!((bad.checks.silence, bad.checks.backwards), (None, 1));
+        assert_eq!(good.checks.early_ns, None);
+        assert_eq!(holes, []);
+    }
+
+    #[test]
+    fn no_rhythm_in_bursts_or_at_random() {
+        let ([s], _) = judged([vec![0, 1, 7, 8, 30, 31, 90]]);
+        assert_eq!(s.checks.period_ns, None);
+        let ([s], _) = judged([vec![5; 8]]);
+        assert_eq!(s.checks.period_ns, None);
+        // A header of 30 rows 5 µs apart, then one row.
+        let mut t: Vec<i64> = (0..30).map(|i| i * 5_000).collect();
+        t.push(100 * SEC);
+        let mut s = [stream("header", &t, &[1.0; 31])];
+        judge(&mut s);
+        assert_eq!((s[0].checks.period_ns, s[0].checks.on_off), (None, false));
     }
 
     #[test]
     fn backwards_time_and_flat_columns() {
-        let t: Vec<i64> = [0, 1, 2, 3, 4, 5, 6, 5, 7, 8, 9, 10, 11]
-            .iter()
-            .map(|s| s * SEC)
-            .collect();
-        let (c, notes) = scan(&t, &[0.0; 13]);
-        assert_eq!((c.backwards, c.flat), (1, true));
+        let t = seconds([0, 1, 2, 3, 4, 5, 6, 5, 7, 8, 9, 10, 11]);
+        let mut s = [stream("s", &t, &[0.0; 13])];
+        judge(&mut s);
+        assert_eq!((s[0].checks.backwards, s[0].checks.flat), (1, true));
         assert_eq!(
-            notes,
+            s[0].notes,
             [
-                "t goes backwards 1 time(s), first after 6 s",
-                "every float column is constant or without values: x = 0"
+                "every float column is constant or without values: x = 0",
+                "t goes backwards 1 time(s), first after 6 s"
             ]
         );
-        let (c, notes) = scan(&t, &[f64::NAN; 13]);
-        assert!(c.flat);
+        let s = stream("s", &t, &[f64::NAN; 13]);
+        assert!(s.checks.flat);
         assert_eq!(
-            notes[1],
-            "every float column is constant or without values: x = null"
+            s.notes,
+            ["every float column is constant or without values: x = null"]
         );
-        // Not periodic: no backward step reported.
-        let t: Vec<i64> = [0, 9, 2, 30, 31, 70].iter().map(|s| s * SEC).collect();
-        assert_eq!(scan(&t, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]).0.backwards, 0);
+        // No rhythm: no backward step reported.
+        let ([s], _) = judged([vec![0, 9, 2, 30, 31, 70]]);
+        assert_eq!(s.checks.backwards, 0);
     }
 
     #[test]

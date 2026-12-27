@@ -319,6 +319,7 @@ mod tests {
             notes: Vec::new(),
             qos: None,
             checks: Default::default(),
+            timing: None,
         };
         RecordingMeta {
             recording: "r:a.ulg".into(),
@@ -334,6 +335,7 @@ mod tests {
             declared_start_ns: None,
             events,
             log_kinds: Vec::new(),
+            holes: Vec::new(),
         }
     }
 
