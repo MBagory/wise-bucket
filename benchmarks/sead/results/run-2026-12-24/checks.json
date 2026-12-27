@@ -1,0 +1,50 @@
+{
+ "wisebucket:1:0:3": {
+  "verdict": "true",
+  "evidence": "vehicle_vision_position jumps 1.07 m in 0.12 s"
+ },
+ "wisebucket:1:0:4": {
+  "verdict": "true",
+  "evidence": "accelerometer std 3.3 / 2.9 / 2.3 m/s² in flight"
+ },
+ "wisebucket:1:0:5": {
+  "verdict": "true",
+  "evidence": "mean outputs front 1675-1702, rear 1590-1614"
+ },
+ "wisebucket:1:0:6": {
+  "verdict": "unclear",
+  "evidence": "satellites_used always 10, eph always 2.0 m; whether it is synthetic can't be proven from the log"
+ },
+ "wisebucket:600:0:0": {
+  "verdict": "true",
+  "evidence": "27 flights with 2 s or more of continuous full throttle in the air, 25 of them this octocopter from December 2018 to March 2019; median hover throttle 0.68 before, 0.77-0.80 after; no battery warning in any"
+ },
+ "wisebucket:600:0:1": {
+  "verdict": "true",
+  "evidence": "attitude gap of 24.2 s from 208.9 s, 209.7 m/s² at 216.5 s, no failsafe"
+ },
+ "wisebucket:600:0:7": {
+  "verdict": "true",
+  "evidence": "no attitude before 30.7 s, 141 m/s² at 30.2 s, already airborne at 21.8 s"
+ },
+ "wisebucket:600:0:8": {
+  "verdict": "true",
+  "evidence": "failsafe, landed at 203.1 s, then throttle 0.72-0.77 and climb with the stick at 0.0"
+ },
+ "wisebucket:600:0:9": {
+  "verdict": "true",
+  "evidence": "yaw_align flag drops repeatedly in 16 flights (07_14_51 and 15 others), all with EKF2_MAG_TYPE=4"
+ },
+ "wisebucket:600:0:10": {
+  "verdict": "true",
+  "evidence": "26 of 75 quad flights spend over 1% of air time below 3.2 V per cell; COM_LOW_BAT_ACT=0; median current 0.0 A"
+ },
+ "wisebucket:600:0:11": {
+  "verdict": "true",
+  "evidence": "companion lost at 8437.6 s, failsafe 'no local position', 172 m/s² at 8441.4 s"
+ },
+ "wisebucket:600:0:12": {
+  "verdict": "true",
+  "evidence": "sinking at 1.8 m/s, 158 m/s² at 1352.0 s, low-battery message at 1352.6 s"
+ }
+}

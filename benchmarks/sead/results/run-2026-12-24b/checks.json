@@ -1,0 +1,142 @@
+{
+ "wisebucket:1:0:4": {
+  "verdict": "true",
+  "evidence": "vehicle_vision_position jumps 1.07 m in 0.12 s"
+ },
+ "wisebucket:1:0:6": {
+  "verdict": "true",
+  "evidence": "accelerometer std 3.3 / 2.9 / 2.3 m/s² in flight"
+ },
+ "wisebucket:1:0:7": {
+  "verdict": "true",
+  "evidence": "distance_sensor flickers between 0.00 and 0.8 m on the ground before takeoff"
+ },
+ "wisebucket:1:0:8": {
+  "verdict": "true",
+  "evidence": "mean outputs front 1675-1702, rear 1590-1614"
+ },
+ "agent-alone-2:1:0:4": {
+  "verdict": "unclear",
+  "evidence": "GPS follows vision within 0.3 m std, 10 satellites and 2.0 m accuracy throughout; the source can't be proven from the log"
+ },
+ "agent-alone-2:1:0:6": {
+  "verdict": "true",
+  "evidence": "42 m/s² at touchdown"
+ },
+ "agent-alone-2:1:0:7": {
+  "verdict": "true",
+  "evidence": "distance_sensor flickers between 0.00 and 0.8 m on the ground before takeoff"
+ },
+ "agent-alone-2:1:0:8": {
+  "verdict": "true",
+  "evidence": "mean outputs front 1675-1702, rear 1590-1614"
+ },
+ "agent-alone-2:1:0:9": {
+  "verdict": "true",
+  "evidence": "median throttle 0.65 in the air"
+ },
+ "wisebucket:600:0:2": {
+  "verdict": "true",
+  "evidence": "no attitude before 30.7 s, 141 m/s² at 30.2 s, already airborne at 21.8 s"
+ },
+ "wisebucket:600:0:3": {
+  "verdict": "true",
+  "evidence": "armed on the ground with constant roll/pitch/yaw commands of -0.30/0.29/-0.30 until takeoff at 685 s, then 26° of tilt"
+ },
+ "wisebucket:600:0:5": {
+  "verdict": "true",
+  "evidence": "15_57_23, right after the crash: 140 m/s² at 71.3 s; mean output of motors 1/7 against 2/8 differs by about 300 µs, against 190 µs in the crash flight"
+ },
+ "wisebucket:600:0:7": {
+  "verdict": "true",
+  "evidence": "companion lost at 8437.6 s, failsafe 'no local position', 172 m/s² at 8441.4 s"
+ },
+ "wisebucket:600:0:8": {
+  "verdict": "true",
+  "evidence": "last vision message at 327.3 s, 177 m/s² at 344.1 s"
+ },
+ "wisebucket:600:0:13": {
+  "verdict": "true",
+  "evidence": "07_32_34: rangefinder 3.5 to 1.3 m while the estimate stays at 3.0 m; 07_38_10 the same"
+ },
+ "wisebucket:600:0:15": {
+  "verdict": "true",
+  "evidence": "local velocity up to 75, 125 and 209 m/s"
+ },
+ "wisebucket:600:0:16": {
+  "verdict": "true",
+  "evidence": "the ten roughest flights of the 600 are all from 2018-07-04 and 07-09, about 5 times the median"
+ },
+ "wisebucket:600:0:17": {
+  "verdict": "true",
+  "evidence": "logger dropouts total 56.1 s in 2018-12-19/08_06_30; 310 of the 600 logs have some"
+ },
+ "agent-alone-2:600:0:6": {
+  "verdict": "true",
+  "evidence": "2018-10-27/15_43_51: 147 m/s² at 236.1 s, MC_ROLL_P 6.5"
+ },
+ "agent-alone-2:600:0:14": {
+  "verdict": "true",
+  "evidence": "07_32_34: rangefinder 3.5 to 1.3 m while the estimate stays at 3.0 m; 07_38_10 the same"
+ },
+ "agent-alone-2:600:0:16": {
+  "verdict": "true",
+  "evidence": "no battery warning in any of the 27 flights with 2 s or more at full throttle"
+ },
+ "agent-alone-2:600:0:17": {
+  "verdict": "true",
+  "evidence": "distance_sensor above 600 m in 11 logs, vision height above 300 m in 5"
+ },
+ "wisebucket:1252:0:0": {
+  "verdict": "true",
+  "evidence": "no attitude output for 24.2 s in 07_14_51 and 14.2 s in 2019-01-18/08_16_34; yaw_align drops in 26 of the 34 flights with this setup and in no other"
+ },
+ "wisebucket:1252:0:6": {
+  "verdict": "true",
+  "evidence": "no attitude before 30.7 s, kill at 30.0 s, 141 m/s² at 30.2 s"
+ },
+ "wisebucket:1252:0:8": {
+  "verdict": "true",
+  "evidence": "15_57_23, right after the crash: 140 m/s² at 71.3 s; mean output of motors 1/7 against 2/8 differs by about 300 µs, against 190 µs in the crash flight"
+ },
+ "wisebucket:1252:0:12": {
+  "verdict": "true",
+  "evidence": "kill switch engaged and released at 101.6 s in flight; 'Failsafe: blind land' at 198.8 s"
+ },
+ "wisebucket:1252:0:15": {
+  "verdict": "true",
+  "evidence": "median current under 0.5 A in 173 of 177 quad logs"
+ },
+ "wisebucket:1252:0:16": {
+  "verdict": "true",
+  "evidence": "103 of 107 December 2018 logs lost more than 1 s in total"
+ },
+ "agent-alone-2:1252:0:8": {
+  "verdict": "true",
+  "evidence": "15_57_23, right after the crash: 140 m/s² at 71.3 s; mean output of motors 1/7 against 2/8 differs by about 300 µs, against 190 µs in the crash flight"
+ },
+ "agent-alone-2:1252:0:10": {
+  "verdict": "true",
+  "evidence": "clockwise against counter-clockwise outputs differ by 287 µs in 2019-01-03/07_45_20 and -243 µs in 2019-01-15/07_28_00"
+ },
+ "agent-alone-2:1252:0:11": {
+  "verdict": "true",
+  "evidence": "17 quad flights below 3.0 V per cell at some point; COM_LOW_BAT_ACT=0 in 173 of 177"
+ },
+ "agent-alone-2:1252:0:12": {
+  "verdict": "true",
+  "evidence": "median current under 0.5 A in 173 of 177 quad logs"
+ },
+ "agent-alone-2:1252:0:13": {
+  "verdict": "true",
+  "evidence": "BAT_N_CELLS=4 with a median of 18.1 V (4.5 V per cell, impossible for 4 cells); remaining charge stays at 99.7% or more"
+ },
+ "agent-alone-2:1252:0:14": {
+  "verdict": "true",
+  "evidence": "log ends with '[commander] USB disconnected, rebooting.', motor outputs 1526-1800"
+ },
+ "agent-alone-2:1252:0:15": {
+  "verdict": "true",
+  "evidence": "341 flights from September to December 2018 lost more than 1 s in total"
+ }
+}
