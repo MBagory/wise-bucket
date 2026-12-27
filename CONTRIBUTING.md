@@ -18,7 +18,7 @@ cargo build
 cargo test --workspace
 ```
 
-Tests generate their own fixtures; nothing is downloaded except by the sample tests (`--ignored`, run in CI).
+Tests generate their own fixtures; nothing is downloaded except by the sample tests and the [tests on labelled recordings](docs/truth.md) (`--ignored`, run in CI).
 
 [catch22](https://github.com/MBagory/catch22-rs) and [rosbag1](https://github.com/MBagory/rosbag1-rs) are git dependencies pinned to a tag ([ADR 0037](docs/decisions/0037-own-crates-as-git-dependencies.md)). To change one and Wise Bucket together, clone it next to `wise-bucket` and add to the parent folder's `.cargo/config.toml` (not the repository's):
 

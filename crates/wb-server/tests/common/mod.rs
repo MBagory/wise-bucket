@@ -193,6 +193,15 @@ impl Session {
 
     /// Polls `server_info` until `ready` holds (each call also looks for new recordings).
     pub async fn wait_until(&self, what: &str, ready: impl Fn(&Value) -> bool) -> Value {
+        self.wait_within(Duration::from_secs(90), what, ready).await
+    }
+
+    pub async fn wait_within(
+        &self,
+        limit: Duration,
+        what: &str,
+        ready: impl Fn(&Value) -> bool,
+    ) -> Value {
         let start = Instant::now();
         loop {
             let info = self.server_info().await;
@@ -200,7 +209,7 @@ impl Session {
                 return info;
             }
             assert!(
-                start.elapsed() < Duration::from_secs(90),
+                start.elapsed() < limit,
                 "timed out waiting for {what}: {info:#}"
             );
             tokio::time::sleep(Duration::from_millis(500)).await;

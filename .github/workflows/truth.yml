@@ -1,0 +1,81 @@
+name: Truth
+
+# What the notes say of known problems (docs/truth.md): only when code changes, the downloads are large.
+on:
+  push:
+    branches: [develop]
+    paths: ["crates/**", "Cargo.*", ".github/workflows/truth.yml"]
+  pull_request:
+    paths: ["crates/**", "Cargo.*", ".github/workflows/truth.yml"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  truth:
+    name: truth (${{ matrix.test }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { test: uav_sead, file: uav-sead }
+          - { test: basic, file: basic }
+          - { test: coresense, file: coresense }
+          - { test: alfa, file: alfa }
+          - { test: road, file: road }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: samples
+      - run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+      - name: Cache labelled recordings
+        uses: actions/cache@v6
+        with:
+          path: target/tmp/truth
+          key: truth-${{ matrix.test }}-${{ hashFiles(format('crates/wb-server/tests/truth/{0}.json', matrix.file)) }}
+          restore-keys: truth-${{ matrix.test }}-
+      - name: Check what the notes say of known problems
+        run: cargo test -p wisebucket --test truth ${{ matrix.test }} -- --ignored --exact
+
+  # The expected files say what a pull request changes: put it where the reviewer looks.
+  compare:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # The commit checked out merges the pull request into its target: the first parent is the target.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Compare with the target branch
+        run: |
+          python3 crates/wb-server/tests/truth/compare.py HEAD^1 > table.md
+          cat table.md >> "$GITHUB_STEP_SUMMARY"
+      # A pull request from a fork has a read-only token: the summary of the run has the table.
+      - name: Comment on the pull request
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        run: |
+          mark='<!-- truth -->'
+          id=$(gh api --paginate "$COMMENTS" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$mark\"))) | .id" | head -n 1)
+          if [ ! -s table.md ]; then
+            [ -z "$id" ] && exit 0
+            echo "The results are the same as on the target branch." > table.md
+          fi
+          { echo "$mark"; echo "### What the notes say of known problems"; echo; head -c 60000 table.md; } > body.md
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@body.md --silent
+          else
+            gh api "$COMMENTS" -F body=@body.md --silent
+          fi
