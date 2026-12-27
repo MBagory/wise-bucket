@@ -39,7 +39,7 @@ One row per stream of each extracted recording: topics (ROS 1 and 2; MCAP protob
 | `end` | timestamp | Last `t` |
 | `decoded` | boolean | `false` when only timing and size were kept (images, point clouds, unknown types) |
 | `columns` | text | Comma-separated column names |
-| `notes` | text | Remarks: what was left out and why, and what the extraction checks found (silences with the median interval, streams on and off, `t` going backwards, `t - t_sensor` varying by over 1 s, every float column constant or empty) |
+| `notes` | text | Remarks: what was left out and why, and what the extraction checks found (silences with the median interval, measured on `t_sensor` when the stream keeps its rhythm on it, streams on and off, `t` going backwards, `t - t_sensor` varying by over 1 s, every float column constant or empty) |
 | `qos` | text | ROS 2 bags: the publishers' QoS in short (`reliable, volatile, depth 10`; ` | ` between publishers) |
 
 ## `properties`

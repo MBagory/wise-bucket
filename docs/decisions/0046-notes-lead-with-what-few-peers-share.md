@@ -12,6 +12,7 @@ A first version named what few recordings share, with rules set on these flights
 
 - **Facts, not a summary.** Extraction keeps, per recording: silent streams, those on and off, going backwards or constant, each kind of warning or error with the time of the first (its text without the numbers; error codes keep theirs), and events.
 - **Only a continuous stream can fall silent.** It keeps to its median interval by number (80% of its intervals within ±50%) and by time (two thirds of its time, the longest interval left out, since a silence is no evidence that silences are usual). Arrivals at random reach 35% by number and half by time. A stream regular only while it records is `on and off`.
+- **The rhythm is the sensor's, not the network's:** a stream whose every row has a `t_sensor`, and that keeps its interval on it, is judged on it, and times are given on the clock of `t`. A late message can hide a silence or make one up. A sensor clock that is set, forward or back, is not a silence.
 - **A silence needs a witness:** at least half of the other continuous streams recorded through it. When nothing was recorded, the recorder paused or the clock jumped: that time is taken out before a stream is judged.
 - **A stream that ends while most others go on is silent until the end:** same rule, same rank, and a time like the others.
 - **A pause of all or most streams comes before the silence of some:** nothing else was seen then.
@@ -51,7 +52,7 @@ Known problems the notes point to, on the [tests on labelled recordings](../trut
 
 - ROAD was added after the rules were frozen: little is gained there beyond luck, since its attacks change values, which the notes do not read. A gap of 18 s without any message is named.
 - Two lost position inputs of UAV-SEAD are named in the notes of their stream only, not of the recording any more: 15 of the 40 test flights lose one, so it is not rare among them (11 of 1,000 in the whole fleet).
-- Those sets were seen while the rules were written. Six recordings of a set nobody had opened ([ForEnt](https://zenodo.org/records/24692078), a walking robot) were then read once: every silence named is in the authors' own list, but the notes point to 4 of its 44 entrapments, as those of 0.4.1 do, and they hid an outage that 4 of the 6 share. Hence the rule on shared silences.
+- Those sets were seen while the rules were written. Six recordings of a set nobody had opened ([ForEnt](https://zenodo.org/records/24692078), a walking robot) were then read once: every silence named is in the authors' own list, but the notes point to 4 of its 44 entrapments, as those of 0.4.1 do, and they hid an outage that 4 of the 6 share. Hence the rule on shared silences. Six more, read once with that rule: every silence named is real (6 of 6), but the longest outage is missed in 4 of 6, because messages arrive unevenly. Hence the rule on `t_sensor`, which changes no result above.
 - More times in a note also hit more problems by luck.
 - On the 1,252 flights of UAV-SEAD, 27% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 659 characters at the median without the events and metrics, 344 before.
 - On the ROS 2 swarm, no stream sent only during tasks is called silent any more.

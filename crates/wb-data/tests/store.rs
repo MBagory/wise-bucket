@@ -772,7 +772,7 @@ async fn every_format_is_extracted_and_queryable() {
     .await;
     assert_eq!(
         r["notes"],
-        "silent 1 time(s) longer than 5× its usual interval (100 ms), longest 2 s at 2023-11-14 22:13:23.005"
+        "silent 1 time(s) by t_sensor longer than 5× its usual interval (100 ms), longest 2 s at 2023-11-14 22:13:23.005"
     );
     let r = one(
         &f,

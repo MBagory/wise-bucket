@@ -1,5 +1,5 @@
 //! Checks run while a stream is written, to point the agent at what to look at first:
-//! silences in continuous streams, or that last until the end, `t` going backwards,
+//! silences in continuous streams (on the sensor's time when there is one), or until the end, `t` going backwards,
 //! `t_sensor` drifting from `t`, and float columns that are constant or empty.
 //! Thresholds are heuristics ([ADR 0032](../../../docs/decisions/0032-extraction-checks-in-notes.md)).
 
@@ -31,6 +31,9 @@ const MIN_INTERVALS: usize = 5;
 const COMPARED: usize = 20;
 /// `t - t_sensor` varying by more than this is a drift or a jump.
 const MAX_OFFSET_RANGE: i64 = SEC;
+/// The delay of a stream's messages is the smallest over this time: a late one says
+/// nothing about the clocks.
+const DELAY_OVER: i64 = 10 * SEC;
 /// Intervals kept to find the median, at most.
 const SAMPLE: u64 = 200_000;
 /// Column names quoted in a note, at most.
@@ -96,6 +99,119 @@ pub struct Timing {
     first_backwards: Option<i64>,
     /// How much its fields move, second by second.
     pub moves: Option<Moves>,
+    /// The intervals are those of `t_sensor`, placed on the clock of `t`.
+    by_sensor: bool,
+}
+
+/// The intervals between the times the samples were made (`t_sensor`): the network and the
+/// recorder can hide a silence in those between arrivals, or make one up.
+#[derive(Default)]
+struct Stamps {
+    /// A row had no such time.
+    missing: bool,
+    first: Option<i64>,
+    /// `(t, t_sensor)`
+    last: Option<(i64, i64)>,
+    sample: Vec<i64>,
+    /// Where the time jumps by at least [`MIN_GAP`], between two runs.
+    jumps: Vec<Jump>,
+    runs: Vec<Run>,
+}
+
+struct Jump {
+    /// `(t, t_sensor)` of the row before, and the interval on both clocks.
+    from: (i64, i64),
+    by: (i64, i64),
+}
+
+/// The smallest `t - t_sensor` at both ends of the rows between two jumps.
+struct Run {
+    first: i64,
+    start: i64,
+    block: i64,
+    before: i64,
+    now: i64,
+}
+
+impl Run {
+    fn new(stamp: i64, delay: i64) -> Self {
+        Self {
+            first: stamp,
+            start: delay,
+            block: stamp,
+            before: delay,
+            now: delay,
+        }
+    }
+
+    fn add(&mut self, stamp: i64, delay: i64) {
+        if stamp - self.first < DELAY_OVER {
+            self.start = self.start.min(delay);
+        }
+        if stamp - self.block >= DELAY_OVER {
+            (self.block, self.before, self.now) = (stamp, self.now, delay);
+        }
+        self.now = self.now.min(delay);
+    }
+
+    fn end(&self) -> i64 {
+        self.before.min(self.now)
+    }
+}
+
+impl Stamps {
+    fn add(&mut self, t: i64, stamp: i64, stride: i64, index: u64) {
+        self.first.get_or_insert(stamp);
+        let delay = t - stamp;
+        if let Some((last_t, last)) = self.last.replace((t, stamp)) {
+            let d = stamp - last;
+            if index.is_multiple_of(stride as u64) {
+                self.sample.push(d);
+            }
+            if d.abs() >= MIN_GAP {
+                self.jumps.push(Jump {
+                    from: (last_t, last),
+                    by: (t - last_t, d),
+                });
+                self.runs.push(Run::new(stamp, delay));
+                return;
+            }
+        }
+        match self.runs.last_mut() {
+            Some(run) => run.add(stamp, delay),
+            None => self.runs.push(Run::new(stamp, delay)),
+        }
+    }
+
+    /// The timing on the clock of `t`, for a stream with a rhythm on its own.
+    fn timing(self, arrivals: &Timing) -> Option<Timing> {
+        if self.missing {
+            return None;
+        }
+        let (first, last) = (self.runs.first()?, self.runs.last()?);
+        let span = (self.first? + first.start, self.last?.1 + last.end());
+        let silences = self.jumps.iter().zip(self.runs.windows(2));
+        let long = silences.filter_map(|(jump, runs)| {
+            let (arrivals, d) = jump.by;
+            let delay = runs[0].end();
+            // The delay changed for good: the sensor's clock was set, nothing is missing.
+            if (delay - runs[1].start).abs().saturating_mul(2) > d.abs() {
+                return (arrivals >= MIN_GAP).then_some((jump.from.0, arrivals));
+            }
+            (d > 0).then_some((jump.from.1 + delay, d))
+        });
+        let timing = Timing {
+            span: Some(span),
+            stride: arrivals.stride,
+            long: long.collect(),
+            backwards: arrivals.backwards,
+            first_backwards: arrivals.first_backwards,
+            sample: self.sample,
+            moves: None,
+            by_sensor: true,
+        };
+        timing.regular().is_some().then_some(timing)
+    }
 }
 
 fn is_zero(n: &u64) -> bool {
@@ -121,6 +237,7 @@ pub struct Scan {
     index: u64,
     last: Option<i64>,
     timing: Timing,
+    stamps: Stamps,
     offset: Option<(i64, i64)>,
     floats: Vec<Floats>,
     states: States,
@@ -136,6 +253,7 @@ impl Scan {
                 stride: rows.div_ceil(SAMPLE).max(1) as i64,
                 ..Timing::default()
             },
+            stamps: Stamps::default(),
             offset: None,
             floats: Vec::new(),
             states: States::default(),
@@ -151,7 +269,8 @@ impl Scan {
                 .column_by_name(name)
                 .and_then(|c| cast(c, &DataType::Int64).ok())
         };
-        let t = int(T);
+        let (t, stamps) = (int(T), int(T_SENSOR));
+        let from = self.index + u64::from(self.last.is_some());
         if let Some(t) = &t {
             let k = &mut self.timing;
             for v in t.as_primitive::<Int64Type>().iter().flatten() {
@@ -174,13 +293,18 @@ impl Scan {
                 k.span = Some((k.span.map_or(v, |(first, _)| first), v));
             }
         }
-        if let (Some(t), Some(s)) = (&t, int(T_SENSOR)) {
+        self.stamps.missing |= stamps.is_none();
+        if let (Some(t), Some(s)) = (&t, stamps) {
             let (t, s) = (t.as_primitive::<Int64Type>(), s.as_primitive::<Int64Type>());
             for i in 0..t.len() {
                 // An unset header stamp (0) says nothing about the clocks.
                 if t.is_null(i) || s.is_null(i) || s.value(i) <= 0 {
+                    self.stamps.missing = true;
                     continue;
                 }
+                let index = (from + i as u64).saturating_sub(1);
+                let stride = self.timing.stride;
+                self.stamps.add(t.value(i), s.value(i), stride, index);
                 let o = t.value(i) - s.value(i);
                 self.offset = Some(self.offset.map_or((o, o), |(a, b)| (a.min(o), b.max(o))));
             }
@@ -265,7 +389,13 @@ impl Scan {
                 names(&values)
             ));
         }
-        (checks, notes, self.timing)
+        let moves = self.timing.moves.take();
+        let timing = self.stamps.timing(&self.timing);
+        let timing = Timing {
+            moves,
+            ..timing.unwrap_or(self.timing)
+        };
+        (checks, notes, timing)
     }
 }
 
@@ -291,19 +421,19 @@ impl Timing {
         Some(*s.select_nth_unstable(mid).1).filter(|m| *m > 0)
     }
 
+    /// The median interval, and those near it, when most are.
+    fn regular(&self) -> Option<(i64, Vec<i64>)> {
+        let usual = self.median()?;
+        let close = self.sample.iter().copied().filter(|d| near(*d, usual));
+        let close: Vec<i64> = close.collect();
+        let most = close.len() as f64 >= REGULAR_SHARE * self.sample.len() as f64;
+        most.then_some((usual, close))
+    }
+
     /// The median interval of a stream that keeps to it while it records, and whether it
     /// records most of the time.
     fn rhythm(&self, holes: &[(i64, i64)]) -> Option<(i64, bool)> {
-        let usual = self.median()?;
-        let close: Vec<i64> = self
-            .sample
-            .iter()
-            .copied()
-            .filter(|d| near(*d, usual))
-            .collect();
-        if (close.len() as f64) < REGULAR_SHARE * self.sample.len() as f64 {
-            return None;
-        }
+        let (usual, close) = self.regular()?;
         let stride = self.stride as f64;
         let sum = |of: &mut dyn Iterator<Item = i64>| of.map(|d| d as f64).sum::<f64>();
         let regular = sum(&mut close.into_iter()) * stride;
@@ -422,12 +552,13 @@ pub fn judge(streams: &mut [StreamMeta]) -> Vec<(i64, i64)> {
         if let Some((at, _, d)) = silences.first() {
             let (n, d, at) = (silences.len(), duration(*d), time(*at));
             let pace = duration(pace);
+            let by = if t.by_sensor { " by t_sensor" } else { "" };
             s.notes.push(match usual {
                 Some(_) => format!(
-                    "silent {n} time(s) longer than {GAP_FACTOR}× its usual interval ({pace}), longest {d} at {at}"
+                    "silent {n} time(s){by} longer than {GAP_FACTOR}× its usual interval ({pace}), longest {d} at {at}"
                 ),
                 None => format!(
-                    "on and off: every {pace} while it records, silent {n} time(s), longest {d} at {at}"
+                    "on and off{by}: every {pace} while it records, silent {n} time(s), longest {d} at {at}"
                 ),
             });
         }
@@ -598,6 +729,28 @@ mod tests {
         }
     }
 
+    /// A stream whose rows carry the time they were made, `(t, t_sensor)` in ms, beside one
+    /// that records every second; returns its checks and notes.
+    fn stamped(rows: &[(i64, i64)]) -> (Checks, Vec<String>) {
+        let ms = |of: fn(&(i64, i64)) -> i64| {
+            let v = rows.iter().map(|r| of(r) * 1_000_000);
+            Arc::new(TimestampNanosecondArray::from(v.collect::<Vec<_>>())) as ArrayRef
+        };
+        let batch = RecordBatch::try_from_iter([(T, ms(|r| r.0)), (T_SENSOR, ms(|r| r.1))]);
+        let batch = batch.unwrap();
+        let mut scan = Scan::new(rows.len() as u64, None, None);
+        let mid = rows.len() / 2;
+        scan.observe(&batch.slice(0, mid));
+        scan.observe(&batch.slice(mid, rows.len() - mid));
+        let (checks, notes, timing) = scan.finish(rows.len() as u64);
+        let mut s = stream("s", &[0], &[0.0]);
+        (s.checks, s.notes, s.timing) = (checks, notes, Some(timing));
+        let mut streams = [s, stream("other", &seconds(0..60), &[1.0; 60])];
+        judge(&mut streams);
+        let [s, _] = streams;
+        (s.checks, s.notes)
+    }
+
     fn seconds(t: impl IntoIterator<Item = i64>) -> Vec<i64> {
         t.into_iter().map(|s| s * SEC).collect()
     }
@@ -646,6 +799,47 @@ mod tests {
             assert_eq!(s.checks.period_ns, Some(SEC));
             assert_eq!((s.checks.silence, s.checks.ended), (None, None));
             assert_eq!(s.notes, [""; 0]);
+        }
+    }
+
+    /// Late messages arrive in bursts and fill the hole: the sensor's own times show it.
+    #[test]
+    fn a_silence_is_judged_on_the_sensor_s_time() {
+        // Every 100 ms with a delay of 5 ms, nothing made between 30 and 33 s; what was made
+        // from 28 s on arrives from 30 to 32 s, and every other message is late.
+        let made = (1..600)
+            .map(|i| i * 100)
+            .filter(|s| !(30_100..33_000).contains(s));
+        let rows = made.map(|s| match s {
+            28_000..=30_000 => (s + 5 + (s - 28_000) / 2 + 900, s),
+            s => (s + 5 + 90 * (s / 100 % 2), s),
+        });
+        let (checks, notes) = stamped(&rows.collect::<Vec<_>>());
+        let silence = checks.silence.unwrap();
+        assert_eq!((silence.at_ns, silence.ns), (30_005_000_000, 3 * SEC));
+        assert_eq!(
+            notes[1],
+            "silent 1 time(s) by t_sensor longer than 5× its usual interval (100 ms), longest 3 s at 30.005 s"
+        );
+        // Late, not missing.
+        let late = (1..600).map(|i| i * 100).map(|s| match s {
+            20_000..24_000 => (23_700 + s / 100, s),
+            s => (s + 5, s),
+        });
+        let (checks, notes) = stamped(&late.collect::<Vec<_>>());
+        assert_eq!((checks.period_ns, checks.silence), (Some(SEC / 10), None));
+        assert_eq!(notes, ["t - t_sensor varies from 5 ms to 3.9 s"]);
+    }
+
+    /// The sensor's clock is set, forward or back: nothing is missing.
+    #[test]
+    fn a_sensor_clock_set_is_not_a_silence() {
+        for by in [1_700_000_000_000, -20_000] {
+            let rows = (0..600).map(|i| i * 100);
+            let rows = rows.map(|t| (t, 50_000 + t + if t < 30_000 { 0 } else { by }));
+            let (checks, _) = stamped(&rows.collect::<Vec<_>>());
+            assert_eq!(checks.period_ns, Some(SEC / 10));
+            assert_eq!((checks.silence, checks.ended), (None, None));
         }
     }
 
