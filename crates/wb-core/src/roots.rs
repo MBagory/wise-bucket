@@ -304,6 +304,8 @@ pub enum RecordingKind {
     CanAsc,
     /// A Vector CAN log in binary (`.blf`).
     CanBlf,
+    /// A CAN log written by Linux's `candump -l` or `-L` (`.log`).
+    CanCandump,
     /// An ASAM MDF4 file (`.mf4`).
     Mdf4,
 }
@@ -332,6 +334,7 @@ impl RecordingKind {
             Self::ArdupilotBin => "ArduPilot logs",
             Self::CanAsc => "CAN ASC logs",
             Self::CanBlf => "CAN BLF logs",
+            Self::CanCandump => "candump logs",
             Self::Mdf4 => "MDF4 files",
         }
     }
@@ -472,7 +475,10 @@ pub fn dbc_choice(set: &RootSet, root: &Root, c: &Candidate, dbc: Option<&str>) 
 /// Attaches its DBC choice to a CAN log: the DBC files count in its size and time, so
 /// editing one extracts the log again.
 pub fn with_dbc(set: &RootSet, root: &Root, mut c: Candidate, dbc: Option<&str>) -> Candidate {
-    if !matches!(c.kind, RecordingKind::CanAsc | RecordingKind::CanBlf) {
+    if !matches!(
+        c.kind,
+        RecordingKind::CanAsc | RecordingKind::CanBlf | RecordingKind::CanCandump
+    ) {
         return c;
     }
     let choice = dbc_choice(set, root, &c, dbc);
@@ -554,7 +560,7 @@ impl From<&Walk> for CandidateCounts {
     }
 }
 
-/// Kind of a loose file, from its extension (case-insensitive). The generic `.bin`
+/// Kind of a loose file, from its extension (case-insensitive). The generic `.bin`, `.log`
 /// and `.asc` are also checked by their first bytes, so firmware images and PGP
 /// signatures are not taken for logs.
 fn kind_of(path: &Path) -> Option<RecordingKind> {
@@ -581,6 +587,7 @@ fn kind_of(path: &Path) -> Option<RecordingKind> {
             RecordingKind::Ros1Bag
         }
         "blf" => RecordingKind::CanBlf,
+        "log" | "candump" if candump(path) => RecordingKind::CanCandump,
         "mf4" => RecordingKind::Mdf4,
         // A DataFlash log starts with its first FMT message: A3 95 80.
         "bin" if starts_with(path, &[0xA3, 0x95, 0x80]) => RecordingKind::ArdupilotBin,
@@ -589,23 +596,43 @@ fn kind_of(path: &Path) -> Option<RecordingKind> {
     })
 }
 
-/// Whether the first line of the file at `path` that is not a comment is a frame in
-/// canboat's PLAIN format: `<date>T<time>,<prio>,<pgn>,<src>,<dst>,<length>,<bytes>…`.
-fn canboat_plain(path: &Path) -> bool {
+/// The first line of the file at `path` that is neither empty nor a comment (`#`), within
+/// its first 4 KiB.
+fn first_line(path: &Path) -> Option<String> {
     use std::io::Read;
     let mut head = Vec::new();
-    if std::fs::File::open(path)
+    std::fs::File::open(path)
         .and_then(|f| f.take(4096).read_to_end(&mut head))
-        .is_err()
-    {
-        return false;
-    }
-    let text = String::from_utf8_lossy(&head);
-    let Some(line) = text
+        .ok()?;
+    String::from_utf8_lossy(&head)
         .lines()
         .map(str::trim)
         .find(|l| !l.is_empty() && !l.starts_with('#'))
-    else {
+        .map(str::to_string)
+}
+
+/// Whether the file at `path` starts with a line of a candump log:
+/// `(<seconds>.<fraction>) <interface> <hex identifier>#<frame>`.
+fn candump(path: &Path) -> bool {
+    let Some(line) = first_line(path) else {
+        return false;
+    };
+    let mut words = line.split_whitespace();
+    let time = words
+        .next()
+        .and_then(|w| w.strip_prefix('(')?.strip_suffix(')')?.split_once('.'));
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let id = words.nth(1).and_then(|w| w.split_once('#'));
+    time.is_some_and(|(s, f)| digits(s) && digits(f))
+        && id.is_some_and(|(id, _)| {
+            matches!(id.len(), 3 | 8) && id.bytes().all(|b| b.is_ascii_hexdigit())
+        })
+}
+
+/// Whether the first line of the file at `path` that is not a comment is a frame in
+/// canboat's PLAIN format: `<date>T<time>,<prio>,<pgn>,<src>,<dst>,<length>,<bytes>…`.
+fn canboat_plain(path: &Path) -> bool {
+    let Some(line) = first_line(path) else {
         return false;
     };
     let parts: Vec<&str> = line.split(',').collect();
@@ -1000,7 +1027,7 @@ mod tests {
     fn formats_are_recognized_by_content() {
         let d = tempfile::tempdir().unwrap();
         let r = d.path();
-        let files: [(&str, &[u8], Option<RecordingKind>); 10] = [
+        let files: [(&str, &[u8], Option<RecordingKind>); 13] = [
             (
                 "flight.BIN",
                 &[0xA3, 0x95, 0x80, 0x80],
@@ -1025,6 +1052,14 @@ mod tests {
                 b"# PLAIN\n2020-08-22T13:52:36.950Z,2,130306,33,255,8,b7,3a,04,28,9e,fa,ff,ff\n",
                 Some(RecordingKind::Nmea2000),
             ),
+            (
+                "candump-2026-12-27_101500.log",
+                b"(1785908025.329696) can0 09F80110#A0BB70233127BC0E\n",
+                Some(RecordingKind::CanCandump),
+            ),
+            ("server.log", b"(12.5) worker started #3\n", None),
+            // What macOS adds next to a file in a zip.
+            ("._bus.log", &[0, 5, 0x16, 7, 0, 2, 0, 0], None),
             ("image.raw", &[0, 0, 1, 0, 0xFF, 0xFF], None),
             ("empty.bin", b"", None),
         ];
@@ -1034,6 +1069,6 @@ mod tests {
         }
         let set = resolve_decls(&[decl("logs", r, r)]);
         let c = count_candidates(&set.roots[0], 10_000, Duration::from_secs(5));
-        assert_eq!((c.total(), c.other), (5, 5));
+        assert_eq!((c.total(), c.other), (6, 7));
     }
 }

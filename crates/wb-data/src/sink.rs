@@ -5,9 +5,14 @@
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-use datafusion::arrow::array::{AsArray, RecordBatch};
-use datafusion::arrow::datatypes::{SchemaRef, TimestampNanosecondType};
+use datafusion::arrow::array::{
+    Array, ArrayRef, AsArray, ListArray, RecordBatch, StructArray, new_null_array,
+};
+use datafusion::arrow::compute::cast;
+use datafusion::arrow::datatypes::{DataType, SchemaRef, TimestampNanosecondType};
+use datafusion::arrow::error::ArrowError;
 use datafusion::arrow::ipc::reader::FileReader;
 use datafusion::arrow::ipc::writer::FileWriter;
 use parquet::arrow::ArrowWriter;
@@ -61,12 +66,70 @@ fn parquet_err(e: impl std::fmt::Display) -> WbError {
     err(ErrorKind::Io, format!("writing the store: {e}"))
 }
 
+/// `batch` with the columns of `schema`: those it lacks are null.
+fn widen(batch: &RecordBatch, schema: &SchemaRef) -> Result<RecordBatch, ArrowError> {
+    let columns = schema
+        .fields()
+        .iter()
+        .map(|f| {
+            widen_column(
+                batch.column_by_name(f.name()),
+                f.data_type(),
+                batch.num_rows(),
+            )
+        })
+        .collect::<Result<_, _>>()?;
+    RecordBatch::try_new(schema.clone(), columns)
+}
+
+/// `column` as `to`, whose structs may hold more fields, inside lists too.
+fn widen_column(
+    column: Option<&ArrayRef>,
+    to: &DataType,
+    rows: usize,
+) -> Result<ArrayRef, ArrowError> {
+    let Some(column) = column else {
+        return Ok(new_null_array(to, rows));
+    };
+    match (column.data_type(), to) {
+        (from, to) if from == to => Ok(column.clone()),
+        (DataType::Struct(_), DataType::Struct(fields)) => {
+            let s = column.as_struct();
+            let columns = fields
+                .iter()
+                .map(|f| widen_column(s.column_by_name(f.name()), f.data_type(), rows))
+                .collect::<Result<_, _>>()?;
+            Ok(Arc::new(StructArray::try_new(
+                fields.clone(),
+                columns,
+                s.nulls().cloned(),
+            )?))
+        }
+        (DataType::List(_), DataType::List(item)) => {
+            let l = column.as_list::<i32>();
+            let values = widen_column(Some(l.values()), item.data_type(), l.values().len())?;
+            Ok(Arc::new(ListArray::try_new(
+                item.clone(),
+                l.offsets().clone(),
+                values,
+                l.nulls().cloned(),
+            )?))
+        }
+        _ => cast(column, to),
+    }
+}
+
 /// A stream being extracted.
 pub struct StreamSink {
     pub meta: StreamMeta,
     /// Whether the extraction checks run on it.
     pub checked: bool,
+    /// Whether a batch may bring new columns, or widen a column's type: its schema must
+    /// then hold every column of the batches before it.
+    pub grows: bool,
     spill: PathBuf,
+    /// The spill files already closed, each with its own schema.
+    parts: Vec<PathBuf>,
     writer: Option<FileWriter<File>>,
     schema: Option<SchemaRef>,
 }
@@ -90,6 +153,8 @@ impl StreamSink {
                 checks: Checks::default(),
             },
             checked: true,
+            grows: false,
+            parts: Vec::new(),
             spill: dir.join(format!("spill-{index:04}.arrow")),
             writer: None,
             schema: None,
@@ -103,10 +168,21 @@ impl StreamSink {
         }
     }
 
-    /// Appends a batch (all batches of a stream share one schema).
+    /// Appends a batch (all batches of a stream share one schema, unless it `grows`).
     pub fn append(&mut self, batch: RecordBatch) -> Result<()> {
         if batch.num_rows() == 0 {
             return Ok(());
+        }
+        if self.grows
+            && self.schema.as_ref() != Some(&batch.schema())
+            && let Some(mut writer) = self.writer.take()
+        {
+            writer.finish().map_err(arrow_err)?;
+            let part = self
+                .spill
+                .with_extension(format!("{}.arrow", self.parts.len()));
+            std::fs::rename(&self.spill, &part).map_err(io_err(part.display()))?;
+            self.parts.push(part);
         }
         if self.writer.is_none() {
             let file = File::create(&self.spill).map_err(io_err(self.spill.display()))?;
@@ -151,12 +227,10 @@ impl StreamSink {
         }
         writer.finish().map_err(arrow_err)?;
         drop(writer);
-        let reader = FileReader::try_new(
-            File::open(&self.spill).map_err(io_err(self.spill.display()))?,
-            None,
-        )
-        .map_err(arrow_err)?;
-        self.meta.columns = crate::columns::flat_columns(&reader.schema())
+        // The last batch's schema holds every column.
+        let schema = self.schema.take().expect("set with the writer");
+        self.parts.push(self.spill.clone());
+        self.meta.columns = crate::columns::flat_columns(&schema)
             .into_iter()
             .map(|c| c.name)
             .collect();
@@ -172,14 +246,20 @@ impl StreamSink {
             .build();
         let file = File::create(&path).map_err(io_err(path.display()))?;
         let mut out =
-            ArrowWriter::try_new(file, reader.schema(), Some(props)).map_err(parquet_err)?;
+            ArrowWriter::try_new(file, schema.clone(), Some(props)).map_err(parquet_err)?;
         let mut scan = self.checked.then(|| Scan::new(self.meta.rows));
-        for batch in reader {
-            let batch = batch.map_err(arrow_err)?;
-            if let Some(scan) = scan.as_mut() {
-                scan.observe(&batch);
+        for part in &self.parts {
+            let file = File::open(part).map_err(io_err(part.display()))?;
+            for batch in FileReader::try_new(file, None).map_err(arrow_err)? {
+                let mut batch = batch.map_err(arrow_err)?;
+                if batch.schema() != schema {
+                    batch = widen(&batch, &schema).map_err(arrow_err)?;
+                }
+                if let Some(scan) = scan.as_mut() {
+                    scan.observe(&batch);
+                }
+                out.write(&batch).map_err(parquet_err)?;
             }
-            out.write(&batch).map_err(parquet_err)?;
         }
         out.close().map_err(parquet_err)?;
         if let Some(scan) = scan {
@@ -189,7 +269,9 @@ impl StreamSink {
                 self.note(n);
             }
         }
-        std::fs::remove_file(&self.spill).map_err(io_err(self.spill.display()))?;
+        for part in &self.parts {
+            std::fs::remove_file(part).map_err(io_err(part.display()))?;
+        }
         Ok(Some(self.meta))
     }
 }
