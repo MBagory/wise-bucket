@@ -1,8 +1,9 @@
 //! CAN logs written by Linux's `candump -l` or `-L` (`.log`), read by `canbus-log`: every
 //! frame goes to the stream `frames`, as for the Vector logs of [`crate::can`]. DBC files the
 //! engineer confirmed decode it the same way; without one, a log of an NMEA 2000 bus (boats)
-//! gets one stream per PGN, as in [`crate::nmea2000`].
+//! gets one stream per PGN, as in [`crate::nmea2000`]. Each bus of a log is told apart.
 
+use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
@@ -56,10 +57,10 @@ fn channel(interface: &str) -> Option<u16> {
     interface[name.len()..].parse().ok()
 }
 
-/// Whether the log's first lines are those of an NMEA 2000 bus.
-fn nmea2000_bus(path: &Path) -> std::io::Result<bool> {
+/// The interfaces in the log's first lines, and whether each is an NMEA 2000 bus.
+fn buses(path: &Path) -> std::io::Result<BTreeMap<String, bool>> {
     let (mut reader, mut buffer) = (BufReader::new(File::open(path)?), Vec::new());
-    let (mut ids, mut frames) = (Vec::new(), 0);
+    let mut seen: BTreeMap<String, (Vec<u32>, usize)> = BTreeMap::new();
     for _ in 0..HEAD {
         let Some(line) = next_line(&mut reader, &mut buffer)? else {
             break;
@@ -68,13 +69,18 @@ fn nmea2000_bus(path: &Path) -> std::io::Result<bool> {
             continue;
         };
         if !m.is_error_frame() {
-            frames += 1;
+            let interface = line.split_whitespace().nth(1).unwrap_or_default();
+            let (ids, frames) = seen.entry(interface.to_string()).or_default();
+            *frames += 1;
             if m.is_extended() {
                 ids.push(m.id());
             }
         }
     }
-    Ok(is_nmea2000(&ids, frames))
+    Ok(seen
+        .into_iter()
+        .map(|(i, (ids, frames))| (i, is_nmea2000(&ids, frames)))
+        .collect())
 }
 
 /// A frame as the CAN readers share it.
@@ -94,12 +100,24 @@ fn message(m: &CanMessage) -> Message {
 pub(crate) async fn read(path: &Path, dbc: Option<&DbcChoice>, out: &Path) -> Result<Extraction> {
     let io = || crate::sink::io_err(path.display());
     let mut extraction = Extraction::default();
-    // The DBC the engineer confirmed is what decodes the log, whatever its bus looks like.
+    let buses = buses(path).map_err(io())?;
     let confirmed = matches!(dbc, Some(DbcChoice::Confirmed(files)) if !files.is_empty());
+    // NMEA 2000 buses need no DBC: nothing to ask the engineer about a log of them alone.
+    let boat = !buses.is_empty() && buses.values().all(|n| *n);
+    let mut decoders = Decoders::new(dbc.filter(|_| confirmed || !boat), &mut extraction.notes);
+    // The DBC the engineer confirmed is what decodes its bus, whatever that looks like.
+    let (replaced, nmea2000): (Vec<String>, Vec<String>) = buses
+        .into_iter()
+        .filter_map(|(i, is_nmea2000)| is_nmea2000.then_some(i))
+        .partition(|i| decoders.covers(channel(i)));
+    if !replaced.is_empty() {
+        extraction.notes.push(format!(
+            "NMEA 2000 bus {}: decoded with the confirmed DBC instead of the canboat database (to change it, bind the DBC to another channel, or note dbc = none)",
+            replaced.join(", ")
+        ));
+    }
     let mut messages =
-        (!confirmed && nmea2000_bus(path).map_err(io())?).then(|| Messages::new(out, 1));
-    // An NMEA 2000 bus needs no DBC: nothing to ask the engineer.
-    let mut decoders = Decoders::new(dbc.filter(|_| messages.is_none()), &mut extraction.notes);
+        (!nmea2000.is_empty()).then(|| Messages::new(out, 1 + decoders.max_streams()));
 
     let mut sink = StreamSink::new(out, 0, FRAMES, "can", ENCODING);
     sink.meta.decoded = true;
@@ -146,10 +164,13 @@ pub(crate) async fn read(path: &Path, dbc: Option<&DbcChoice>, out: &Path) -> Re
         if let Some(i) = frames.interface.as_mut() {
             i.push(interface.to_string());
         }
-        decoders.push(&m, t_ns, channel, out, ENCODING)?;
+        let boat = nmea2000.iter().any(|i| i == interface);
+        if !boat {
+            decoders.push(&m, t_ns, channel, Some(interface), out, ENCODING)?;
+        }
         if let Some(messages) = messages.as_mut() {
             let id = m.arbitration_id.0;
-            let header = (m.is_extended_id && !m.is_error_frame)
+            let header = (boat && m.is_extended_id && !m.is_error_frame)
                 .then(|| canboat::codec::can_id::decompose(id));
             if let Some(h) = frames.header.as_mut() {
                 h.push(header);
@@ -192,9 +213,10 @@ pub(crate) async fn read(path: &Path, dbc: Option<&DbcChoice>, out: &Path) -> Re
         raw_index = messages.next_index();
         let decoded = messages.finish(out).await?;
         extraction.streams.extend(decoded.streams);
-        extraction
-            .notes
-            .push("NMEA 2000 bus: decoded with the canboat database, no DBC needed".into());
+        extraction.notes.push(format!(
+            "NMEA 2000 bus {}: decoded with the canboat database, no DBC needed",
+            nmea2000.join(", ")
+        ));
         extraction.notes.extend(decoded.notes);
     }
     if error_frames > 0 {
@@ -394,6 +416,56 @@ mod tests {
         let f = stream(dir.path(), &x, FRAMES);
         let pgn = f.column_by_name("pgn").unwrap();
         assert_eq!(pgn.as_primitive::<UInt32Type>().value(0), 129_025);
+    }
+
+    /// Each bus of a log is decoded its own way; a DBC takes only the bus it is bound to.
+    #[tokio::test]
+    async fn a_boat_bus_next_to_an_engine_bus() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("engine.dbc");
+        std::fs::write(
+            &path,
+            "VERSION \"\"\n\nNS_ :\n\nBS_:\n\nBU_: ECU\n\n\
+             BO_ 291 Speed: 2 ECU\n SG_ Speed : 0|16@1+ (0.1,0) [0|6553.5] \"km/h\" ECU\n",
+        )
+        .unwrap();
+        // The engine bus speaks more than the boat's.
+        let engine: String = (0..20)
+            .map(|i| format!("(1785908026.{i:06}) can1 123#E803\n"))
+            .collect();
+        let log = format!("{SHIP}{engine}");
+        let names =
+            |x: &Extraction| -> Vec<String> { x.streams.iter().map(|s| s.name.clone()).collect() };
+        let x = extract(dir.path(), &log, Some(&DbcChoice::Nearby(Vec::new()))).await;
+        assert!(x.notes[0].starts_with("no DBC found"), "{:?}", x.notes);
+        assert!(x.notes[1].starts_with("NMEA 2000 bus can0: decoded with the canboat"));
+        assert!(names(&x).contains(&"positionRapidUpdate".into()));
+        let pgn = stream(dir.path(), &x, FRAMES);
+        let pgn = pgn.column_by_name("pgn").unwrap();
+        assert_eq!(pgn.null_count(), 20);
+
+        let bound = |channel| {
+            DbcChoice::Confirmed(vec![DbcFile {
+                path: path.clone(),
+                shown: "s:engine.dbc".into(),
+                channel,
+            }])
+        };
+        let x = extract(dir.path(), &log, Some(&bound(Some(1)))).await;
+        assert!(names(&x).contains(&"positionRapidUpdate".into()));
+        let speed = stream(dir.path(), &x, "engine/Speed");
+        assert_eq!(speed.num_rows(), 20);
+        let interface = speed.column_by_name("interface").unwrap();
+        assert_eq!(interface.as_string::<i32>().value(0), "can1");
+        let mut files: Vec<_> = x.streams.iter().map(|s| &s.dataset).collect();
+        files.sort();
+        files.dedup();
+        assert_eq!(files.len(), x.streams.len());
+
+        // A DBC for every channel replaces canboat, and the notes say so.
+        let x = extract(dir.path(), &log, Some(&bound(None))).await;
+        assert!(!names(&x).contains(&"positionRapidUpdate".into()));
+        assert!(x.notes[0].starts_with("NMEA 2000 bus can0: decoded with the confirmed DBC"));
     }
 
     /// A truck's engine speed (J1939) has the same kind of identifier, and is no boat.

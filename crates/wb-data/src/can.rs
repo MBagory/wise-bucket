@@ -305,7 +305,9 @@ struct Dbc {
 /// A signal column's name: a signal may not take the name of a column every stream has.
 fn signal_column(name: &str) -> String {
     match name {
-        T | "channel" | "t_sensor" | "message_bytes" | "recording" => format!("{name}_signal"),
+        T | "channel" | "interface" | "t_sensor" | "message_bytes" | "recording" => {
+            format!("{name}_signal")
+        }
         _ => name.to_string(),
     }
 }
@@ -319,12 +321,14 @@ struct Signals {
     labeled: Vec<bool>,
     t: Vec<i64>,
     channel: Vec<Option<u16>>,
+    /// The bus as a candump log names it; no column for the other logs.
+    interface: Option<Vec<String>>,
     values: Vec<Vec<Option<f64>>>,
     labels: Vec<Vec<Option<String>>>,
 }
 
 impl Signals {
-    fn new(sink: StreamSink, def: &MessageDef) -> Self {
+    fn new(sink: StreamSink, def: &MessageDef, interfaces: bool) -> Self {
         let names: Vec<String> = def.signals.iter().map(|s| s.name.clone()).collect();
         Self {
             sink,
@@ -343,6 +347,7 @@ impl Signals {
             names,
             t: Vec::new(),
             channel: Vec::new(),
+            interface: interfaces.then(Vec::new),
         }
     }
 
@@ -350,10 +355,14 @@ impl Signals {
         &mut self,
         t_ns: i64,
         channel: Option<u16>,
+        interface: Option<&str>,
         decoded: &[DecodedSignal<'_>],
     ) -> Result<()> {
         self.t.push(t_ns);
         self.channel.push(channel);
+        if let Some(i) = self.interface.as_mut() {
+            i.push(interface.unwrap_or_default().to_string());
+        }
         for (v, l) in self.values.iter_mut().zip(&mut self.labels) {
             v.push(None);
             l.push(None);
@@ -386,6 +395,14 @@ impl Signals {
             Arc::new(TimestampNanosecondArray::from(std::mem::take(&mut self.t))),
             Arc::new(UInt16Array::from(std::mem::take(&mut self.channel))),
         ];
+        if let Some(interface) = self.interface.as_mut() {
+            fields.push(Field::new(
+                "interface",
+                datafusion::arrow::datatypes::DataType::Utf8,
+                true,
+            ));
+            arrays.push(Arc::new(StringArray::from(std::mem::take(interface))));
+        }
         for (i, name) in self.names.iter().enumerate() {
             let column = signal_column(name);
             fields.push(Field::new(
@@ -461,12 +478,26 @@ impl Decoders {
         }
     }
 
-    /// Decodes a frame with every DBC that applies to its channel.
+    /// Whether a DBC that could be read applies to `channel`.
+    pub fn covers(&self, channel: Option<u16>) -> bool {
+        self.dbcs
+            .iter()
+            .any(|d| d.channel.is_none() || d.channel == channel)
+    }
+
+    /// The most streams these can create.
+    pub fn max_streams(&self) -> usize {
+        self.dbcs.iter().map(|d| d.db.messages().len()).sum()
+    }
+
+    /// Decodes a frame with every DBC that applies to its channel. `interface`, when the log
+    /// names its buses, becomes a column.
     pub fn push(
         &mut self,
         m: &Message,
         t_ns: i64,
         channel: Option<u16>,
+        interface: Option<&str>,
         out: &Path,
         encoding: &str,
     ) -> Result<()> {
@@ -505,12 +536,18 @@ impl Decoders {
                     if !units.is_empty() {
                         sink.note(format!("units: {}", units.join(", ")));
                     }
-                    self.streams.push(Signals::new(sink, def));
+                    self.streams
+                        .push(Signals::new(sink, def, interface.is_some()));
                     self.by_message.insert((i, def.id), self.streams.len() - 1);
                     self.streams.len() - 1
                 }
             };
-            self.streams[s].push(t_ns, channel, &dbc.db.decode(id, m.data.as_slice()))?;
+            self.streams[s].push(
+                t_ns,
+                channel,
+                interface,
+                &dbc.db.decode(id, m.data.as_slice()),
+            )?;
         }
         if !known {
             *self.undecoded.entry(id).or_default() += 1;
@@ -631,7 +668,7 @@ pub(crate) async fn read(
                 // blf_asc numbers channels from 0, as python-can does; logs and CANoe from 1.
                 let channel = Some(m.channel.saturating_add(1));
                 frames.push(&m, t_ns, channel, Some(m.is_rx), line);
-                decoders.push(&m, t_ns, channel, out, encoding)?;
+                decoders.push(&m, t_ns, channel, None, out, encoding)?;
                 if frames.len() >= BATCH {
                     sink.append(frames.batch()?)?;
                 }
