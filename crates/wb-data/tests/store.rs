@@ -743,8 +743,26 @@ async fn every_format_is_extracted_and_queryable() {
         r["notes"],
         "among 3 mcap recordings of hardware rover-b: nothing that most of them don't have; \
          also logged: ERROR \"lost link to /dev/ttyUSB0\" at 2023-11-14 22:13:22 (in 2); \
-         as in most: 1 silent stream(s) (see streams.notes, /rosout); \
+         as in most: 1 silent stream(s) (see findings); \
          metrics pending"
+    );
+    // The same facts as rows, those most peers share included.
+    let r = q(
+        &f,
+        "SELECT kind, stream, what, detail, CAST(t AS BIGINT) AS t_ns, seconds, n, in_peers, peers \
+         FROM findings WHERE recording = 'bags:run1.mcap' AND kind <> 'busiest' ORDER BY kind",
+    )
+    .await;
+    assert_eq!(
+        r,
+        vec![
+            json!({"kind": "error", "stream": "/rosout", "what": "lost link to /dev/ttyUSB#",
+                "detail": "ERROR lost link to /dev/ttyUSB0", "t_ns": T0 + 2000 * MS,
+                "seconds": null, "n": 1, "in_peers": 2, "peers": 3}),
+            json!({"kind": "silent", "stream": "/sample", "what": null,
+                "detail": "1 of 1 other streams kept recording", "t_ns": T0 + 3005 * MS,
+                "seconds": 2.0, "n": 1, "in_peers": 2, "peers": 3}),
+        ]
     );
     let r = one(
         &f,
@@ -967,6 +985,7 @@ async fn sql_is_locked_down_and_capped() {
         .await,
         vec![
             json!({"table_name": "events"}),
+            json!({"table_name": "findings"}),
             json!({"table_name": "metrics"}),
             json!({"table_name": "properties"}),
             json!({"table_name": "recordings"}),

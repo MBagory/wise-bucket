@@ -68,6 +68,22 @@ pub const TABLES: &[TableDoc] = &[
         ],
     },
     TableDoc {
+        name: "findings",
+        description: "What the extraction checks found, one row per fact and recording, with how many similar recordings have the same: the facts `recordings.notes` chooses from, without its limit of length. Read a whole fleet by grouping it (Findings recipe). Facts, not faults: rare is not severe, and measured values are not checked (`metrics`).",
+        columns: cols![
+            "recording" "text" "`root:path`",
+            "kind" "text" "`silent` (a continuous stream, while at least half of the others kept recording), `silent_until_end`, `error`, `warning` (kinds of logged messages), `changed` (a field of 2 to 5 values that is constant in at least 80% of the peers), `streams_silent_together`, `nothing_recorded`, `t_backwards`, `on_off`, `missing_stream` (most peers have it), `constant`, `event` (only the rare ones; all are in `events`), `busiest` (the 3 moments of 5 s in which the signals vary most, `n` = 1 for the busiest: often a landing; no peers needed)",
+            "stream" "text" "The stream it is about; null when it is about all of them",
+            "what" "text" "The message with its numbers left out, the field, or the mode: the same words in every recording, to group by",
+            "detail" "text" "The first message as logged, the first change (`false to true`), or how many streams kept recording",
+            "t" "timestamp" "When it starts; for several, the first message or change, or the longest silence",
+            "seconds" "double" "How long the (longest) silence lasts",
+            "n" "bigint" "How many times",
+            "in_peers, peers" "bigint" "How many of the recordings compared together have this fact, and how many are compared, this one included in both. At most 2%: rare",
+            "compared_with" "text" "Which recordings the peers are: `ulog recordings of the same sys_uuid`",
+        ],
+    },
+    TableDoc {
         name: "events",
         description: "Events and the phases they start: the modes, arming and landing states a recording's files record (ULog `vehicle_status`, `vehicle_land_detected`; ArduPilot `MODE`, `ARM`, `EV`; other formats have none) and the ranges marked with `note` (kind `marked`). A phase lasts until the next event of its kind (a marked range: its own end, else the next range of its name), else the recording's end.",
         columns: cols![
@@ -115,6 +131,7 @@ pub const TABLES: &[TableDoc] = &[
 pub const RECIPES: &str = r#"- Gaps (in seconds): SELECT t, (CAST(lead(t) OVER (ORDER BY t) AS BIGINT) - CAST(t AS BIGINT)) / 1e9 AS gap_s FROM stream('/scan') WHERE recording = 'bags:run3' ORDER BY gap_s DESC NULLS LAST LIMIT 10
 - Plot (about 150 bins, width = (end - start) / 150 from streams): SELECT date_bin(INTERVAL '1 second', t) AS t, min("linear_acceleration.z") AS lo, avg("linear_acceleration.z") AS mean, max("linear_acceleration.z") AS hi FROM stream('/imu') WHERE recording = 'bags:run3' GROUP BY 1 ORDER BY 1
 - Per phase (seconds since its event): SELECT e.event, (CAST(s.t AS BIGINT) - CAST(e.start AS BIGINT)) / 1e9 AS since_s, s."linear_acceleration.z" FROM events e JOIN stream('/imu') s ON s.recording = e.recording AND s.t >= e.start AND s.t < e."end" WHERE e.recording = 'bags:run3' AND e.kind = 'mode' ORDER BY s.t
+- Findings of a fleet, the least shared first: SELECT kind, stream, what, count(*) AS recordings, min(peers) AS peers, min(recording) AS example, min(detail) AS detail FROM findings WHERE 2 * in_peers <= peers GROUP BY kind, stream, what ORDER BY recordings, kind LIMIT 200
 - Page by time window: SELECT t, "linear_acceleration.z" FROM stream('/imu') WHERE recording = 'bags:run3' AND t >= TIMESTAMP '1970-01-01T00:00:00' AND t < TIMESTAMP '2100-01-01T00:00:00' ORDER BY t"#;
 
 /// The tables, as Markdown (`docs/reference/tables.md`).

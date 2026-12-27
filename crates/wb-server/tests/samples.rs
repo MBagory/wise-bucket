@@ -268,7 +268,7 @@ async fn ulog() {
         serde_json::json!([{
             "s": 112_500_176_000_i64,
             "e": 181_493_506_000_i64,
-            "notes": "among 3 ulog recordings of root s with mostly the same streams: ERROR \"[sensors] no barometer found on /dev/baro0 (2)\" ×4, first at 158.216 s (in 1); stream missing: ekf2_timestamps (in 1), system_power (in 1), task_stack_info (in 1) and 3 more; as in most: 2 constant stream(s) (see streams.notes, logged_messages); 4 logger dropouts, 119 ms in total (stream dropouts); events (table events): 1 armed (disarmed), 1 mode (MANUAL)"
+            "notes": "among 3 ulog recordings of root s with mostly the same streams: ERROR \"[sensors] no barometer found on /dev/baro0 (2)\" ×4, first at 158.216 s (in 1); stream missing: ekf2_timestamps (in 1), system_power (in 1), task_stack_info (in 1) and 3 more; as in most: 2 constant stream(s) (see findings); 4 logger dropouts, 119 ms in total (stream dropouts); events (table events): 1 armed (disarmed), 1 mode (MANUAL)"
         }])
     );
     assert_eq!(

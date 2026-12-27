@@ -10,8 +10,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use datafusion::arrow::array::{
-    Array, ArrayRef, BooleanArray, Int32Array, Int64Array, MapBuilder, RecordBatch, StringArray,
-    StringBuilder, TimestampNanosecondArray,
+    Array, ArrayRef, BooleanArray, Float64Array, Int32Array, Int64Array, MapBuilder, RecordBatch,
+    StringArray, StringBuilder, TimestampNanosecondArray,
 };
 use datafusion::arrow::datatypes::{DataType, Field, Schema, SchemaRef};
 use datafusion::catalog::{TableFunctionImpl, TableProvider};
@@ -31,6 +31,7 @@ use wb_core::error::{ErrorKind, Result, WbError, err};
 use crate::columns::{FlatColumn, flat_columns, time_type};
 use crate::events::{self, Phase};
 use crate::metrics;
+use crate::peers::{Compared, Finding};
 use crate::store::{Row, Store};
 use wb_core::context::Context;
 
@@ -286,10 +287,12 @@ pub fn context(store: &Store, notes: &Context) -> datafusion::common::Result<Ses
         .zip(&phases)
         .map(|(r, p)| r.dir.as_ref().map(|d| metrics::state(d, p)))
         .collect();
+    let compared = crate::peers::compare(&rows, notes);
     ctx.register_table(
         "recordings",
-        Arc::new(recordings_table(&rows, notes, &phases, &states)?),
+        Arc::new(recordings_table(&rows, notes, &phases, &states, &compared)?),
     )?;
+    ctx.register_table("findings", Arc::new(findings_table(&rows, &compared)?))?;
     ctx.register_table("metrics", metrics_table(&states)?)?;
     ctx.register_table("streams", Arc::new(streams_table(&rows)?))?;
     ctx.register_table("properties", Arc::new(properties_table(&rows)?))?;
@@ -361,10 +364,10 @@ fn recordings_table(
     notes: &Context,
     phases: &[Vec<Phase>],
     states: &[Option<metrics::State>],
+    compared: &[Compared],
 ) -> datafusion::common::Result<MemTable> {
     let ts = time_type();
     let context = context_map(rows, notes)?;
-    let peers = crate::peers::notes(rows, notes);
     table(
         vec![
             ("recording", DataType::Utf8),
@@ -417,8 +420,9 @@ fn recordings_table(
                 rows.iter()
                     .zip(phases)
                     .zip(states)
-                    .zip(peers)
-                    .map(|(((r, p), m), mut all)| {
+                    .zip(compared)
+                    .map(|(((r, p), m), c)| {
+                        let mut all = c.notes.clone();
                         all.extend(r.meta.iter().flat_map(|m| m.notes.clone()));
                         all.extend(events::note(p));
                         all.extend(m.as_ref().map(metrics::State::note));
@@ -455,6 +459,52 @@ fn events_table(rows: &[Row], phases: &[Vec<Phase>]) -> datafusion::common::Resu
             times(all.iter().map(|(_, p)| Some(p.end_ns)).collect()),
             text(all.iter().map(|(_, p)| Some(p.source.clone())).collect()),
             text(all.iter().map(|(_, p)| p.notes.clone()).collect()),
+        ],
+    )
+}
+
+/// Every fact the notes choose from, with how many peers have it.
+fn findings_table(rows: &[Row], compared: &[Compared]) -> datafusion::common::Result<MemTable> {
+    let all: Vec<(&str, &Compared, &Finding)> = rows
+        .iter()
+        .zip(compared)
+        .flat_map(|(r, c)| c.findings.iter().map(move |f| (r.recording.as_str(), c, f)))
+        .collect();
+    let strings =
+        |of: fn(&(&str, &Compared, &Finding)) -> Option<String>| text(all.iter().map(of).collect());
+    let ints = |of: fn(&(&str, &Compared, &Finding)) -> Option<i64>| -> ArrayRef {
+        Arc::new(all.iter().map(of).collect::<Int64Array>())
+    };
+    let seconds: Float64Array = all
+        .iter()
+        .map(|(_, _, f)| f.ns.map(|ns| ns as f64 / 1e9))
+        .collect();
+    table(
+        vec![
+            ("recording", DataType::Utf8),
+            ("kind", DataType::Utf8),
+            ("stream", DataType::Utf8),
+            ("what", DataType::Utf8),
+            ("detail", DataType::Utf8),
+            ("t", time_type()),
+            ("seconds", DataType::Float64),
+            ("n", DataType::Int64),
+            ("in_peers", DataType::Int64),
+            ("peers", DataType::Int64),
+            ("compared_with", DataType::Utf8),
+        ],
+        vec![
+            strings(|(r, _, _)| Some(r.to_string())),
+            strings(|(_, _, f)| Some(f.kind.to_string())),
+            strings(|(_, _, f)| f.stream.clone()),
+            strings(|(_, _, f)| f.what.clone()),
+            strings(|(_, _, f)| f.detail.clone()),
+            times(all.iter().map(|(_, _, f)| f.at_ns).collect()),
+            Arc::new(seconds),
+            ints(|(_, _, f)| f.n.map(|n| n as i64)),
+            ints(|(_, _, f)| f.in_peers.map(|n| n as i64)),
+            ints(|(_, c, _)| Some(c.peers as i64)),
+            strings(|(_, c, _)| Some(c.label.clone())),
         ],
     )
 }
