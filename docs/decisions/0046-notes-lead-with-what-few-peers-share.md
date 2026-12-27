@@ -6,7 +6,7 @@
 
 `recordings.notes` is what the agent reads first. Its summary quoted the first warning, the longest gap and the earliest stop of each recording, looked at alone. On 1,252 PX4 flights (UAV-SEAD), 982 notes quoted the same stream's gap and 1,132 the same kill switch message. Two flights in which the attitude estimate stopped for 14 and 24 s were detected, but their notes named only the longer gap that the other 980 notes also quote.
 
-A first version named what few recordings share, with rules set on these flights. A frozen test on five other sets then showed them too specific: on a swarm of ROS 2 drones, 51 of the 62 streams said to have stopped are only sent during tasks, and two robots in one folder were compared together. The rules below are general: each was written down with its reason before it was measured, and none names a format or a stream.
+A first version named what few recordings share, with rules set on these flights. A frozen test on five other sets then showed them too specific: on a swarm of ROS 2 drones, 51 of the 62 streams said to have stopped are only sent during tasks, and two robots in one folder were compared together. The rules below apply [how notes are written](../notes-rules.md) and are general: each was written down with its reason before it was measured, and none names a format or a stream.
 
 ## Decision
 
@@ -53,7 +53,7 @@ Known problems the notes point to, on the [tests on labelled recordings](../trut
 - Two lost position inputs of UAV-SEAD are named in the notes of their stream only, not of the recording any more: 15 of the 40 test flights lose one, so it is not rare among them (11 of 1,000 in the whole fleet).
 - Those sets were seen while the rules were written. Six recordings of a set nobody had opened ([ForEnt](https://zenodo.org/records/24692078), a walking robot) were then read once: every silence named is in the authors' own list, but the notes point to 4 of its 44 entrapments, as those of 0.4.1 do, and they hid an outage that 4 of the 6 share. Hence the rule on shared silences.
 - More times in a note also hit more problems by luck.
-- On the 1,252 flights of UAV-SEAD, 27% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 626 characters at the median without the events and metrics, 344 before.
+- On the 1,252 flights of UAV-SEAD, 27% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 659 characters at the median without the events and metrics, 344 before.
 - On the ROS 2 swarm, no stream sent only during tasks is called silent any more.
 - No agent has been run with these notes yet: that they are read better is still to be measured.
 - A note changes as recordings arrive.

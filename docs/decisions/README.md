@@ -50,6 +50,7 @@ These records are history: new designs follow the [engineering tenets](../tenets
 | [0040](0040-events-and-phases.md) | Events and phases | 2026-12-08 | Accepted (extends [0032](0032-extraction-checks-in-notes.md)) |
 | [0041](0041-metrics-per-log-and-phase.md) | Metrics precomputed per log and per phase | 2026-12-08 | Accepted (updates [0010](0010-metrics-are-sql-written-by-the-agent.md), [0032](0032-extraction-checks-in-notes.md); rewords [tenet 4](../tenets.md)) |
 | [0042](0042-ros-1-with-rosbag1.md) | ROS 1 read with rosbag1 | 2026-12-08 | Accepted (updates [0014](0014-possible-features-instead-of-milestones.md), [0016](0016-formats-need-an-external-rust-decoder.md), [0030](0030-formats-of-0-2-0.md)) |
+| [0045](0045-point-dont-conclude.md) | Wise Bucket points, it doesn't conclude | 2026-12-26 | Accepted (adds [tenet 2](../tenets.md)) |
 | [0046](0046-notes-lead-with-what-few-peers-share.md) | Notes lead with what few peers share | 2026-12-26 | Proposed (would update [0020](0020-abnormality-and-similarity-as-sql-recipes.md) and [0032](0032-extraction-checks-in-notes.md)) |
 | [0047](0047-candump-logs.md) | candump logs, read with canbus-log | 2026-12-27 | Accepted (updates [0030](0030-formats-of-0-2-0.md)) |
 | [0048](0048-findings-table.md) | A table of findings, to read a fleet | 2026-12-27 | Proposed (extends [0046](0046-notes-lead-with-what-few-peers-share.md)) |

@@ -403,7 +403,7 @@ async fn shutdown_signal() {
 mod tests {
     use super::*;
 
-    /// Everything here enters the agent's context in every session (tenet 2): a change
+    /// Everything here enters the agent's context in every session (tenet 3): a change
     /// that grows it past the cap must make room first.
     #[test]
     fn context_budget() {

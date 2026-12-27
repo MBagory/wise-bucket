@@ -8,31 +8,37 @@ Every record of a recording is decoded or kept raw, the notes count what wasn't 
 
 *Gives up:* disk space, extraction time, longer notes. · [0035]
 
-## 2. Frugal and efficient with the agent's context
+## 2. Point, don't conclude
+
+Wise Bucket chooses what to show first, by a stated rule the engineer can check. It never says what a finding means: the agent may suggest causes, and the engineer concludes.
+
+*Gives up:* ready-made diagnoses, and any claim to be neutral. · [0045]
+
+## 3. Frugal and efficient with the agent's context
 
 Return the least data that answers, in the fewest calls.
 
 *Gives up:* future-proofing and backward compatibility. · [0017], [0024], [0026]
 
-## 3. Context stays attached to the data
+## 4. Context stays attached to the data
 
 What the files and the engineer say about a recording sits where the agent already looks, and a missing piece is stated.
 
 *Gives up:* slower extraction, a longer first result. · [0022], [0024], [0025]
 
-## 4. Decode once, query fast
+## 5. Decode once, query fast
 
 Every recording is stored again as decoded data and precalculated metrics; any other answer is SQL the agent writes.
 
 *Gives up:* disk space, background computing time. · [0010], [0012], [0021], [0041]
 
-## 5. Decision records are history, not precedent
+## 6. Decision records are history, not precedent
 
 An ADR may be edited until the release that ships it, then never again: a released ADR is a historical record. New designs are judged on these tenets, and a new ADR may update or reverse any earlier one.
 
 *Gives up:* past decisions as an argument, and fixing a released record in place. · [0011], [0021], [0025]
 
-## 6. Spike findings are versioned
+## 7. Spike findings are versioned
 
 A spike's findings are written in Markdown in [`spikes/`](spikes/) and committed with the change they inform.
 
@@ -50,3 +56,4 @@ A spike's findings are written in Markdown in [`spikes/`](spikes/) and committed
 [0026]: decisions/0026-column-types-and-ulog-formats.md
 [0035]: decisions/0035-raw-records-next-to-decoded-data.md
 [0041]: decisions/0041-metrics-per-log-and-phase.md
+[0045]: decisions/0045-point-dont-conclude.md
