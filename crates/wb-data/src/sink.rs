@@ -27,6 +27,9 @@ use crate::columns::T;
 /// Stream note for a time that never changes.
 pub const FROZEN_T: &str = "t is the same on every row";
 
+/// Bytes a row group may reach before the next one starts; most streams have a single one.
+const ROW_GROUP_BYTES: usize = if cfg!(test) { 1 << 20 } else { 128 << 20 };
+
 /// What the store knows about one extracted stream.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct StreamMeta {
@@ -243,6 +246,8 @@ impl StreamSink {
             // Min and max per page: a narrow `WHERE t BETWEEN …` skips most of a long stream.
             .set_statistics_enabled(EnabledStatistics::Page)
             .set_data_page_row_count_limit(8192)
+            // A row group is held in memory until it is complete.
+            .set_max_row_group_bytes(Some(ROW_GROUP_BYTES))
             .build();
         let file = File::create(&path).map_err(io_err(path.display()))?;
         let mut out =
@@ -273,5 +278,38 @@ impl StreamSink {
             std::fs::remove_file(part).map_err(io_err(part.display()))?;
         }
         Ok(Some(self.meta))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use datafusion::arrow::array::Float64Array;
+    use datafusion::arrow::datatypes::{Field, Schema};
+    use parquet::file::reader::{FileReader as _, SerializedFileReader};
+
+    use super::*;
+
+    #[test]
+    fn large_rows_make_several_row_groups() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut sink = StreamSink::new(dir.path(), 0, "s", "t", "e");
+        let field = Field::new("v", DataType::Float64, true);
+        let schema = Arc::new(Schema::new(vec![field]));
+        // 3.2 MB that do not compress: well over one test-sized row group.
+        let mut x = 1u64;
+        for _ in 0..50 {
+            let values = Float64Array::from_iter_values((0..8000).map(|_| {
+                x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                (x >> 11) as f64
+            }));
+            let batch = RecordBatch::try_new(schema.clone(), vec![Arc::new(values)]).unwrap();
+            sink.append(batch).unwrap();
+        }
+        let meta = sink.finish(dir.path()).unwrap().unwrap();
+        let file = File::open(dir.path().join(&meta.dataset)).unwrap();
+        let written = SerializedFileReader::new(file).unwrap();
+        let groups = written.metadata().row_groups();
+        assert!(groups.len() >= 3, "{} row group(s)", groups.len());
+        assert_eq!(groups.iter().map(|g| g.num_rows()).sum::<i64>(), 400_000);
     }
 }

@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **Long NMEA 2000, NMEA 0183 and MAVLink logs keep every field:** a field first set after the first 8,192 messages of its stream was left out without a word, and one that is a number in some messages and a text in others made the whole recording fail. Every recording is extracted again.
+- **Large lidar recordings no longer fill the memory:** ROS messages over 64 KiB were held decoded, up to 8,192 of them, before being written, so the extraction of a 10 GB ROS 2 recording needed over 13 GB of memory and could be stopped by the system. It now peaks at about 0.5 GB, with the same data in the store.
 
 ## [0.4.1] - 2026-12-17
 

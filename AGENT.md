@@ -17,7 +17,7 @@ architecture: local stdio MCP server; the agent owns the model                  
 language: rust (edition 2024, MSRV 1.98)
 crates: [wb-core, wb-data, wb-server]
 database: none; Parquet files on disk, queried by DataFusion in-process; file locks + atomic renames between processes  # ADR 0011
-store_format: one Parquet file per stream (ZSTD, page statistics, 8,192-row pages); datafusion 54.1, parquet 58, re_ros_msg 0.45 and rerun 0.45 share arrow 58: upgrade together  # ADR 0021
+store_format: one Parquet file per stream (ZSTD, page statistics, 8,192-row pages, row groups up to 128 MiB); datafusion 54.1, parquet 58, re_ros_msg 0.45 and rerun 0.45 share arrow 58: upgrade together  # ADR 0021
 metrics: the agent writes SQL; extraction only runs checks (gaps, early stops, t backwards, flat streams) into notes (ADR 0032) (sql tool, wisebucket sql); locked down (SQLOptions, only store tables, 30 s, 1 GB); results capped at ~60 KB (MAX_BYTES), paging and downsampling are the agent's SQL  # ADR 0010, 0017
 ingestion: background worker per MCP session; discovery every minute; child process `nice wisebucket ingest root:path`; newest first; pause under 10 GB free  # ADR 0012
 formats: ROS 1 bags (rosbag1), ROS 2 bags (MCAP, .db3 incl. Humble via bundled definitions), MCAP (ROS 2, protobuf, JSON), ULog, MAVLink tlog, ArduPilot DataFlash, CAN ASC/BLF/candump (signals from a confirmed DBC; NMEA 2000 in candump recognized by its PGNs), MDF4, NMEA 0183/2000, CSV, JSON Lines, Parquet, Arrow IPC; a format ships only when an external Rust crate decodes it  # ADR 0016, 0029, 0030, 0047

@@ -22,8 +22,9 @@ pub(crate) const BATCH: usize = 8192;
 /// Larger messages keep their size only, not their `raw` bytes.
 const RAW_MAX_BYTES: usize = 64 * 1024;
 
-/// `raw` bytes held per topic before its batch is written.
-const RAW_BATCH_BYTES: usize = 32 << 20;
+/// Message bytes held per topic (decoded, `raw`, or both) before its batch is written, so
+/// that large messages (lidar scans) make shorter batches.
+const BATCH_BYTES: usize = 32 << 20;
 
 /// The streams extracted from one recording.
 #[derive(Debug, Default)]
@@ -244,8 +245,12 @@ struct Topic {
     /// Each message's payload, as the file holds it (`None` above [`RAW_MAX_BYTES`]); none
     /// for images and point clouds, which keep their timing and size only.
     raw: Option<Vec<Option<Vec<u8>>>>,
-    raw_len: usize,
     raw_left_out: u64,
+    /// Bytes of the messages the batch holds, see [`BATCH_BYTES`].
+    held: usize,
+    /// The large byte arrays left out, chosen on the first batch: every batch of a stream
+    /// has the same columns.
+    dropped: Option<Vec<String>>,
     /// For log topics (ROS 2 `rcl_interfaces/msg/Log`, ROS 1 `rosgraph_msgs/Log`): their
     /// warnings and errors, and the levels of FATAL, ERROR and WARN.
     log: Option<(LogTally, [u8; 3])>,
@@ -403,8 +408,9 @@ impl Topics {
             t: Vec::with_capacity(BATCH),
             bytes: Vec::with_capacity(BATCH),
             raw: (!ros2::timing_only(type_)).then(|| Vec::with_capacity(BATCH)),
-            raw_len: 0,
             raw_left_out: 0,
+            held: 0,
+            dropped: None,
             log,
         });
         self.by_key.insert(key, index);
@@ -434,16 +440,22 @@ impl Topics {
         topic
             .bytes
             .push(payload.len().try_into().unwrap_or(u32::MAX));
+        // Protobuf and JSON rows take their columns from the first batch: cutting it short
+        // for messages without `raw` could lose a field.
+        let mut held = matches!(topic.decoder, Some(Payload::Cdr(_) | Payload::Ros1(_)));
         if let Some(raw) = topic.raw.as_mut() {
             if payload.len() <= RAW_MAX_BYTES {
-                topic.raw_len += payload.len();
+                held = true;
                 raw.push(Some(payload.to_vec()));
             } else {
                 topic.raw_left_out += 1;
                 raw.push(None);
             }
         }
-        if topic.t.len() >= BATCH || topic.raw_len >= RAW_BATCH_BYTES {
+        if held {
+            topic.held += payload.len();
+        }
+        if topic.t.len() >= BATCH || topic.held >= BATCH_BYTES {
             self.flush(index)?;
         }
         Ok(())
@@ -460,7 +472,7 @@ impl Topics {
             .raw
             .as_mut()
             .map(|r| std::mem::replace(r, Vec::with_capacity(BATCH)));
-        topic.raw_len = 0;
+        topic.held = 0;
         let decoded = match topic.decoder.as_mut().map(Payload::take).transpose() {
             Ok(d) => d,
             Err(e) => {
@@ -475,12 +487,16 @@ impl Topics {
             decoded.as_ref().and_then(|d| d.sensor_time.clone()),
             Some(bytes),
             decoded.as_ref().map(|d| &d.fields),
+            topic.dropped.as_deref(),
         );
-        if !dropped.is_empty() {
-            topic.sink.note(format!(
-                "large byte arrays left out: {}",
-                dropped.join(", ")
-            ));
+        if topic.dropped.is_none() {
+            if !dropped.is_empty() {
+                topic.sink.note(format!(
+                    "large byte arrays left out: {}",
+                    dropped.join(", ")
+                ));
+            }
+            topic.dropped = Some(dropped);
         }
         if let Some((tally, levels)) = topic.log.as_mut() {
             tally_ros_log(tally, *levels, &batch);
