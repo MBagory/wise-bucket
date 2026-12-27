@@ -23,7 +23,7 @@ A new tenet, ranked second: **Point, don't conclude.** For every feature that se
 
 The agent may suggest causes, as hypotheses; the engineer concludes.
 
-The notes get their own seven rules, in [`docs/notes-rules.md`](../notes-rules.md): a page that can be edited, because a released ADR can't.
+The notes get their own seven rules, in [`docs/notes-rules.md`](../notes-rules.md): a page edited as we learn, while a released ADR is never changed.
 
 The tenet ranks above frugality: naming the rule and what was left out costs a few words, but a number without them can mislead.
 
@@ -38,5 +38,6 @@ The tenet ranks above frugality: naming the rule and what was left out costs a f
 ## Consequences
 
 - Rare is not important: a battery drained too far on every flight is common, and ranks low. A ranking says what it ranks by, and leaves severity to the agent and the engineer.
-- `recordings.notes` doesn't follow the tenet yet: it names the longest gap and the first warning without the others. How it will change is a separate decision.
+- The tenet alone would not have shown the gap in attitude: `recordings.notes` already states its rule ("largest", "first") and counts the rest. The notes rules go further: name everything found up to a limit, rare facts first. Changing the notes to follow them is a separate decision.
+- The README, the guide, the website and the agent instructions still speak of "abnormal recordings", a word this tenet rules out. They are to be reworded separately.
 - The tenets after the first move down by one. Earlier records keep the numbers of their time: "tenet 2" in [0040](0040-events-and-phases.md) is now tenet 3, and "tenet 4" in [0041](0041-metrics-per-log-and-phase.md) is now tenet 5.
