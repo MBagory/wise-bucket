@@ -90,6 +90,24 @@ def agreement(problems, a, b):
     return len(in_a & in_b) / len(in_a | in_b) if in_a | in_b else None
 
 
+def missed(problems, a, b):
+    """Share of the pair's problems that a reports and b doesn't."""
+    in_a = {p["id"] for p in problems if a in p["reported_by"]}
+    in_b = {p["id"] for p in problems if b in p["reported_by"]}
+    return len(in_a - in_b) / len(in_a | in_b) if in_a | in_b else None
+
+
+def label_test(problems, a, b):
+    """Do the two tools' answers differ more than answers of one tool do? Permutation test:
+    how often a random split of the runs separates them at least as much as the real one."""
+    def gap(x, y):
+        inside = [agreement(problems, *pair) or 0 for side in (x, y) for pair in itertools.combinations(side, 2)]
+        return statistics.mean(inside) - statistics.mean(agreement(problems, i, j) or 0 for i in x for j in y)
+    runs = a + b
+    splits = [gap(list(x), [r for r in runs if r not in x]) for x in itertools.combinations(runs, len(a))]
+    return gap(a, b), sum(g >= gap(a, b) - 1e-12 for g in splits) / len(splits)
+
+
 def agreement_table(problems, groups):
     wb, llm = ([label(r) for r in groups.get(NAMES[t], [])] for t in ("wisebucket", "agent-alone"))
     kinds = {"Wise Bucket with the LLM alone": list(itertools.product(wb, llm)),
@@ -100,6 +118,14 @@ def agreement_table(problems, groups):
         v = [x for x in (agreement(problems, a, b) for a, b in pairs) if x is not None]
         if v:
             lines.append(f"| {kind} | {len(v)} | {100 * statistics.mean(v):.0f}% | {100 * min(v):.0f}% to {100 * max(v):.0f}% |")
+    if wb and llm:
+        only_wb, only_llm = (100 * statistics.mean(missed(problems, *pair) or 0 for pair in itertools.product(*sides)) for sides in ((wb, llm), (llm, wb)))
+        lines += ["", f"The rest of an average Wise Bucket and LLM pair: {only_wb:.0f}% only in Wise Bucket's answer, {only_llm:.0f}% only in the LLM's."]
+        size = lambda runs: statistics.mean(sum(r in p["reported_by"] for p in problems) for r in runs)
+        lines += [f"Problems per answer: Wise Bucket {size(wb):.1f}, LLM alone {size(llm):.1f}."]
+    if len(wb) > 2 and len(llm) > 2:
+        gap, p_value = label_test(problems, wb, llm)
+        lines += [f"Two answers of the same tool agree {100 * gap:.0f} points more than answers of different tools (permutation test, p = {p_value:.3f})."]
     lines += ["", "| Problem | Wise Bucket runs | LLM alone runs |", "|---|---|---|"]
     count = lambda p, runs: sum(r in p["reported_by"] for r in runs)
     for p in sorted(problems, key=lambda p: -len(p["reported_by"])):
