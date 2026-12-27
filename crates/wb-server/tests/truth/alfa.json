@@ -1,0 +1,383 @@
+{
+ "dataset": "https://doi.org/10.1184/R1/12707963.v1",
+ "license": "CC-BY-4.0",
+ "archives": {
+  "raw": {
+   "url": "https://ndownloader.figshare.com/files/24095969",
+   "sha256": "1539368bb9d05b033b29dd247f6abd5076eddef2ab53089a08dab3f0312ff763",
+   "folder": "raw"
+  }
+ },
+ "recordings": [
+  {
+   "path": "carbonZ_2018-07-18-16-37-39.bag",
+   "files": {
+    "carbonZ_2018-07-18-16-37-39.bag": "56cef4244722ba8f8ed214cff0711b94ab30def575e843b0d7fb19bc2d491956"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 537.39,
+     "end": 547.39,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-07-30-16-28-00.bag",
+   "files": {
+    "carbonZ_2018-07-30-16-28-00.bag": "2bfd93901795448f12dc5c42161c7f27a5021e0aaf2ab6e6a84ccb8784e58fec"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 850492.58,
+     "end": 850502.58,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-07-30-16-29-45.bag",
+   "files": {
+    "carbonZ_2018-07-30-16-29-45.bag": "2d2a6ba446641083deb29f158c33b0cdb1cbcdd413285b55d0518db03a90045d"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 335.58,
+     "end": 345.58,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-07-30-17-02-48.bag",
+   "files": {
+    "carbonZ_2018-07-30-17-02-48.bag": "15a67a6b968cbde16493bb736b74a49eaff3d85ef16c8962bf6151a8431fc0c8"
+   },
+   "archive": "raw",
+   "problems": []
+  },
+  {
+   "path": "carbonZ_2018-07-30-17-10-45.bag",
+   "files": {
+    "carbonZ_2018-07-30-17-10-45.bag": "cc6591d648faabb5a28cff0b627db35cfb6dcf1ce763bdcfb59fa2a136db7f2d"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 347.32,
+     "end": 357.32,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-07-30-17-20-01.bag",
+   "files": {
+    "carbonZ_2018-07-30-17-20-01.bag": "25d8008e0ef77042344e78edc814222827ae3655b5fb6889698bf6f51deddb9f"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 323.66,
+     "end": 333.66,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-07-30-17-36-35.bag",
+   "files": {
+    "carbonZ_2018-07-30-17-36-35.bag": "02cf5c97e952542d1ff869c9556e10e5023dd25082bec056d099a542ddfc269e"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 279.17,
+     "end": 289.17,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-07-30-17-46-31.bag",
+   "files": {
+    "carbonZ_2018-07-30-17-46-31.bag": "9bac14dfa5241b707b87653b5b645aaa5f09cc1bae5aa8cc7223e31a693de22e"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 195.07,
+     "end": 205.07,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-09-11-11-33-39.bag",
+   "files": {
+    "carbonZ_2018-09-11-11-33-39.bag": "1e3e992803700b96a7204424006367804c5f033c0c0011f99969c4d14cbd3555"
+   },
+   "archive": "raw",
+   "problems": []
+  },
+  {
+   "path": "carbonZ_2018-09-11-11-56-30.bag",
+   "files": {
+    "carbonZ_2018-09-11-11-56-30.bag": "ce8a854a542c1d51be0457381ddc8132b1dbfc9001b247c8c1ec01f3799b0a0d"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 510.91,
+     "end": 520.91,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-09-11-14-16-55.bag",
+   "files": {
+    "carbonZ_2018-09-11-14-16-55.bag": "ae6e787f8448086cf2d440911ff15b84e54a831db4b0366e955ca25927a50faf"
+   },
+   "archive": "raw",
+   "problems": []
+  },
+  {
+   "path": "carbonZ_2018-09-11-14-22-07.bag",
+   "files": {
+    "carbonZ_2018-09-11-14-22-07.bag": "e68e3f135741a964ca0137130047ff0322040d2788865486f2d6d53071db91e7"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 246.08,
+     "end": 256.08,
+     "messages": []
+    },
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 372.08,
+     "end": 382.08,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-09-11-14-52-54.bag",
+   "files": {
+    "carbonZ_2018-09-11-14-52-54.bag": "76994b9b88cea0782e41bd2cdf2c58b0371c819ea93008332b594bfa75e3d225"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "left aileron fails",
+     "source": "failure status topic",
+     "start": 274.58,
+     "end": 284.58,
+     "messages": []
+    },
+    {
+     "what": "right aileron fails",
+     "source": "failure status topic",
+     "start": 346.09,
+     "end": 356.09,
+     "messages": []
+    },
+    {
+     "what": "both ailerons fail",
+     "source": "failure status topic",
+     "start": 416.08,
+     "end": 426.08,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-09-11-15-05-11.bag",
+   "files": {
+    "carbonZ_2018-09-11-15-05-11.bag": "9b3dc590b5ebe5902a515c3d4635ad748170ea7634f023850265bb8243c935fc"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "elevator fails",
+     "source": "failure status topic",
+     "start": 416.29,
+     "end": 426.29,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-09-11-17-25-17.bag",
+   "files": {
+    "carbonZ_2018-09-11-17-25-17.bag": "50832436c1013af834393ce3b9889fa5e8c3afd45a85ff09c67db5773b26525e"
+   },
+   "archive": "raw",
+   "problems": []
+  },
+  {
+   "path": "carbonZ_2018-09-11-17-55-30.bag",
+   "files": {
+    "carbonZ_2018-09-11-17-55-30.bag": "42e67bb84a3a470c09a406d78423f2db82e979ee516d2bf420f2e5fab5d75e34"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "right aileron fails",
+     "source": "failure status topic",
+     "start": 538.11,
+     "end": 548.11,
+     "messages": []
+    },
+    {
+     "what": "left aileron fails",
+     "source": "failure status topic",
+     "start": 647.1,
+     "end": 657.1,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-10-05-15-55-10.bag",
+   "files": {
+    "carbonZ_2018-10-05-15-55-10.bag": "cf435ced46d197263dbbe7a53d12b01ff4d0d36bdabd71386de06e17b0120313"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 288.1,
+     "end": 298.1,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-10-05-16-04-46.bag",
+   "files": {
+    "carbonZ_2018-10-05-16-04-46.bag": "7d7e0f7c17d83e0b9391deeddce800ec66aeaf9ba75975bfbb84a45fc327be10"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 283.45,
+     "end": 293.45,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-10-18-11-03-57.bag",
+   "files": {
+    "carbonZ_2018-10-18-11-03-57.bag": "b0030291211390301dc371c49eef8d2a95be5d707bcea42851bd40209193a26e"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 333.43,
+     "end": 343.43,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-10-18-11-04-00.bag",
+   "files": {
+    "carbonZ_2018-10-18-11-04-00.bag": "c594a163dc95861ff7b0f0ccaa15951beef730dd9da897d230b15bd8052f81c1"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 326.4,
+     "end": 336.4,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-10-18-11-04-35.bag",
+   "files": {
+    "carbonZ_2018-10-18-11-04-35.bag": "f50ee670e9aa5292cf97329e45c316bd15684bc2970f361537fd72fe3927b57c"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 241.13,
+     "end": 251.13,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "carbonZ_2018-10-18-11-06-06.bag",
+   "files": {
+    "carbonZ_2018-10-18-11-06-06.bag": "5e001b731bf5b23686e6801a53524e9e2dd96f68bce245985bc8eb14951ce97a"
+   },
+   "archive": "raw",
+   "problems": [
+    {
+     "what": "engine fails",
+     "source": "failure status topic",
+     "start": 370.5,
+     "end": 380.5,
+     "messages": [
+      "TRIGGERING!"
+     ]
+    }
+   ]
+  }
+ ]
+}

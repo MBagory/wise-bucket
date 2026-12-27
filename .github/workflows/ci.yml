@@ -58,6 +58,29 @@ jobs:
       - name: Fetch and check ${{ matrix.format }} samples
         run: cargo test -p wisebucket --test samples ${{ matrix.format }} -- --ignored --exact
 
+  truth:
+    name: truth (${{ matrix.dataset }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [uav_sead, basic, coresense, alfa]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: samples
+      - run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+      - name: Cache labelled recordings
+        uses: actions/cache@v6
+        with:
+          path: target/tmp/truth
+          key: truth-${{ matrix.dataset }}-${{ hashFiles('crates/wb-server/tests/truth/uav-sead.json', 'crates/wb-server/tests/truth/basic.json', 'crates/wb-server/tests/truth/coresense.json', 'crates/wb-server/tests/truth/alfa.json') }}
+          restore-keys: truth-${{ matrix.dataset }}-
+      - name: Check what the notes say of known problems
+        run: cargo test -p wisebucket --test truth ${{ matrix.dataset }} -- --ignored --exact
+
   docs:
     name: docs
     runs-on: ubuntu-latest

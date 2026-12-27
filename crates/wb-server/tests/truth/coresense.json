@@ -1,0 +1,375 @@
+{
+ "dataset": "https://zenodo.org/records/23243295",
+ "license": "CC-BY-4.0",
+ "archives": {
+  "coverage": {
+   "url": "https://zenodo.org/api/records/23243295/files/real_3drone_coverage_rosbags.zip/content",
+   "sha256": "f08b07fdecfb3f4eaed08b9322832bbd56f2fa2035fc04d425046cf7e98073a0",
+   "folder": ""
+  },
+  "panel_failure": {
+   "url": "https://zenodo.org/api/records/23243295/files/real_3drone_panel_failure_rosbags.zip/content",
+   "sha256": "1f5b4433c426a4401845203577232199587d76ac09062e0ae45646ee2981a1a9",
+   "folder": ""
+  },
+  "compound_failure": {
+   "url": "https://zenodo.org/api/records/23243295/files/real_3drone_compound_failure_rosbags.zip/content",
+   "sha256": "d9978a3ac5764f5d5cacdf0a15998899e7e316b36bc2f329d0d6b45747c045d2",
+   "folder": ""
+  }
+ },
+ "recordings": [
+  {
+   "path": "real_3drone_coverage_fixed_assignment_r1",
+   "files": {
+    "real_3drone_coverage_fixed_assignment_r1/metadata.yaml": "4383624f8ea62a3e7b28d1e85b84c5c5329151b880d82535a5137c8702e04110",
+    "real_3drone_coverage_fixed_assignment_r1/rosbag2_2026_09_28-16_25_48_0.db3": "bba8c4e294cc1c69954ea0bd931a77e15576033cdc1fd77be8672edb89c51569"
+   },
+   "archive": "coverage",
+   "problems": []
+  },
+  {
+   "path": "real_3drone_coverage_large_crash_r1",
+   "files": {
+    "real_3drone_coverage_large_crash_r1/metadata.yaml": "f5d61364922f2a7f14f59a23525bfdc7529c427d73a68c3378c10fd61d563579",
+    "real_3drone_coverage_large_crash_r1/rosbag2_2026_07_24-18_10_31_0.db3": "bcf5969911d93b89ba8858c1ce6724dc68c334477dbe8a4002f24ddc26fbcafc"
+   },
+   "archive": "coverage",
+   "problems": [
+    {
+     "what": "drone1 fails",
+     "source": "event topic",
+     "start": 83.05,
+     "end": 93.05,
+     "messages": [
+      "==================================================== FAILURE INJECTED [0] drone=drone1 progress: 15/35 (43%) threshold: 40% t+14s ====================================================",
+      "GoToBehavior canceled",
+      "\"invalid syntax for statements ['wp_10 xCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_10 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_12 xCoord 1.000000']\"",
+      "\"invalid syntax for statements ['wp_12 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_19 xCoord 3.000000']\"",
+      "SEND PLATFORM STOP COMMAND",
+      "\"invalid syntax for statements ['wp_19 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_16 xCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_16 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_15 xCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_15 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_11 xCoord 0.000000']\"",
+      "Behavior reject, platform is not flying",
+      "\u26a0 GoToBehavior rejected the goal",
+      "\u26a0 Motion rejected or aborted, proceeding to release",
+      "\"invalid syntax for statements ['wp_11 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_13 xCoord 2.000000']\"",
+      "\"invalid syntax for statements ['wp_13 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_18 xCoord 2.000000']\"",
+      "\"invalid syntax for statements ['wp_18 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_14 xCoord 3.000000']\"",
+      "\"invalid syntax for statements ['wp_14 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_17 xCoord 1.000000']\"",
+      "\"invalid syntax for statements ['wp_17 yCoord -0.334000']\""
+     ]
+    }
+   ]
+  },
+  {
+   "path": "real_3drone_coverage_large_external_intervention_r1",
+   "files": {
+    "real_3drone_coverage_large_external_intervention_r1/metadata.yaml": "6832b781068d7602476a6d14b0a2dcd68f788217c48c5a068757eccfa8a0f2b5",
+    "real_3drone_coverage_large_external_intervention_r1/rosbag2_2026_07_24-18_21_41_0.db3": "9db5e86549df2db86c40a7ecd271d26def39662f5d10434b55e3c8001fc78fb9"
+   },
+   "archive": "coverage",
+   "problems": [
+    {
+     "what": "drone1 fails",
+     "source": "event topic",
+     "start": 101.81,
+     "end": 111.81,
+     "messages": [
+      "==================================================== FAILURE INJECTED [0] drone=drone1 progress: 15/35 (43%) threshold: 35% t+14s ====================================================",
+      "\"invalid syntax for statements ['wp_11 xCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_11 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_16 xCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_16 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_19 xCoord 3.000000']\"",
+      "\"invalid syntax for statements ['wp_19 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_12 xCoord 1.000000']\"",
+      "SEND PLATFORM STOP COMMAND",
+      "\"invalid syntax for statements ['wp_12 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_17 xCoord 1.000000']\"",
+      "\"invalid syntax for statements ['wp_17 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_18 xCoord 2.000000']\"",
+      "\"invalid syntax for statements ['wp_18 yCoord -0.334000']\"",
+      "GoToBehavior canceled",
+      "\"invalid syntax for statements ['wp_10 xCoord -1.000000']\"",
+      "Behavior reject, platform is not flying",
+      "\u26a0 GoToBehavior rejected the goal",
+      "\u26a0 Motion rejected or aborted, proceeding to release",
+      "\"invalid syntax for statements ['wp_10 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_14 xCoord 3.000000']\"",
+      "\"invalid syntax for statements ['wp_14 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_13 xCoord 2.000000']\"",
+      "\"invalid syntax for statements ['wp_13 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_15 xCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_15 yCoord -0.334000']\""
+     ]
+    }
+   ]
+  },
+  {
+   "path": "real_3drone_coverage_large_failure_r1",
+   "files": {
+    "real_3drone_coverage_large_failure_r1/metadata.yaml": "1241d0e9f1039269addb2d3733240406b461351e85715cc2a8511c9c8bab3588",
+    "real_3drone_coverage_large_failure_r1/rosbag2_2026_07_23-17_51_15_0.db3": "a19cff27e200c6084badcc430ceddcb12b92ee8f4c98a4c0f45650a0e7efdebf"
+   },
+   "archive": "coverage",
+   "problems": [
+    {
+     "what": "drone1 fails",
+     "source": "event topic",
+     "start": 56.13,
+     "end": 66.13,
+     "messages": [
+      "==================================================== FAILURE INJECTED [0] drone=drone1 progress: 19/35 (54%) threshold: 40% t+22s ====================================================",
+      "GoToBehavior canceled",
+      "\"invalid syntax for statements ['wp_17 xCoord 1.000000']\"",
+      "\"invalid syntax for statements ['wp_17 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_16 xCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_16 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_29 xCoord 3.000000']\"",
+      "\"invalid syntax for statements ['wp_29 yCoord -1.166500']\"",
+      "SEND PLATFORM STOP COMMAND",
+      "\"invalid syntax for statements ['wp_18 xCoord 2.000000']\"",
+      "\"invalid syntax for statements ['wp_18 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_15 xCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_15 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_13 xCoord 2.000000']\"",
+      "\"invalid syntax for statements ['wp_13 yCoord 1.333000']\"",
+      "Behavior reject, platform is not flying",
+      "\u26a0 GoToBehavior rejected the goal",
+      "\u26a0 Motion rejected or aborted, proceeding to release",
+      "\"invalid syntax for statements ['wp_11 xCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_11 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_12 xCoord 1.000000']\"",
+      "\"invalid syntax for statements ['wp_12 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_19 xCoord 3.000000']\"",
+      "\"invalid syntax for statements ['wp_19 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_10 xCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_10 yCoord 1.333000']\""
+     ]
+    }
+   ]
+  },
+  {
+   "path": "real_3drone_coverage_large_nominal_r1",
+   "files": {
+    "real_3drone_coverage_large_nominal_r1/metadata.yaml": "a9adf8d6706d8ceba803a6d9cb55c7f82d68fbb814a229757ed4cf6586084ca4",
+    "real_3drone_coverage_large_nominal_r1/rosbag2_2026_07_23-17_09_38_0.db3": "803481032a72f0e63c7cae49449eebf21826acbdc96e2c00d8ed4137a16b2549"
+   },
+   "archive": "coverage",
+   "problems": []
+  },
+  {
+   "path": "real_3drone_coverage_large_nominal_r2",
+   "files": {
+    "real_3drone_coverage_large_nominal_r2/metadata.yaml": "31cafb16fc615276a688a6ff7c0ecfc64608daa600c5a6f0c43a40fb782cdf63",
+    "real_3drone_coverage_large_nominal_r2/rosbag2_2026_07_23-17_36_14_0.db3": "669e7cfeb8f2856ef465741ac85fc72ea25fbf681817afc5b4221510d39f240c"
+   },
+   "archive": "coverage",
+   "problems": []
+  },
+  {
+   "path": "real_3drone_coverage_large_perf_degradation_r1",
+   "files": {
+    "real_3drone_coverage_large_perf_degradation_r1/metadata.yaml": "28b2f3b42ccd5ef3ad6ed87a72da785d2b10c1ad5ad01c1740d5b3c92ca93f4f",
+    "real_3drone_coverage_large_perf_degradation_r1/rosbag2_2026_07_23-17_56_45_0.db3": "6f8db2f455bfe810f0b4763719151da3608655434e76f9db85cfdefe07c8ce4a"
+   },
+   "archive": "coverage",
+   "problems": [
+    {
+     "what": "drone1 fails",
+     "source": "event topic",
+     "start": 49.65,
+     "end": 59.65,
+     "messages": [
+      "==================================================== FAILURE INJECTED [0] drone=drone1 progress: 16/35 (46%) threshold: 40% t+16s ====================================================",
+      "\"invalid syntax for statements ['wp_17 xCoord 1.000000']\"",
+      "GoToBehavior canceled",
+      "\"invalid syntax for statements ['wp_17 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_16 xCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_16 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_15 xCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_15 yCoord -0.334000']\"",
+      "SEND PLATFORM STOP COMMAND",
+      "\"invalid syntax for statements ['wp_18 xCoord 2.000000']\"",
+      "\"invalid syntax for statements ['wp_18 yCoord -0.334000']\"",
+      "Behavior reject, platform is not flying",
+      "\u26a0 GoToBehavior rejected the goal",
+      "\u26a0 Motion rejected or aborted, proceeding to release",
+      "Invalid transition: EMERGENCY -> LAND",
+      "LandBehavior: Could not set FSM to land",
+      "Goal Rejected"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "real_3drone_coverage_large_power_loss_r1",
+   "files": {
+    "real_3drone_coverage_large_power_loss_r1/metadata.yaml": "85deb45f4d1bfe7b7cd86a58ea4fecd9dfd90133c96f26f3d5eafea52e261d5c",
+    "real_3drone_coverage_large_power_loss_r1/rosbag2_2026_07_24-14_57_25_0.db3": "cc9ece5d1a1d2d89b2ff472df84fd416b14e043451e0bed726c91d81067fc0d9"
+   },
+   "archive": "coverage",
+   "problems": [
+    {
+     "what": "drone1 fails",
+     "source": "event topic",
+     "start": 53.36,
+     "end": 63.36,
+     "messages": [
+      "==================================================== FAILURE INJECTED [0] drone=drone1 progress: 14/35 (40%) threshold: 40% t+15s ====================================================",
+      "\"invalid syntax for statements ['wp_19 xCoord 3.000000']\"",
+      "\"invalid syntax for statements ['wp_19 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_16 xCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_16 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_3 xCoord 2.000000']\"",
+      "\"invalid syntax for statements ['wp_3 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_4 xCoord 3.000000']\"",
+      "\"invalid syntax for statements ['wp_4 yCoord 1.333000']\"",
+      "SEND PLATFORM STOP COMMAND",
+      "\"invalid syntax for statements ['wp_17 xCoord 1.000000']\"",
+      "GoToBehavior canceled",
+      "\"invalid syntax for statements ['wp_17 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_15 xCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_15 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_18 xCoord 2.000000']\"",
+      "Behavior reject, platform is not flying",
+      "\u26a0 GoToBehavior rejected the goal",
+      "\u26a0 Motion rejected or aborted, proceeding to release",
+      "\"invalid syntax for statements ['wp_18 yCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_0 xCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_0 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_1 xCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_1 yCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_2 xCoord 1.000000']\"",
+      "\"invalid syntax for statements ['wp_2 yCoord 1.333000']\""
+     ]
+    }
+   ]
+  },
+  {
+   "path": "real_3drone_coverage_nominal_r1",
+   "files": {
+    "real_3drone_coverage_nominal_r1/metadata.yaml": "43c9ce96dea8eb818a4a4e7697e33681a5a75d9bfe763f01e2c29e5a749e8f3f",
+    "real_3drone_coverage_nominal_r1/rosbag2_2026_07_23-16_54_42_0.db3": "89e658faaab0aa300f4bd3ce0cb0a3678cdeced76e42a6883e4276e5c0c87f19"
+   },
+   "archive": "coverage",
+   "problems": []
+  },
+  {
+   "path": "real_3drone_coverage_reauction_r1",
+   "files": {
+    "real_3drone_coverage_reauction_r1/metadata.yaml": "8182824a41085135f2a0fb775d362ccbebb02a8c10ca9a14b4936ed06bfa8e46",
+    "real_3drone_coverage_reauction_r1/rosbag2_2026_09_28-16_29_45_0.db3": "a1f247ca7e73ba70c8f44e5e834b5bcabe8eb734fcb8516bea303c3e619cc27b"
+   },
+   "archive": "coverage",
+   "problems": [
+    {
+     "what": "drone1 fails",
+     "source": "event topic",
+     "start": 63.0,
+     "end": 73.0,
+     "messages": [
+      "\"invalid syntax for statements ['wp_6 xCoord 2.166500']\"",
+      "\"invalid syntax for statements ['wp_6 yCoord -2.000000']\"",
+      "\"invalid syntax for statements ['wp_14 xCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_14 yCoord -3.000000']\"",
+      "\"invalid syntax for statements ['wp_13 xCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_13 yCoord -2.000000']\"",
+      "SEND PLATFORM STOP COMMAND",
+      "\"invalid syntax for statements ['wp_12 xCoord 1.333000']\"",
+      "GoToBehavior canceled",
+      "\"invalid syntax for statements ['wp_12 yCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_22 xCoord 0.499500']\"",
+      "\"invalid syntax for statements ['wp_22 yCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_5 xCoord 2.166500']\"",
+      "\"invalid syntax for statements ['wp_5 yCoord -3.000000']\"",
+      "Behavior reject, platform is not flying",
+      "\u26a0 GoToBehavior rejected the goal",
+      "\u26a0 Motion rejected or aborted, proceeding to release"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "rosbag2_real_paths_2_OK_no_failure",
+   "files": {
+    "rosbag2_real_paths_2_OK_no_failure/metadata.yaml": "65959ff1ee057c90cf97feeed261f7595ced6fc2ffd75ba2ac79917ebc8f1d46",
+    "rosbag2_real_paths_2_OK_no_failure/rosbag2_2026_10_07-10_14_31_0.db3": "9860603685f0198a3508a93978396a6a5d4994747e52c3c1dc54ecf45ed4ad8f"
+   },
+   "archive": "panel_failure",
+   "problems": []
+  },
+  {
+   "path": "rosbag2_real_paths_2_OK_panel_failure",
+   "files": {
+    "rosbag2_real_paths_2_OK_panel_failure/metadata.yaml": "e5615ae998a4e07e013dc5a1417572875301d302b9cd9f4201d64557a1555fdd",
+    "rosbag2_real_paths_2_OK_panel_failure/rosbag2_2026_10_07-12_08_42_0.db3": "fb5e13bac42aedffa396794ecd7d47904f9fae1b4f68daea8fd8a9f7c48e9bb1"
+   },
+   "archive": "panel_failure",
+   "problems": [
+    {
+     "what": "wp_12 fails",
+     "source": "event topic",
+     "start": 57.12,
+     "end": 67.12,
+     "messages": [
+      "GoToBehavior canceled"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "rosbag2_real_paths_2_OK_double_failure",
+   "files": {
+    "rosbag2_real_paths_2_OK_double_failure/metadata.yaml": "112eb30297a65700b0be30f9fdf074233a8171b691d3f435191149ad05bcfb75",
+    "rosbag2_real_paths_2_OK_double_failure/rosbag2_2026_10_07-12_12_08_0.db3": "ed008e9bd175edf60574afd7e2f4e750f6d9c134013e0cecdb5b841602a9dff8"
+   },
+   "archive": "compound_failure",
+   "problems": [
+    {
+     "what": "wp_12 fails",
+     "source": "event topic",
+     "start": 80.8,
+     "end": 90.8,
+     "messages": [
+      "GoToBehavior canceled"
+     ]
+    },
+    {
+     "what": "drone0 fails",
+     "source": "event topic",
+     "start": 95.29,
+     "end": 105.29,
+     "messages": [
+      "\"invalid syntax for statements ['wp_16 xCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_16 yCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_15 xCoord -0.334000']\"",
+      "\"invalid syntax for statements ['wp_15 yCoord 1.000000']\"",
+      "\"invalid syntax for statements ['wp_11 xCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_11 yCoord 0.000000']\"",
+      "\"invalid syntax for statements ['wp_24 xCoord 0.499500']\"",
+      "\"invalid syntax for statements ['wp_24 yCoord 1.000000']\"",
+      "SEND PLATFORM STOP COMMAND",
+      "\"invalid syntax for statements ['wp_12 xCoord 1.333000']\"",
+      "\"invalid syntax for statements ['wp_12 yCoord -1.000000']\"",
+      "\"invalid syntax for statements ['wp_23 xCoord 0.499500']\"",
+      "\"invalid syntax for statements ['wp_23 yCoord 0.000000']\"",
+      "Behavior reject, platform is not flying",
+      "\u26a0 GoToBehavior rejected the goal"
+     ]
+    }
+   ]
+  }
+ ]
+}
