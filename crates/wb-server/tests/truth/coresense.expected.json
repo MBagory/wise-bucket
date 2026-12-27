@@ -2,15 +2,15 @@
   "events": {
     "problems": 9,
     "found": 9,
-    "by_luck": 3.1
+    "by_luck": 3.2
   },
   "ordinary": {
     "recordings": 5,
-    "pointers": 20
+    "pointers": 25
   },
   "recordings": {
     "real_3drone_coverage_fixed_assignment_r1": {
-      "pointers": 4
+      "pointers": 5
     },
     "real_3drone_coverage_large_crash_r1": {
       "drone1 fails at 83.05 s": "summary"
@@ -22,10 +22,10 @@
       "drone1 fails at 56.13 s": "summary"
     },
     "real_3drone_coverage_large_nominal_r1": {
-      "pointers": 4
+      "pointers": 5
     },
     "real_3drone_coverage_large_nominal_r2": {
-      "pointers": 4
+      "pointers": 5
     },
     "real_3drone_coverage_large_perf_degradation_r1": {
       "drone1 fails at 49.65 s": "summary"
@@ -34,7 +34,7 @@
       "drone1 fails at 53.36 s": "summary"
     },
     "real_3drone_coverage_nominal_r1": {
-      "pointers": 4
+      "pointers": 5
     },
     "real_3drone_coverage_reauction_r1": {
       "drone1 fails at 63 s": "summary"
@@ -44,7 +44,7 @@
       "wp_12 fails at 80.8 s": "stream"
     },
     "rosbag2_real_paths_2_OK_no_failure": {
-      "pointers": 4
+      "pointers": 5
     },
     "rosbag2_real_paths_2_OK_panel_failure": {
       "wp_12 fails at 57.12 s": "stream"

@@ -4,6 +4,72 @@
  "base": "https://huggingface.co/datasets/aykutkabaoglu/uav-flight-anomaly-dataset/resolve/774a336a1d1d06b248927a35c2ea1f6869e9e1a4/ulg_files/",
  "recordings": [
   {
+   "path": "2018-05-24/19_55_16.ulg",
+   "files": {
+    "2018-05-24/19_55_16.ulg": "e93520fe8d5c6993340aaf027cdf22f477660689bc9998d59bd1485dff4171a3"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 976.52,
+     "end": 981.94,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[mavlink] [timesync] Hard setting offset.",
+      "[commander] MANUAL KILL SWITCH ENGAGED"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "2018-06-02/15_27_56.ulg",
+   "files": {
+    "2018-06-02/15_27_56.ulg": "8c66d16266237d4fc8cb2eccb4f50cd9954bfcdce3f33a15b3fb3748e7dea475"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 716.41,
+     "end": 725.81,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[local_position_estimator] [lpe] vision position timeout",
+      "[commander] MANUAL KILL SWITCH ENGAGED"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "2018-07-09/18_56_32.ulg",
+   "files": {
+    "2018-07-09/18_56_32.ulg": "f9024ec852e9086fc24e16c82c99e73bfdffefc7d8ce5d729ac2dfc81397459f"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 889.89,
+     "end": 899.35,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[local_position_estimator] [lpe] vision position timeout",
+      "[commander] USB disconnected, rebooting."
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
+  },
+  {
    "path": "2018-07-__/sess013/log001.ulg",
    "files": {
     "2018-07-__/sess013/log001.ulg": "99f5ca126193f5f7f8b0faa0cf705b23dbde7a58d42114ac257030df5c4e8ec5"
@@ -65,6 +131,19 @@
      ]
     },
     {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 3211.28,
+     "end": 3257.35,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[ecl/EKF] EKF stopping navigation"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    },
+    {
      "what": "Position.X",
      "source": "expert label",
      "start": 3158.74,
@@ -115,6 +194,52 @@
      "source": "expert label",
      "start": 198.82,
      "end": 216.75
+    }
+   ]
+  },
+  {
+   "path": "2018-09-07/13_10_36.ulg",
+   "files": {
+    "2018-09-07/13_10_36.ulg": "1597f1b75384961359eaf64af8877256f2cd209f9d87649113859f569507f289"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 122.97,
+     "end": 138.35,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[local_position_estimator] [lpe] vision position timeout",
+      "[commander] MANUAL KILL SWITCH ENGAGED",
+      "[commander] ALL DATA LINKS LOST"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    },
+    {
+     "what": "GPS stops",
+     "source": "pyulog",
+     "start": 122.92,
+     "end": 138.35,
+     "stream": "vehicle_gps_position",
+     "messages": [
+      "[local_position_estimator] [lpe] vision position timeout",
+      "[commander] MANUAL KILL SWITCH ENGAGED",
+      "[commander] ALL DATA LINKS LOST"
+     ]
+    },
+    {
+     "what": "Position.Y",
+     "source": "expert label",
+     "start": 122.96,
+     "end": 135.94,
+     "messages": [
+      "[local_position_estimator] [lpe] vision position timeout",
+      "[commander] MANUAL KILL SWITCH ENGAGED",
+      "[commander] ALL DATA LINKS LOST"
+     ]
     }
    ]
   },
@@ -207,6 +332,20 @@
      ]
     },
     {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 382.8,
+     "end": 393.67,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[commander] MANUAL KILL SWITCH ENGAGED",
+      "[ecl/EKF] EKF baro hgt timeout - reset to baro"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    },
+    {
      "what": "Position.X",
      "source": "expert label",
      "start": 381.87,
@@ -289,6 +428,42 @@
      "source": "expert label",
      "start": 131.43,
      "end": 139.27
+    }
+   ]
+  },
+  {
+   "path": "2019-01-08/09_05_30.ulg",
+   "files": {
+    "2019-01-08/09_05_30.ulg": "5d8a92741ea8786cf27cb768a23eb6442c0cec767f475413a3a8d8e4ed6b822b"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 327.3,
+     "end": 352.86,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[ecl/EKF] EKF stopping navigation"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    },
+    {
+     "what": "Actuator Outputs",
+     "source": "expert label",
+     "start": 317.88,
+     "end": 327.56
+    },
+    {
+     "what": "Position.X",
+     "source": "expert label",
+     "start": 329.34,
+     "end": 352.64,
+     "messages": [
+      "[ecl/EKF] EKF stopping navigation"
+     ]
     }
    ]
   },
@@ -407,6 +582,27 @@
    ]
   },
   {
+   "path": "2019-01-28/16_06_14.ulg",
+   "files": {
+    "2019-01-28/16_06_14.ulg": "18513e2e70c6e9263cb0de8f98e12f058bf317a91838cce97665340e174f923c"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 108.95,
+     "end": 132.96,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[ecl/EKF] EKF stopping navigation"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
+  },
+  {
    "path": "2019-01-28/16_26_32.ulg",
    "files": {
     "2019-01-28/16_26_32.ulg": "e897d70bb3eaaa8d94414dd1c513f61cf7dc9fd5eb1fc0d50ca09e69db854fb4"
@@ -504,7 +700,18 @@
    "files": {
     "2019-01-31/16_55_09.ulg": "caa1cfce618d41340b9003ff4aa47376480951fb56a71d28ca2f003f72331ec7"
    },
-   "problems": []
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 133.53,
+     "end": 138.94,
+     "stream": "vehicle_vision_position",
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
   },
   {
    "path": "2019-02-08/08_00_53.ulg",
@@ -533,6 +740,45 @@
    ]
   },
   {
+   "path": "2019-02-08/08_49_45.ulg",
+   "files": {
+    "2019-02-08/08_49_45.ulg": "a076d884ddaeec91e3713b9bfb0eb424e2fa79946ec75ae323ae5962cf41ffe0"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 317.56,
+     "end": 326.57,
+     "stream": "vehicle_vision_position",
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "2019-02-12/08_26_49.ulg",
+   "files": {
+    "2019-02-12/08_26_49.ulg": "33fb3d4f5f478759c395885a400f26fc43c233d30e8b88aaa29d31e80fa330c1"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 380.82,
+     "end": 387.48,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[commander] MANUAL KILL SWITCH ENGAGED"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
+  },
+  {
    "path": "2019-02-12/08_36_32.ulg",
    "files": {
     "2019-02-12/08_36_32.ulg": "4e81c8109c0d2723b4259d5482ab05313eee05d6b267bbcd19381275e45d29a5"
@@ -547,11 +793,53 @@
    "problems": []
   },
   {
+   "path": "2019-02-14/08_09_04.ulg",
+   "files": {
+    "2019-02-14/08_09_04.ulg": "be02230a37efe6a7a2e804417cdf32c58c74d32582b7b6075ddd2ceddfa70cb9"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 123.63,
+     "end": 128.72,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[commander] MANUAL KILL SWITCH ENGAGED"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
+  },
+  {
    "path": "2019-02-27/08_11_21.ulg",
    "files": {
     "2019-02-27/08_11_21.ulg": "b66b5b85f41bf3d5fca9fb6c8b27573f873351689ef5997a0401fbe7ea96ea5a"
    },
    "problems": []
+  },
+  {
+   "path": "2019-03-04/08_02_19.ulg",
+   "files": {
+    "2019-03-04/08_02_19.ulg": "4927c212d67b0feed7ec6d68588a7c10300da77e096728404ccd57bdb7c6dbb2"
+   },
+   "problems": [
+    {
+     "what": "vision position stops",
+     "source": "pyulog",
+     "start": 136.47,
+     "end": 162.49,
+     "stream": "vehicle_vision_position",
+     "messages": [
+      "[ecl/EKF] EKF stopping navigation"
+     ],
+     "also": [
+      "vehicle_vision_attitude"
+     ]
+    }
+   ]
   },
   {
    "path": "2019-03-04/08_38_53.ulg",
@@ -627,6 +915,35 @@
    ]
   },
   {
+   "path": "2023-08/2022-06-15/08_23_52.ulg",
+   "files": {
+    "2023-08/2022-06-15/08_23_52.ulg": "6b853b7f6ea4142fa6a92cd2c2eb95d250c21e2cb3ef580b530b718e17e8d54b"
+   },
+   "problems": [
+    {
+     "what": "visual odometry stops",
+     "source": "pyulog",
+     "start": 2025.94,
+     "end": 2032.55,
+     "stream": "vehicle_visual_odometry",
+     "messages": [
+      "[commander] Manual kill-switch engaged",
+      "[ecl/EKF] EKF ev hgt timeout - reset to baro"
+     ]
+    },
+    {
+     "what": "Position.X",
+     "source": "expert label",
+     "start": 2025.41,
+     "end": 2032.32,
+     "messages": [
+      "[commander] Manual kill-switch engaged",
+      "[ecl/EKF] EKF ev hgt timeout - reset to baro"
+     ]
+    }
+   ]
+  },
+  {
    "path": "2023-08/2022-09-06/14_21_59.ulg",
    "files": {
     "2023-08/2022-09-06/14_21_59.ulg": "d6f858d54b6db7167c3bd1301edd5c8ebe6b4d05f712953c60fa068557b00600"
@@ -680,6 +997,20 @@
      "end": 132.47,
      "messages": [
       "[commander] Manual kill-switch engaged"
+     ]
+    },
+    {
+     "what": "visual odometry stops",
+     "source": "pyulog",
+     "start": 118.56,
+     "end": 137.62,
+     "stream": "vehicle_visual_odometry",
+     "messages": [
+      "[commander] Failsafe enabled: no offboard",
+      "[commander] Onboard controller lost",
+      "[ecl/EKF] EKF ev hgt timeout - reset to baro",
+      "[commander] REJECT AUTO LAND",
+      "[ecl/EKF] EKF stopping navigation"
      ]
     },
     {

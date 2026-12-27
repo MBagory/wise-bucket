@@ -2,15 +2,15 @@
   "events": {
     "problems": 24,
     "found": 20,
-    "by_luck": 0.4
+    "by_luck": 1.2
   },
   "ordinary": {
     "recordings": 4,
-    "pointers": 12
+    "pointers": 16
   },
   "recordings": {
     "2022-07-26 05-49-12 (No Failure).bin": {
-      "pointers": 3
+      "pointers": 4
     },
     "2022-07-26 06-25-08 (RC Failure).bin": {
       "RC failure at 191.47 s": "summary"
@@ -31,7 +31,7 @@
       "Barometer failure at 241.34 s": "missed"
     },
     "2022-07-26 20-33-38 (No Failure).bin": {
-      "pointers": 3
+      "pointers": 4
     },
     "2022-07-26 20-43-46 (RC Failure).bin": {
       "RC failure at 880.11 s": "summary"
@@ -52,7 +52,7 @@
       "Barometer failure at 832.77 s": "missed"
     },
     "2022-07-27 07-43-42 (No Failure).bin": {
-      "pointers": 3
+      "pointers": 4
     },
     "2022-07-27 16-13-54 (RC Failure).bin": {
       "RC failure at 308.23 s": "summary"
@@ -73,7 +73,7 @@
       "Barometer failure at 238.5 s": "missed"
     },
     "2022-07-27 17-30-52 (No Failure).bin": {
-      "pointers": 3
+      "pointers": 4
     },
     "2022-07-27 17-47-08 (RC Failure).bin": {
       "RC failure at 1458.87 s": "summary"
