@@ -5,10 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **CAN logs from Linux:** logs written by `candump -l` or `-L` (`.log`) are read like the Vector ones: every frame in the stream `frames`, and signals decoded with the DBC files you confirm. A log of an NMEA 2000 bus (boats) is recognized and gives one stream per message, without a DBC ([ADR 0047](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0047-candump-logs.md)).
+
 ### Changed
 
 - **Table `findings`:** every fact the notes choose from, one row per recording, with its time and how many similar recordings have it: one short query reads a whole fleet ([ADR 0048](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0048-findings-table.md)).
 - **Notes lead with what few similar recordings share:** `recordings.notes` compares each recording with those of the same machine, and starts with the facts the fewest of them have, with a count: a stream silent while the others kept recording, a health flag that changes here only, a rare warning, a rare mode. Errors are always quoted; what else most recordings share is only counted. A stream sent only during tasks no longer counts as having gaps ([ADR 0046](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0046-notes-lead-with-what-few-peers-share.md)). Every recording is extracted again.
+
+### Fixed
+
+- **Long NMEA 2000, NMEA 0183 and MAVLink logs keep every field:** a field first set after the first 8,192 messages of its stream was left out without a word, and one that is a number in some messages and a text in others made the whole recording fail. Every recording is extracted again.
 
 ## [0.4.1] - 2026-12-17
 

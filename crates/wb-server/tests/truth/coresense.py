@@ -19,6 +19,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from lines import write
+
 RECORD = "https://zenodo.org/records/23243295"
 FILES = "https://zenodo.org/api/records/23243295/files/"
 ZIPS = ["coverage", "panel_failure", "compound_failure"]
@@ -107,8 +109,7 @@ def main(folder):
         "archives": archives,
         "recordings": list(recordings.values()),
     }
-    Path(__file__).with_name("coresense.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(len(recordings), "bags,", sum(len(r["problems"]) for r in recordings.values()), "problems")
+    write("coresense", out)
 
 
 if __name__ == "__main__":

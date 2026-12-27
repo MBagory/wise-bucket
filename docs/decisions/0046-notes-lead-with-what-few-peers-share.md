@@ -23,7 +23,7 @@ A first version named what few recordings share, with rules set on these flights
 - **Short:** at most 5 facts and 400 characters, then 200 of errors, the rest counted: the `sql` tool cuts a cell at 1,000.
 - **Made at query time,** like the events note: the counts follow new recordings and `note` at once, and nothing is stored.
 - **Nothing says "abnormal".** The instructions say that rare is not severe and that measured values are not checked.
-- `EXTRACTOR_VERSION` 13: every recording is extracted again.
+- `EXTRACTOR_VERSION` 14: every recording is extracted again.
 
 ## Alternatives
 
@@ -41,12 +41,14 @@ Known problems the notes point to, on the [tests on labelled recordings](../trut
 
 | Dataset | Known problems | Notes of 0.4.1 (by luck) | These rules (by luck) | Ordinary recordings |
 | --- | --- | --- | --- | --- |
-| ALFA (ROS 1) | 22 | 11 (0.6) | 13 (1.0) | 16 → 13 |
+| ALFA (ROS 1) | 22 | 11 (0.6) | 13 (1.0) | 16 → 11 |
 | BASiC (ArduPilot) | 24 | 20 (1.2) | 24 (2.7) | 16 → 0 |
-| CoreSense (ROS 2) | 9 | 9 (3.2) | 9 (5.2) | 25 → 23 |
-| UAV-SEAD (PX4), events | 31 | 14 (2.5) | 26 (6.5) | 73 → 97 |
+| CoreSense (ROS 2) | 9 | 9 (3.2) | 9 (5.2) | 25 → 18 |
+| UAV-SEAD (PX4) | 31 | 14 (2.5) | 27 (6.3) | 73 → 85 |
+| ROAD (car, CAN) | 17 | 1 (0.1) | 7 (4.9) | 24 → 13 |
 
-- Four lost position inputs of UAV-SEAD are named in the notes of their stream only, not of the recording any more: 15 of the 52 test flights lose one, so it is not rare among them.
+- ROAD was added after the rules were frozen: little is gained there beyond luck, since its attacks change values, which the notes do not read. An 18 s gap without any message is lost from the note: 39 changes come before it (it is in `findings`).
+- Two lost position inputs of UAV-SEAD are named in the notes of their stream only, not of the recording any more: 15 of the 40 test flights lose one, so it is not rare among them (11 of 1,000 in the whole fleet).
 - Those sets were seen while the rules were written: only a set nobody opened can tell whether they hold elsewhere.
 - More times in a note also hit more problems by luck.
 - On the 1,252 flights of UAV-SEAD, 27% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 626 characters at the median without the events and metrics, 344 before.

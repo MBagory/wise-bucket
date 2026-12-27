@@ -342,6 +342,21 @@ pub const FORMATS: &[Format] = &[
         }],
     },
     Format {
+        key: "candump",
+        description: "Linux candump log (a sailing yacht's NMEA 2000 bus)",
+        license: "Apache-2.0",
+        files: &[SampleFile {
+            path: "candumpSample3.log",
+            url: raw!(
+                "canboat/canboat",
+                "ffc3af131c678e4705ce08b547eb18afc7200dd2",
+                "samples/candumpSample3.txt"
+            ),
+            size: 125718,
+            sha256: "68fd8352a8f51be495fba9eecaf30774801ca80caf68ed78d8c64480e86a4278",
+        }],
+    },
+    Format {
         key: "mdf4",
         description: "ASAM MDF 4.10 measurement file",
         license: "LGPL-3.0",

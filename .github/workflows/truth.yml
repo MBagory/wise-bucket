@@ -27,6 +27,7 @@ jobs:
           - { test: basic, file: basic }
           - { test: coresense, file: coresense }
           - { test: alfa, file: alfa }
+          - { test: road, file: road }
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable

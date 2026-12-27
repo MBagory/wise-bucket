@@ -1,0 +1,25 @@
+{
+ "events": {"problems":17,"found":7,"by_luck":4.9},
+ "ordinary": {"recordings":2,"pointers":13},
+ "recordings": {
+  "ambient/ambient_dyno_drive_benign_anomaly.log": {"no messages at 148.07 s":"missed"},
+  "ambient/ambient_dyno_drive_winter.log": {"pointers":8},
+  "ambient/ambient_dyno_reverse.log": {"pointers":5},
+  "attacks/correlated_signal_attack_1.log": {"correlated signal attack at 9.19 s":"missed"},
+  "attacks/correlated_signal_attack_2.log": {"correlated signal attack at 6.83 s":"summary"},
+  "attacks/correlated_signal_attack_3.log": {"correlated signal attack at 4.32 s":"missed"},
+  "attacks/fuzzing_attack_1.log": {"fuzzing attack at 4.62 s":"summary"},
+  "attacks/fuzzing_attack_2.log": {"fuzzing attack at 11.37 s":"summary"},
+  "attacks/fuzzing_attack_3.log": {"fuzzing attack at 4.82 s":"summary"},
+  "attacks/max_engine_coolant_temp_attack.log": {"max engine coolant temp attack at 19.98 s":"summary"},
+  "attacks/max_speedometer_attack_1.log": {"max speedometer attack at 42.01 s":"summary"},
+  "attacks/max_speedometer_attack_2.log": {"max speedometer attack at 16.01 s":"missed"},
+  "attacks/max_speedometer_attack_3.log": {"max speedometer attack at 9.52 s":"missed"},
+  "attacks/reverse_light_off_attack_1.log": {"reverse light off attack at 16.63 s":"missed"},
+  "attacks/reverse_light_off_attack_2.log": {"reverse light off attack at 13.17 s":"missed"},
+  "attacks/reverse_light_off_attack_3.log": {"reverse light off attack at 16.52 s":"missed"},
+  "attacks/reverse_light_on_attack_1.log": {"reverse light on attack at 18.93 s":"missed"},
+  "attacks/reverse_light_on_attack_2.log": {"reverse light on attack at 20.41 s":"missed"},
+  "attacks/reverse_light_on_attack_3.log": {"reverse light on attack at 23.07 s":"summary"}
+ }
+}
