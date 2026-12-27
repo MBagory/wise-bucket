@@ -48,14 +48,19 @@ fn is_large_byte_array(array: &ArrayRef) -> bool {
     }
 }
 
-/// Drops large byte arrays, inside structs too. `None` if nothing is left.
+/// Drops large byte arrays (those of `known` when given), inside structs too. `None` if
+/// nothing is left.
 fn prune(
     path: &str,
     field: &FieldRef,
     array: &ArrayRef,
+    known: Option<&[String]>,
     dropped: &mut Vec<String>,
 ) -> Option<(FieldRef, ArrayRef)> {
-    if is_large_byte_array(array) {
+    if known.map_or_else(
+        || is_large_byte_array(array),
+        |k| k.iter().any(|d| d == path),
+    ) {
         dropped.push(path.to_string());
         return None;
     }
@@ -65,7 +70,7 @@ fn prune(
     let mut fields = Vec::new();
     let mut columns = Vec::new();
     for (f, c) in s.fields().iter().zip(s.columns()) {
-        if let Some((f, c)) = prune(&format!("{path}.{}", f.name()), f, c, dropped) {
+        if let Some((f, c)) = prune(&format!("{path}.{}", f.name()), f, c, known, dropped) {
             fields.push(f);
             columns.push(c);
         }
@@ -82,12 +87,14 @@ fn prune(
 }
 
 /// Builds a stream batch: `t`, optional `t_sensor` and `message_bytes`, then the message
-/// fields (structs kept nested). Large byte arrays are dropped; their names are returned.
+/// fields (structs kept nested). Large byte arrays are dropped; their names are returned,
+/// to be given as `known` for the stream's next batches, which must have the same columns.
 pub fn assemble(
     t: Vec<i64>,
     t_sensor: Option<ArrayRef>,
     message_bytes: Option<Vec<u32>>,
     fields: Option<&StructArray>,
+    known: Option<&[String]>,
 ) -> (RecordBatch, Vec<String>) {
     let rows = t.len();
     let mut cols: Vec<(FieldRef, ArrayRef)> = vec![(
@@ -106,7 +113,7 @@ pub fn assemble(
     let mut dropped = Vec::new();
     if let Some(s) = fields {
         for (f, c) in s.fields().iter().zip(s.columns()) {
-            let Some((f, c)) = prune(f.name(), f, c, &mut dropped) else {
+            let Some((f, c)) = prune(f.name(), f, c, known, &mut dropped) else {
                 continue;
             };
             let f = if RESERVED.contains(&f.name().as_str()) {
@@ -262,7 +269,7 @@ mod tests {
                 Arc::new(Int32Array::from(vec![7, 8])) as ArrayRef,
             ),
         ]);
-        let (batch, dropped) = assemble(vec![10, 20], None, Some(vec![3, 4]), Some(&msg));
+        let (batch, dropped) = assemble(vec![10, 20], None, Some(vec![3, 4]), Some(&msg), None);
         assert_eq!(dropped, ["imu.blob"]);
         let names: Vec<_> = flat_columns(&batch.schema())
             .into_iter()
@@ -276,6 +283,14 @@ mod tests {
             .map(|f| f.name().clone())
             .collect();
         assert_eq!(top, ["t", "message_bytes", "imu", "t_field"]);
+
+        // The next batch follows the first one's choice, whatever its own arrays' sizes.
+        let (kept, _) = assemble(vec![10, 20], None, Some(vec![3, 4]), Some(&msg), Some(&[]));
+        assert!(
+            flat_columns(&kept.schema())
+                .iter()
+                .any(|c| c.name == "imu.blob")
+        );
     }
 
     #[test]

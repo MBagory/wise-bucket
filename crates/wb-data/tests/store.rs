@@ -6,14 +6,15 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use datafusion::arrow::array::{Float64Array, RecordBatch};
-use datafusion::arrow::datatypes::{DataType, Field, Schema};
+use datafusion::arrow::array::{Array, AsArray, Float64Array, RecordBatch};
+use datafusion::arrow::datatypes::{DataType, Field, Float32Type, Schema};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::logical_expr::LogicalPlan;
+use datafusion::parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use serde_json::{Value, json};
 use wb_core::ErrorKind;
 use wb_core::config::Origin;
-use wb_core::roots::{self, Candidate, Root};
+use wb_core::roots::{self, Candidate, RecordingKind, Root};
 use wb_data::sql;
 use wb_data::store::{self, Outcome, Status, Store};
 
@@ -1172,4 +1173,75 @@ async fn metrics_per_log_and_phase() {
         0,
         "only current metrics are queried"
     );
+}
+
+/// Large messages are written in several batches, which keep the columns of the first one.
+#[tokio::test]
+async fn large_messages_in_several_batches() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("lidar.mcap");
+    let mut w = mcap::Writer::new(std::fs::File::create(&path).unwrap()).unwrap();
+    let schema = w
+        .add_schema(
+            "my_msgs/msg/Scan",
+            "ros2msg",
+            b"float32[] ranges\nuint8[] mask",
+        )
+        .unwrap();
+    let ch = w
+        .add_channel(schema, "/scan", "cdr", &BTreeMap::new())
+        .unwrap();
+    // 40 scans of 1 MiB: the first 32 fill a batch, the others have an empty mask.
+    const POINTS: usize = 1 << 18;
+    for i in 0..40u32 {
+        let mask = if i < 32 { 200 } else { 0 };
+        let mut data = vec![0x00, 0x01, 0x00, 0x00];
+        data.extend((POINTS as u32).to_le_bytes());
+        data.extend((i as f32).to_le_bytes().repeat(POINTS));
+        data.extend((mask as u32).to_le_bytes());
+        data.extend(vec![1u8; mask]);
+        let time = T0 as u64 + u64::from(i) * 100 * MS as u64;
+        w.write_to_known_channel(
+            &mcap::records::MessageHeader {
+                channel_id: ch,
+                sequence: i,
+                log_time: time,
+                publish_time: time,
+            },
+            &data,
+        )
+        .unwrap();
+    }
+    w.finish().unwrap();
+
+    let out = dir.path().join("out");
+    let x = wb_data::extract::extract(&path, RecordingKind::Mcap, None, &out)
+        .await
+        .unwrap();
+    let scan = &x.streams[0];
+    assert_eq!(scan.rows, 40);
+    assert_eq!(scan.columns, ["t", "message_bytes", "ranges", "raw"]);
+    assert_eq!(
+        scan.notes,
+        [
+            "large byte arrays left out: mask",
+            "40 message(s) over 64 KiB without their raw bytes (message_bytes keeps their size)"
+        ]
+    );
+    let file = std::fs::File::open(out.join(&scan.dataset)).unwrap();
+    let batches: Vec<RecordBatch> = ParquetRecordBatchReaderBuilder::try_new(file)
+        .unwrap()
+        .with_batch_size(40)
+        .build()
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    let ranges = batches[0].column_by_name("ranges").unwrap();
+    let ranges = ranges.as_list::<i32>();
+    for i in 0..40 {
+        let scan = ranges.value(i);
+        assert_eq!(scan.len(), POINTS);
+        let scan = scan.as_primitive::<Float32Type>();
+        assert!(scan.values().iter().all(|v| *v == i as f32));
+    }
 }
