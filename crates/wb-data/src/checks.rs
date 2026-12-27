@@ -190,8 +190,11 @@ impl Stamps {
             let (arrivals, d) = jump.by;
             let (before, after) = (&runs[0], &runs[1]);
             // Set forward: messages then seem to arrive earlier than any did before. A delay
-            // that only falls back to a usual one is a late burst that ends.
-            let set = d < 0 || (smallest - after.all).saturating_mul(2) > d;
+            // that only falls back to a usual one is a late burst that ends. Messages keep
+            // coming while a clock is set, so all but one usual interval is the clock's: less
+            // than a fifth of what would be a silence.
+            let drop = smallest - after.all;
+            let set = d < 0 || drop.saturating_mul(GAP_FACTOR) >= d * (GAP_FACTOR - 1);
             if !set {
                 long.push((jump.from.1 + before.recent(), d));
                 smallest = smallest.min(after.all);
@@ -830,10 +833,20 @@ mod tests {
         assert_eq!(notes, ["t - t_sensor varies from 5 ms to 3.9 s"]);
     }
 
+    /// Late from the first message on, by 60% of a silence that then catches up.
+    #[test]
+    fn a_silence_that_ends_a_delay() {
+        let made = (1..600).map(|i| i * 100);
+        let made = made.filter(|s| !(30_100..32_500).contains(s));
+        let rows = made.map(|s| (s + if s <= 30_000 { 1_800 } else { 300 }, s));
+        let (checks, _) = stamped(&rows.collect::<Vec<_>>());
+        assert_eq!(checks.silence.unwrap().ns, 5 * SEC / 2);
+    }
+
     /// The sensor's clock is set, forward or back: nothing is missing.
     #[test]
     fn a_sensor_clock_set_is_not_a_silence() {
-        for by in [1_700_000_000_000, -20_000] {
+        for by in [1_700_000_000_000, 1_500, -20_000] {
             let rows = (0..600).map(|i| i * 100);
             let rows = rows.map(|t| (t, 50_000 + t + if t < 30_000 { 0 } else { by }));
             let (checks, _) = stamped(&rows.collect::<Vec<_>>());
