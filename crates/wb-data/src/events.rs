@@ -336,6 +336,7 @@ mod tests {
             events,
             log_kinds: Vec::new(),
             holes: Vec::new(),
+            busiest: Vec::new(),
         }
     }
 

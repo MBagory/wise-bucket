@@ -762,6 +762,7 @@ mod tests {
             events: Vec::new(),
             log_kinds: logs,
             holes: Vec::new(),
+            busiest: Vec::new(),
         };
         Row {
             recording,

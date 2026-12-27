@@ -63,6 +63,9 @@ pub struct RecordingMeta {
     /// When no stream recorded: `(start, duration)`, in nanoseconds.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub holes: Vec<(i64, i64)>,
+    /// The middle of the moments its signals vary most, the busiest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub busiest: Vec<i64>,
 }
 
 impl RecordingMeta {
@@ -442,6 +445,11 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
         .await
     {
         Ok(mut x) => {
+            let busiest = crate::activity::busiest(
+                x.streams
+                    .iter()
+                    .filter_map(|s| s.timing.as_ref()?.moves.as_ref()),
+            );
             let holes = crate::checks::judge(&mut x.streams);
             let events =
                 crate::events::from_streams(candidate.kind, &tmp, &x.streams, &x.properties);
@@ -460,6 +468,7 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
                 events,
                 log_kinds: x.log_kinds,
                 holes,
+                busiest,
             };
             let json = serde_json::to_vec_pretty(&meta)
                 .map_err(|e| err(ErrorKind::Internal, e.to_string()))?;

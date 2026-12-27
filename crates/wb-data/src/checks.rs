@@ -9,6 +9,7 @@ use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Float64Type, Int64Type};
 use serde::{Deserialize, Serialize};
 
+use crate::activity::{Activity, Moves};
 use crate::columns::{T, T_SENSOR};
 use crate::sink::StreamMeta;
 use crate::states::{State, States};
@@ -96,6 +97,8 @@ pub struct Timing {
     long: Vec<(i64, i64)>,
     backwards: u64,
     first_backwards: Option<i64>,
+    /// How much its fields move, second by second.
+    pub moves: Option<Moves>,
 }
 
 fn is_zero(n: &u64) -> bool {
@@ -124,10 +127,11 @@ pub struct Scan {
     offset: Option<(i64, i64)>,
     floats: Vec<Floats>,
     states: States,
+    activity: Activity,
 }
 
 impl Scan {
-    pub fn new(rows: u64) -> Self {
+    pub fn new(rows: u64, start: Option<i64>, end: Option<i64>) -> Self {
         Self {
             index: 0,
             last: None,
@@ -138,11 +142,13 @@ impl Scan {
             offset: None,
             floats: Vec::new(),
             states: States::default(),
+            activity: Activity::new(start, end),
         }
     }
 
     pub fn observe(&mut self, batch: &RecordBatch) {
         self.states.observe(batch);
+        self.activity.observe(batch);
         let int = |name: &str| {
             batch
                 .column_by_name(name)
@@ -225,8 +231,10 @@ impl Scan {
     }
 
     /// The checks and notes that need this stream alone, and its intervals for [`judge`].
-    pub fn finish(self, rows: u64) -> (Checks, Vec<String>, Timing) {
+    pub fn finish(mut self, rows: u64) -> (Checks, Vec<String>, Timing) {
         let (states, varies) = self.states.finish();
+        let is_state = |field: &str| states.iter().any(|s| s.field == field);
+        self.timing.moves = self.activity.finish(is_state);
         let mut checks = Checks {
             states,
             varies,
@@ -547,7 +555,7 @@ mod tests {
 
     /// A stream of one float column, checked alone; `judge` does the rest.
     fn stream(name: &str, t: &[i64], x: &[f64]) -> StreamMeta {
-        let mut s = Scan::new(t.len() as u64);
+        let mut s = Scan::new(t.len() as u64, t.first().copied(), t.last().copied());
         // Two batches, so intervals across batches count.
         let mid = t.len() / 2;
         s.observe(&batch(&t[..mid], &x[..mid]));

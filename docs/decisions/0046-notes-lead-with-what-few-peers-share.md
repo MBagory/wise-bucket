@@ -18,9 +18,10 @@ A first version named what few recordings share, with rules set on these flights
 - **Least shared first,** each fact with the number of peers that have it, from 2 recordings on. `rare` is at most 2% of the peers, so nothing is among fewer than 50. Facts shared by more than half are only counted.
 - **Alone,** a stream silent once comes before one silent many times.
 - **What the recording itself calls an error is always quoted,** whoever shares it: a failure that repeats must not vanish.
+- **A state that changes here and is constant elsewhere is a fact.** Machines publish their own health, failsafe and failure flags. A state is a field that takes 2 to 5 values in the recording; its change counts when the field keeps one value in at least 80% of the peers that have it, and in at least 10: after 10 recordings without a change, it may still change in 30% of all. No name is known to the rule.
 - **Short:** at most 5 facts and 400 characters, then 200 of errors, the rest counted: the `sql` tool cuts a cell at 1,000.
 - **Made at query time,** like the events note: the counts follow new recordings and `note` at once, and nothing is stored.
-- **Nothing says "abnormal".** The instructions say that rare is not severe and that signal values are not checked.
+- **Nothing says "abnormal".** The instructions say that rare is not severe and that measured values are not checked.
 - `EXTRACTOR_VERSION` 13: every recording is extracted again.
 
 ## Alternatives
@@ -30,24 +31,26 @@ A first version named what few recordings share, with rules set on these flights
 - **A floor of 20 recordings to say rare:** drawn from 1,000 flights of one board, 63% of what looks rare among 20 is rare in all of them, 83% among 50.
 - **Firmware in the choice of peers:** a problem brought by an update would look normal among the flights that have it.
 - **Rarity of how long a silence lasts:** something always is the longest; one recording in fifty would be flagged for each stream.
+- **Always giving the 3 busiest moments** (the 5 s where the signals vary most): 63 known events found instead of 61, but 5 of them more by luck, and 61% more times on ordinary recordings.
 - **Writing the counts at extraction:** they would be wrong after the next recording.
 
 ## Consequences
 
 Known problems the notes point to, on the [tests on labelled recordings](../truth.md), and the streams and times they name on ordinary recordings:
 
-| Dataset | Known problems | Notes of 0.4.1 | First version | General rules | Ordinary recordings, in the same order |
-| --- | --- | --- | --- | --- | --- |
-| ALFA (ROS 1) | 22 | 10 | 1 | 12 | 14, 8, 10 |
-| BASiC (ArduPilot) | 24 | 20 | 18 | 20 | 12, 0, 0 |
-| CoreSense (ROS 2) | 9 | 9 | 9 | 9 | 20, 88, 23 |
-| UAV-SEAD (PX4), events | 15 | 5 | 10 | 13 | 73, 43, 76 |
+| Dataset | Known problems | Notes of 0.4.1 | First version | General rules | With the states | Ordinary recordings, in the same order |
+| --- | --- | --- | --- | --- | --- | --- |
+| ALFA (ROS 1) | 22 | 10 | 1 | 12 | 15 | 14, 8, 10, 10 |
+| BASiC (ArduPilot) | 24 | 20 | 18 | 20 | 24 | 12, 0, 0, 0 |
+| CoreSense (ROS 2) | 9 | 9 | 9 | 9 | 9 | 20, 88, 23, 23 |
+| UAV-SEAD (PX4), events | 15 | 5 | 10 | 13 | 13 | 73, 43, 76, 99 |
 
 - No known problem is lost. Those sets were seen while the rules were written: only a set nobody opened can tell whether they hold elsewhere.
 - More times in a note also hit more problems by luck: 2 of the 15 for UAV-SEAD events (0.6 before).
-- On the 1,252 flights of UAV-SEAD, 24% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 494 characters at the median without the events and metrics, 344 before.
+- On the 1,252 flights of UAV-SEAD, 27% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 617 characters at the median without the events and metrics, 344 before.
 - On the ROS 2 swarm, no stream sent only during tasks is called silent any more.
 - No agent has been run with these notes yet: that they are read better is still to be measured.
 - A note changes as recordings arrive.
-- A problem the notes' facts don't cover stays out of them: a hard landing, a motor at its limit, 4 of the 24 BASiC failures (barometer). Those are signal values, for `metrics`.
+- A problem the notes' facts don't cover stays out of them: a hard landing, a motor at its limit. Those are measured values, for `metrics`.
+- A state that is wrong from start to end, or that changes in more than 20% of the peers, is not told. BASiC's barometer failures are in 17% of its flights: near that limit.
 - The overlap of streams tells kinds of robot apart, not two robots of the same kind: a mixed fleet stays mixed until the engineer names them.

@@ -177,7 +177,9 @@ impl StreamSink {
         let file = File::create(&path).map_err(io_err(path.display()))?;
         let mut out =
             ArrowWriter::try_new(file, reader.schema(), Some(props)).map_err(parquet_err)?;
-        let mut scan = self.checked.then(|| Scan::new(self.meta.rows));
+        let mut scan = self
+            .checked
+            .then(|| Scan::new(self.meta.rows, self.meta.start_ns, self.meta.end_ns));
         for batch in reader {
             let batch = batch.map_err(arrow_err)?;
             if let Some(scan) = scan.as_mut() {

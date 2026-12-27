@@ -18,6 +18,7 @@ mod states;
 pub mod store;
 pub mod tables;
 
+mod activity;
 mod can;
 mod checks;
 mod dataflash;
