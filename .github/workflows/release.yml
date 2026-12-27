@@ -39,7 +39,10 @@ permissions:
 # If there's a prerelease-style suffix to the version, then the release(s)
 # will be marked as a prerelease.
 on:
+  # Edited by hand (allow-dirty in dist-workspace.toml): only the pull requests of a release
+  # or a hotfix build its artifacts; the builds take up to an hour.
   pull_request:
+    branches: [main]
   push:
     tags:
       - '**[0-9]+.[0-9]+.[0-9]+*'
