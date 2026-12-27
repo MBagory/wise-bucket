@@ -21,8 +21,11 @@ hosting = "github"
 install-updater = false
 # Archives are .tar.gz: every Linux has gzip, minimal images lack xz (ADR 0028)
 unix-archive = ".tar.gz"
-# Dry run: build the release artifacts on pull requests, without publishing
+# Dry run: build the release artifacts on pull requests into main, without publishing
 pr-run-mode = "upload"
+# release.yml is edited by hand: dist cannot limit pull requests to one base branch. To
+# upgrade dist, remove this line, run `dist generate`, then put `branches: [main]` back.
+allow-dirty = ["ci"]
 cache-builds = false
 
 # Archives hold `wisebucket` only; the installer links `wbk` to it (ADR 0028)
