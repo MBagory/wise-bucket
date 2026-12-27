@@ -39,7 +39,7 @@ use wb_core::context::Context;
 /// context, and clients cut tool results beyond about 25k tokens.
 pub const MAX_BYTES: usize = 60_000;
 /// Longest text cell returned, in characters.
-const MAX_CELL: usize = 1000;
+const MAX_CELL: usize = 1500;
 /// Longest a query may run.
 pub const TIMEOUT: Duration = Duration::from_secs(30);
 /// Parquet footers `stream()` reads at the same time while planning.

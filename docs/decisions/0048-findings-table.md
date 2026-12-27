@@ -19,7 +19,7 @@ Notes suit one recording. For 1,252 flights they are 905,000 characters, and the
 ## Alternatives
 
 - **A ranked list of unusual recordings:** on UAV-SEAD, sorting by the highest speed did as well as a score built for it (86% of the first 50 labelled, against 76%), and a rank hides its reason.
-- **Longer notes:** cut at 1,000 characters, and unreadable by the thousand.
+- **Longer notes:** cut at the limit of a cell, and unreadable by the thousand.
 - **Measured values as findings** (a speed far from the peers'): 99.6% of the flights have one. They stay in `metrics`.
 
 ## Consequences

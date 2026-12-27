@@ -22,7 +22,7 @@ A first version named what few recordings share, with rules set on these flights
 - **What the recording itself calls an error is always quoted,** whoever shares it: a failure that repeats must not vanish.
 - **The longest silence is named too when most peers share it:** missing data is worth a look even when the whole fleet has it. The others are counted.
 - **A state that changes here and is constant elsewhere is a fact.** Machines publish their own health, failsafe and failure flags. A state is a field that takes 2 to 5 values in the recording; its change counts when the field keeps one value in at least 80% of the peers that have it, and in at least 10: after 10 recordings without a change, it may still change in 30% of all. No name is known to the rule.
-- **Short:** at most 5 facts and 400 characters, then 200 of errors, the rest counted: the `sql` tool cuts a cell at 1,000.
+- **Short:** at most 5 facts and 400 characters, then 200 of errors, the rest counted: the `sql` tool cuts a cell at 1,500, raised from 1,000 so that no note of the 1,252 flights is cut before its events and metrics.
 - **Made at query time,** like the events note: the counts follow new recordings and `note` at once, and nothing is stored.
 - **Nothing says "abnormal".** The instructions say that rare is not severe and that measured values are not checked.
 - `EXTRACTOR_VERSION` 14: every recording is extracted again.

@@ -370,9 +370,16 @@ struct Item {
     /// Among equals: silences (the fewest times first, then the longest), errors, warnings…
     rank: (u8, usize, Reverse<i64>),
     text: String,
+    /// What else recorded during a silence: left out where room is short.
+    witness: Option<String>,
 }
 
 impl Item {
+    fn full(&self) -> String {
+        let parts = std::iter::once(&self.text).chain(&self.witness);
+        parts.cloned().collect::<Vec<_>>().join(" ")
+    }
+
     fn is_error(&self) -> bool {
         self.rank.0 == ERROR
     }
@@ -645,7 +652,7 @@ impl Room {
     /// The items that fit, and how many are left, errors aside.
     fn quote(&mut self, items: &[Item]) -> String {
         let fits = |i: &&Item| {
-            let length = i.text.chars().count();
+            let length = i.full().chars().count();
             let fits = self.items == SHOWN || (self.items > 0 && length <= self.length);
             self.items = if fits { self.items - 1 } else { 0 };
             self.length = self.length.saturating_sub(length);
@@ -656,7 +663,7 @@ impl Room {
         let errors = left.iter().filter(|i| i.is_error());
         self.errors.extend(errors.map(|i| i.text.clone()));
         let left = left.iter().filter(|i| !i.is_error()).count();
-        let mut text: Vec<String> = shown.iter().map(|i| i.text.clone()).collect();
+        let mut text: Vec<String> = shown.iter().map(|i| i.full()).collect();
         match (left, text.is_empty()) {
             (0, _) => {}
             (n, true) => text.push(format!("{n} (see findings)")),
@@ -722,6 +729,7 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
                         // Before the silences of some streams: everything else went unseen then.
                         rank: (SILENCE, 0, Reverse(d)),
                         text: format!("{what} for {} at {}{}", duration(d), time(at), with(*n)),
+                        witness: None,
                     });
                 }
             }
@@ -747,6 +755,7 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
                         count: *n,
                         rank: (if l.error { ERROR } else { 2 }, 0, Reverse(0)),
                         text: format!("{level} \"{first}\"{times} at {at}{}", with(*n)),
+                        witness: None,
                     });
                 }
             }
@@ -780,7 +789,7 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
             n => format!(" {n} times, longest"),
         };
         let (at, d) = (time(s.at_ns), duration(s.ns));
-        let through = match s.others {
+        let witness = match s.others {
             0 => "with no other stream to compare".to_string(),
             all => format!("while {} of {all} other streams kept recording", s.kept),
         };
@@ -788,12 +797,10 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
             count,
             rank: (SILENCE, s.times, Reverse(s.ns)),
             text: match ends {
-                true => format!(
-                    "{} silent after {at} until the end ({d}) {through}",
-                    list(of)
-                ),
-                false => format!("{} silent{times} for {d} at {at} {through}", list(of)),
+                true => format!("{} silent after {at} until the end ({d})", list(of)),
+                false => format!("{} silent{times} for {d} at {at}", list(of)),
             },
+            witness: Some(witness),
         });
     }
     changes.sort_by(|a, b| (a.0, a.2.at_ns, &a.1).cmp(&(b.0, b.2.at_ns, &b.1)));
@@ -817,12 +824,14 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
             count,
             rank: (2, 1, Reverse(0)),
             text: format!("changed: {} at {}", names(&of), time(at)),
+            witness: None,
         });
     }
     out.extend(together.into_iter().map(|((rank, what), of)| Item {
         count: of.iter().map(|(n, _)| *n).min().unwrap_or_default(),
         rank: (rank, 0, Reverse(0)),
         text: format!("{what}: {}", list(of)),
+        witness: None,
     }));
     out.sort_by(|a, b| (a.count, &a.rank).cmp(&(b.count, &b.rank)));
     out
@@ -974,7 +983,7 @@ mod tests {
             "rare among 60 mcap recordings of root bags with mostly the same streams: \
              /imu (in 1), /odom (in 1) silent for 14 s at 70 s while 3 of 4 other streams kept recording; \
              also logged: ERROR \"motor 1 failed\" at 3 s (in 60); \
-             also silent, as in most: /scan (in 60) silent for 60 s at 5 s while 3 of 4 other streams kept recording; \
+             also silent, as in most: /scan (in 60) silent for 60 s at 5 s; \
              as in most: 1 kind(s) of warning, 1 silent stream(s) (see findings)"
         );
         assert!(
