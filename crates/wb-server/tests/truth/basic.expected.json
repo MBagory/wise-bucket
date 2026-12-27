@@ -1,8 +1,8 @@
 {
   "events": {
     "problems": 24,
-    "found": 20,
-    "by_luck": 1.3
+    "found": 24,
+    "by_luck": 1.8
   },
   "ordinary": {
     "recordings": 4,
@@ -28,7 +28,7 @@
       "Compass failure at 277.84 s": "summary"
     },
     "2022-07-26 18-37-31 (Barometer Failure).bin": {
-      "Barometer failure at 241.34 s": "missed"
+      "Barometer failure at 241.34 s": "summary"
     },
     "2022-07-26 20-33-38 (No Failure).bin": {
       "pointers": 0
@@ -49,7 +49,7 @@
       "Compass failure at 171.65 s": "summary"
     },
     "2022-07-26 23-12-59 (Barometer Failure).bin": {
-      "Barometer failure at 832.77 s": "missed"
+      "Barometer failure at 832.77 s": "summary"
     },
     "2022-07-27 07-43-42 (No Failure).bin": {
       "pointers": 0
@@ -70,7 +70,7 @@
       "Compass failure at 840.76 s": "summary"
     },
     "2022-07-27 17-16-34 (Barometer Failure).bin": {
-      "Barometer failure at 238.5 s": "missed"
+      "Barometer failure at 238.5 s": "summary"
     },
     "2022-07-27 17-30-52 (No Failure).bin": {
       "pointers": 0
@@ -91,7 +91,7 @@
       "Compass failure at 278.78 s": "summary"
     },
     "2022-07-27 18-52-47 (Barometer Failure).bin": {
-      "Barometer failure at 730.23 s": "missed"
+      "Barometer failure at 730.23 s": "summary"
     }
   }
 }

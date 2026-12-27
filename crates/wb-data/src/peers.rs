@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use wb_core::context::Context;
 
 use crate::checks::{Silence, duration, time};
+use crate::states::{self, State};
 use crate::store::{RecordingMeta, Row};
 
 /// A fact is rare when at most this share of the peers has it. So nothing is among fewer
@@ -29,6 +30,12 @@ const LENGTH: usize = 400;
 const ERRORS_LENGTH: usize = 200;
 /// Streams named in one fact, at most.
 const NAMES: usize = 3;
+/// Share of the peers in which a state must be constant for its change to be told, and how
+/// many of them: after 10 recordings without a change, it may still change in 30% of all.
+const CONSTANT: f64 = 0.8;
+const CONSTANT_IN: usize = 10;
+/// States that change this close together make one fact.
+const TOGETHER: i64 = 1_000_000_000;
 /// Properties that name the machine: its recordings are peers whatever they record.
 const MACHINE: [&str; 1] = ["sys_uuid"];
 /// Properties that name a model.
@@ -90,6 +97,8 @@ enum Fact {
     Missing(String),
     Flat(String),
     Event(String, String),
+    /// A field of a stream, constant in most peers, changes.
+    Changed(String, String),
 }
 
 fn facts(m: &RecordingMeta) -> BTreeSet<Fact> {
@@ -180,12 +189,50 @@ struct Peers<'a> {
     n: usize,
     facts: HashMap<&'a Fact, usize>,
     streams: HashMap<&'a str, usize>,
+    /// How many have a field (by stream and [`states::id`]) that is not constant.
+    varies: HashMap<(&'a str, u32), usize>,
+    /// How many have each column that holds a state in one of them.
+    columns: HashMap<(&'a str, &'a str), usize>,
 }
 
-impl Peers<'_> {
+impl<'a> Peers<'a> {
     fn is_rare(&self, count: usize) -> bool {
         count as f64 <= self.n as f64 * RARE
     }
+
+    fn count_states<I: Iterator<Item = &'a RecordingMeta>>(&mut self, of: impl Fn() -> I) {
+        for s in of().flat_map(|m| &m.streams) {
+            for x in &s.checks.states {
+                self.varies.insert((&s.name, states::id(&x.field)), 0);
+                self.columns.insert((&s.name, column(&x.field)), 0);
+            }
+        }
+        for s in of().flat_map(|m| &m.streams) {
+            for v in &s.checks.varies {
+                if let Some(n) = self.varies.get_mut(&(s.name.as_str(), *v)) {
+                    *n += 1;
+                }
+            }
+            for c in &s.columns {
+                if let Some(n) = self.columns.get_mut(&(s.name.as_str(), c.as_str())) {
+                    *n += 1;
+                }
+            }
+        }
+    }
+
+    /// In how many peers a state changes, when it is constant in most.
+    fn changing(&self, stream: &str, field: &str) -> Option<usize> {
+        let changes = *self.varies.get(&(stream, states::id(field)))?;
+        let have = *self.columns.get(&(stream, column(field)))?;
+        let constant = have.checked_sub(changes)?;
+        (constant >= CONSTANT_IN && constant as f64 >= CONSTANT * have as f64).then_some(changes)
+    }
+}
+
+/// The column a field is in: `status` for `status.level`.
+fn column(field: &str) -> &str {
+    field.split('.').next().unwrap_or(field)
 }
 
 /// The recordings that share a key, by set of streams.
@@ -252,7 +299,15 @@ pub fn notes(rows: &[Row], context: &Context) -> Vec<Vec<String>> {
             n: *n,
             facts: HashMap::new(),
             streams: HashMap::new(),
+            varies: HashMap::new(),
+            columns: HashMap::new(),
         };
+        if *n > CONSTANT_IN {
+            peers.count_states(|| {
+                let of = like.iter().flat_map(|set| &members[id.0][set]);
+                of.map(|i| seen[i].meta)
+            });
+        }
         for i in like.iter().flat_map(|set| &members[id.0][set]) {
             let s = &seen[i];
             for f in &s.facts {
@@ -304,8 +359,19 @@ fn compose(s: &Seen, peers: &Peers) -> Vec<String> {
         .filter(|name| !m.streams.iter().any(|x| x.name == **name))
         .map(|name| Fact::Missing(name.to_string()))
         .collect();
+    // The messages of a log are facts already.
+    let logs: BTreeSet<&str> = m.log_kinds.iter().map(|l| l.stream.as_str()).collect();
+    let streams = m.streams.iter().filter(|x| !logs.contains(x.name.as_str()));
+    let changed: HashMap<Fact, usize> = streams
+        .flat_map(|x| x.checks.states.iter().map(move |s| (&x.name, &s.field)))
+        .filter_map(|(name, field)| {
+            let n = peers.changing(name, field)?;
+            Some((Fact::Changed(name.clone(), field.clone()), n))
+        })
+        .collect();
     let count = |f: &Fact| match f {
         Fact::Missing(name) => n - peers.streams[name.as_str()],
+        Fact::Changed(..) => changed[f],
         f => peers.facts[f],
     };
     let is_error = |f: &Fact| match f {
@@ -319,6 +385,7 @@ fn compose(s: &Seen, peers: &Peers) -> Vec<String> {
         .facts
         .iter()
         .chain(&missing)
+        .chain(changed.keys())
         .map(|f| (count(f), f))
         // The events have a note of their own: only the rare ones are repeated here.
         .filter(|(c, f)| !matches!(f, Fact::Event(..)) || peers.is_rare(*c))
@@ -408,7 +475,6 @@ fn compose(s: &Seen, peers: &Peers) -> Vec<String> {
     let counts = counts.iter().filter(|(n, _)| *n > 0);
     let usual: Vec<String> = counts.map(|(n, what)| format!("{n} {what}")).collect();
     if !usual.is_empty() {
-        let logs: BTreeSet<&str> = m.log_kinds.iter().map(|l| l.stream.as_str()).collect();
         let places: Vec<&str> = std::iter::once("streams.notes").chain(logs).collect();
         out.push(format!(
             "as in most: {} (see {})",
@@ -462,6 +528,7 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
     let mut out: Vec<Item> = Vec::new();
     let mut together: BTreeMap<(u8, &str), Vec<(usize, String)>> = BTreeMap::new();
     let mut silences: Vec<(usize, &str, &Silence)> = Vec::new();
+    let mut changes: Vec<(usize, String, &State)> = Vec::new();
     for (n, f) in facts {
         let mut add = |rank, what, name: String| {
             together.entry((rank, what)).or_default().push((*n, name));
@@ -514,6 +581,11 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
             Fact::Missing(s) => add(7, "stream missing", s.clone()),
             Fact::Flat(s) => add(8, "constant or empty", s.clone()),
             Fact::Event(_, name) => add(9, "event", name.clone()),
+            Fact::Changed(name, field) => {
+                let of = stream(name).map(|s| &s.checks.states);
+                let s = of.and_then(|of| of.iter().find(|s| s.field == *field));
+                changes.extend(s.map(|s| (*n, format!("{name} {field}"), s)));
+            }
             Fact::Log(stream, template) => {
                 let is = |l: &&LogKind| l.stream == *stream && l.template == *template;
                 if let Some(l) = m.log_kinds.iter().find(is) {
@@ -568,6 +640,29 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
                 duration(s.ns),
                 time(s.at_ns)
             ),
+        });
+    }
+    changes.sort_by(|a, b| (a.0, a.2.at_ns, &a.1).cmp(&(b.0, b.2.at_ns, &b.1)));
+    while !changes.is_empty() {
+        let (count, at) = (changes[0].0, changes[0].2.at_ns);
+        let (same, rest): (Vec<_>, Vec<_>) = changes
+            .into_iter()
+            .partition(|(_, _, s)| (s.at_ns - at).abs() <= TOGETHER);
+        changes = rest;
+        let of: Vec<String> = same
+            .iter()
+            .map(|(n, name, s)| {
+                let times = match s.n {
+                    1 => String::new(),
+                    n => format!(" ×{n}"),
+                };
+                format!("{name} {} to {}{times}{}", s.from, s.to, with(*n))
+            })
+            .collect();
+        out.push(Item {
+            count,
+            rank: (2, 1, Reverse(0)),
+            text: format!("changed: {} at {}", names(&of), time(at)),
         });
     }
     out.extend(together.into_iter().map(|((rank, what), of)| Item {
@@ -744,6 +839,43 @@ mod tests {
     }
 
     /// Two robots in one folder are not compared, unless they record mostly the same.
+    #[test]
+    fn a_state_constant_elsewhere() {
+        let row = |i: usize, changes: bool| {
+            let state = |field: &str, at: i64| State {
+                field: field.into(),
+                at_ns: at * SEC,
+                from: "1".into(),
+                to: "0".into(),
+                n: 1,
+            };
+            // `armed` changes in every recording, `ok` and `bus.up` in few.
+            let mut states = vec![state("armed", 5)];
+            if changes {
+                states.extend([state("ok", 40), state("bus.up", 41)]);
+            }
+            let checks = Checks {
+                varies: states.iter().map(|s| states::id(&s.field)).collect(),
+                states,
+                ..Checks::default()
+            };
+            let mut s = stream("baro", checks);
+            s.columns = ["armed", "ok", "bus"].map(String::from).into();
+            row(i, vec![s], vec![])
+        };
+        let rows: Vec<Row> = (0..12).map(|i| row(i, i < 2)).collect();
+        let notes = text(&rows);
+        assert_eq!(
+            notes[0],
+            "among 12 mcap recordings of root bags with mostly the same streams: \
+             changed: baro ok 1 to 0 (in 2), baro bus.up 1 to 0 (in 2) at 40 s"
+        );
+        assert!(!notes[5].contains("changed"), "{}", notes[5]);
+        // Too few recordings to say that it is constant.
+        let rows: Vec<Row> = (0..11).map(|i| row(i, i < 2)).collect();
+        assert!(!text(&rows)[0].contains("changed"));
+    }
+
     #[test]
     fn peers_record_the_same_streams() {
         let leg = ["/imu", "/feet", "/joints", "/gait"];

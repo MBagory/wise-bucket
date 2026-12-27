@@ -14,6 +14,7 @@ pub mod metrics;
 pub mod peers;
 pub mod rerun;
 pub mod sql;
+mod states;
 pub mod store;
 pub mod tables;
 

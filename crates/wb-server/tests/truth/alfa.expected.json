@@ -1,8 +1,8 @@
 {
   "events": {
     "problems": 22,
-    "found": 12,
-    "by_luck": 0.5
+    "found": 15,
+    "by_luck": 0.6
   },
   "ordinary": {
     "recordings": 4,
@@ -48,7 +48,7 @@
     },
     "carbonZ_2018-09-11-14-52-54.bag": {
       "both ailerons fail at 416.08 s": "missed",
-      "left aileron fails at 274.58 s": "missed",
+      "left aileron fails at 274.58 s": "summary",
       "right aileron fails at 346.09 s": "missed"
     },
     "carbonZ_2018-09-11-15-05-11.bag": {
@@ -59,7 +59,7 @@
     },
     "carbonZ_2018-09-11-17-55-30.bag": {
       "left aileron fails at 647.1 s": "missed",
-      "right aileron fails at 538.11 s": "missed"
+      "right aileron fails at 538.11 s": "summary"
     },
     "carbonZ_2018-10-05-15-55-10.bag": {
       "engine fails at 288.1 s": "summary"
@@ -68,7 +68,7 @@
       "engine fails at 283.45 s": "missed"
     },
     "carbonZ_2018-10-18-11-03-57.bag": {
-      "engine fails at 333.43 s": "missed"
+      "engine fails at 333.43 s": "summary"
     },
     "carbonZ_2018-10-18-11-04-00.bag": {
       "engine fails at 326.4 s": "summary"

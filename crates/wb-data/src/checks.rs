@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::columns::{T, T_SENSOR};
 use crate::sink::StreamMeta;
+use crate::states::{State, States};
 
 const SEC: i64 = 1_000_000_000;
 /// A silence is an interval longer than this many usual intervals…
@@ -74,6 +75,12 @@ pub struct Checks {
     /// Every float column is constant or without values.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub flat: bool,
+    /// The fields that hold a state and changed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub states: Vec<State>,
+    /// The [`crate::states::id`] of every field that is not constant.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub varies: Vec<u32>,
 }
 
 /// The intervals of one stream, kept until all streams of the recording are written.
@@ -116,6 +123,7 @@ pub struct Scan {
     timing: Timing,
     offset: Option<(i64, i64)>,
     floats: Vec<Floats>,
+    states: States,
 }
 
 impl Scan {
@@ -129,10 +137,12 @@ impl Scan {
             },
             offset: None,
             floats: Vec::new(),
+            states: States::default(),
         }
     }
 
     pub fn observe(&mut self, batch: &RecordBatch) {
+        self.states.observe(batch);
         let int = |name: &str| {
             batch
                 .column_by_name(name)
@@ -216,7 +226,12 @@ impl Scan {
 
     /// The checks and notes that need this stream alone, and its intervals for [`judge`].
     pub fn finish(self, rows: u64) -> (Checks, Vec<String>, Timing) {
-        let mut checks = Checks::default();
+        let (states, varies) = self.states.finish();
+        let mut checks = Checks {
+            states,
+            varies,
+            ..Checks::default()
+        };
         let mut notes = Vec::new();
         if let Some((a, b)) = self.offset
             && b - a > MAX_OFFSET_RANGE
