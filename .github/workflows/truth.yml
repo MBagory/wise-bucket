@@ -52,13 +52,13 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      # The commit checked out merges the pull request into its target: the first parent is the target.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - name: Compare with the target branch
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          git fetch -q --depth 1 origin "$BASE"
-          python3 crates/wb-server/tests/truth/compare.py "$BASE" > table.md
+          python3 crates/wb-server/tests/truth/compare.py HEAD^1 > table.md
           cat table.md >> "$GITHUB_STEP_SUMMARY"
       # A pull request from a fork has a read-only token: the summary of the run has the table.
       - name: Comment on the pull request

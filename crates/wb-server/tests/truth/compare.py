@@ -19,20 +19,29 @@ FOLDER = Path(__file__).resolve().parent
 LEVELS = ["summary", "stream", "missed"]
 
 
+def git(*args):
+    done = subprocess.run(["git", *args], cwd=FOLDER, capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else None
+
+
 def change(before, after):
     return str(after) if before == after else f"{before} → {after}"
 
 
 def main(ref):
     rows, lost, other = [], [], []
+    before = git("ls-tree", "--name-only", ref, "./")
+    if before is None:
+        sys.exit(f"{ref}: not a commit git knows")
+    for file in before.split():
+        if file.endswith(".expected.json") and not (FOLDER / file).exists():
+            lost.append(f"- **worse** no longer tested: the dataset {file.removesuffix('.expected.json')}")
     for file in sorted(FOLDER.glob("*.expected.json")):
         name = file.name.removesuffix(".expected.json")
-        shown = subprocess.run(
-            ["git", "show", f"{ref}:./{file.name}"], cwd=FOLDER, capture_output=True, text=True
-        )
+        shown = git("show", f"{ref}:./{file.name}")
         new = json.loads(file.read_text())
-        old = new if shown.returncode else json.loads(shown.stdout)
-        note = " (new dataset)" if shown.returncode else ""
+        old = json.loads(shown) if shown else new
+        note = "" if shown else " (new dataset)"
         a, b = old["events"], new["events"]
         cells = [change(a[k], b[k]) for k in ("problems", "found", "by_luck")]
         rows.append(f"| {name}{note} | {' | '.join(cells)} |")
@@ -41,7 +50,7 @@ def main(ref):
             f"| {name}, ordinary recordings: {change(a['recordings'], b['recordings'])} "
             f"| | {change(a['pointers'], b['pointers'])} pointers | |"
         )
-        if shown.returncode:
+        if not shown:
             other.append(f"- new dataset: {name}")
         for path in sorted({*old["recordings"], *new["recordings"]}):
             before, now = old["recordings"].get(path, {}), new["recordings"].get(path, {})
