@@ -7,6 +7,7 @@
     python3 crates/wb-server/tests/truth/compare.py <branch or commit before the change>
 
 Compares the expected files of this folder, committed or not, with those of the other version.
+CI posts the result on a pull request that changes them, so it prints nothing when none changed.
 """
 
 import json
@@ -23,38 +24,49 @@ def change(before, after):
 
 
 def main(ref):
-    rows, lines = [], []
+    rows, lost, other = [], [], []
     for file in sorted(FOLDER.glob("*.expected.json")):
         name = file.name.removesuffix(".expected.json")
         shown = subprocess.run(
             ["git", "show", f"{ref}:./{file.name}"], cwd=FOLDER, capture_output=True, text=True
         )
-        if shown.returncode:
-            print(f"{name}: not in {ref}", file=sys.stderr)
-            continue
-        old, new = json.loads(shown.stdout), json.loads(file.read_text())
-        noise = change(old["ordinary"]["pointers"], new["ordinary"]["pointers"])
+        new = json.loads(file.read_text())
+        old = new if shown.returncode else json.loads(shown.stdout)
+        note = " (new dataset)" if shown.returncode else ""
         for part in ["events", "labels"]:
             a, b = old.get(part), new.get(part)
             if a and b:
-                rows.append(
-                    f"| {name}, {part} | {change(a['problems'], b['problems'])} "
-                    f"| {change(a['found'], b['found'])} | {change(a['by_luck'], b['by_luck'])} "
-                    f"| {noise if part == 'events' else ''} |"
-                )
-        for path, now in new["recordings"].items():
-            before = old["recordings"].get(path, {})
-            for what, level in now.items():
-                was = before.get(what)
-                if what == "pointers" or was is None or was == level:
+                cells = [change(a[k], b[k]) for k in ("problems", "found", "by_luck")]
+                rows.append(f"| {name}, {part}{note} | {' | '.join(cells)} |")
+        a, b = old["ordinary"], new["ordinary"]
+        rows.append(
+            f"| {name}, ordinary recordings: {change(a['recordings'], b['recordings'])} "
+            f"| | {change(a['pointers'], b['pointers'])} pointers | |"
+        )
+        if shown.returncode:
+            other.append(f"- new dataset: {name}")
+        for path in sorted({*old["recordings"], *new["recordings"]}):
+            before, now = old["recordings"].get(path, {}), new["recordings"].get(path, {})
+            for what in sorted({*before, *now} - {"pointers"}):
+                was, level = before.get(what), now.get(what)
+                line = f"{name}, `{path}`: {what}: {was or 'not tested'} → {level or 'not tested'}"
+                if was == level:
                     continue
-                better = LEVELS.index(level) < LEVELS.index(was)
-                lines.append(f"- {'better' if better else 'WORSE'}: {name}, {path}: {what}: {was} → {level}")
-    print("| Dataset | Known problems | Found | Expected by luck | Pointers on ordinary recordings |")
-    print("| --- | --- | --- | --- | --- |")
+                if level is None or was and LEVELS.index(level) > LEVELS.index(was):
+                    lost.append(f"- **worse** {line}")
+                else:
+                    other.append(f"- {'better' if was else 'new'} {line}")
+    if not lost and not other and not any("→" in r for r in rows):
+        return
+    print(f"**{len(lost)} known problem(s) lost or less visible.**\n")
+    print("| Dataset | Known problems | Found | Expected by luck |")
+    print("| --- | --- | --- | --- |")
     print("\n".join(rows))
-    if lines:
-        print("\n" + "\n".join(sorted(lines)))
+    if lost:
+        print("\n" + "\n".join(lost))
+    if other:
+        print(f"\n<details><summary>{len(other)} other change(s)</summary>\n")
+        print("\n".join(other) + "\n\n</details>")
 
 
 if __name__ == "__main__":

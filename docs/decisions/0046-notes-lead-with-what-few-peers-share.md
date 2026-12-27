@@ -10,12 +10,13 @@ A first version named what few recordings share, with rules set on these flights
 
 ## Decision
 
-- **Facts, not a summary.** Extraction keeps, per recording: silent streams, those on and off, ending early, going backwards or constant, each kind of warning or error with the time of the first (its text without the numbers; error codes keep theirs), and events.
+- **Facts, not a summary.** Extraction keeps, per recording: silent streams, those on and off, going backwards or constant, each kind of warning or error with the time of the first (its text without the numbers; error codes keep theirs), and events.
 - **Only a continuous stream can fall silent.** It keeps to its median interval by number (80% of its intervals within ±50%) and by time (two thirds of its time, the longest interval left out, since a silence is no evidence that silences are usual). Arrivals at random reach 35% by number and half by time. A stream regular only while it records is `on and off`.
 - **A silence needs a witness:** at least half of the other continuous streams recorded through it. When nothing was recorded, the recorder paused or the clock jumped: that time is taken out before a stream is judged.
+- **A stream that ends while most others go on is silent until the end:** same rule, same rank, and a time like the others.
 - **`silent`, not `stopped`:** the file shows that samples are missing, not why.
 - **Peers** are the recordings of the same format and `hardware` (`note`), else `sys_uuid`. When no machine is named: the same `ver_hw`, else the same root, and at least half of all their streams in common. The closest group with 50 recordings, else the widest.
-- **Least shared first,** each fact with the number of peers that have it, from 2 recordings on. `rare` is at most 2% of the peers, so nothing is among fewer than 50. Facts shared by more than half are only counted.
+- **Least shared first,** each fact with the number of peers that have it, from 2 recordings on. `rare` is at most 2% of the peers, so nothing is among fewer than 50. What is not rare goes by share, up to 20% then the rest, and by kind before the count: in a group of 50, "in 3" and "in 6" differ by chance. Facts shared by more than half are only counted.
 - **Alone,** a stream silent once comes before one silent many times.
 - **What the recording itself calls an error is always quoted,** whoever shares it: a failure that repeats must not vanish.
 - **A state that changes here and is constant elsewhere is a fact.** Machines publish their own health, failsafe and failure flags. A state is a field that takes 2 to 5 values in the recording; its change counts when the field keeps one value in at least 80% of the peers that have it, and in at least 10: after 10 recordings without a change, it may still change in 30% of all. No name is known to the rule.
@@ -38,16 +39,17 @@ A first version named what few recordings share, with rules set on these flights
 
 Known problems the notes point to, on the [tests on labelled recordings](../truth.md), and the streams and times they name on ordinary recordings:
 
-| Dataset | Known problems | Notes of 0.4.1 | First version | General rules | With the states | Ordinary recordings, in the same order |
-| --- | --- | --- | --- | --- | --- | --- |
-| ALFA (ROS 1) | 22 | 10 | 1 | 12 | 15 | 14, 8, 10, 10 |
-| BASiC (ArduPilot) | 24 | 20 | 18 | 20 | 24 | 12, 0, 0, 0 |
-| CoreSense (ROS 2) | 9 | 9 | 9 | 9 | 9 | 20, 88, 23, 23 |
-| UAV-SEAD (PX4), events | 15 | 5 | 10 | 13 | 13 | 73, 43, 76, 99 |
+| Dataset | Known problems | Notes of 0.4.1 (by luck) | These rules (by luck) | Ordinary recordings |
+| --- | --- | --- | --- | --- |
+| ALFA (ROS 1) | 22 | 11 (0.6) | 13 (1.0) | 16 → 13 |
+| BASiC (ArduPilot) | 24 | 20 (1.2) | 24 (2.7) | 16 → 0 |
+| CoreSense (ROS 2) | 9 | 9 (3.2) | 9 (5.2) | 25 → 23 |
+| UAV-SEAD (PX4), events | 31 | 14 (2.5) | 26 (6.5) | 73 → 97 |
 
-- No known problem is lost. Those sets were seen while the rules were written: only a set nobody opened can tell whether they hold elsewhere.
-- More times in a note also hit more problems by luck: 2 of the 15 for UAV-SEAD events (0.6 before).
-- On the 1,252 flights of UAV-SEAD, 27% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 617 characters at the median without the events and metrics, 344 before.
+- Four lost position inputs of UAV-SEAD are named in the notes of their stream only, not of the recording any more: 15 of the 52 test flights lose one, so it is not rare among them.
+- Those sets were seen while the rules were written: only a set nobody opened can tell whether they hold elsewhere.
+- More times in a note also hit more problems by luck.
+- On the 1,252 flights of UAV-SEAD, 27% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 626 characters at the median without the events and metrics, 344 before.
 - On the ROS 2 swarm, no stream sent only during tasks is called silent any more.
 - No agent has been run with these notes yet: that they are read better is still to be measured.
 - A note changes as recordings arrive.

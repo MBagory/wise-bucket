@@ -47,6 +47,29 @@ FAILSAFES = [
     "2023-08/2022-09-08/01_07_35",
     "2018-09-05/14_21_31",
 ]
+# A position input stops for good while the motors are armed: all the flights under 5.5 MB
+# (625 of 1,396) where it happens, without a copy of the last one under another name.
+STOPS = [
+    "2018-05-24/19_55_16",
+    "2018-06-02/15_27_56",
+    "2018-07-09/18_56_32",
+    "2018-09-05/14_21_31",
+    "2018-09-07/13_10_36",
+    "2019-01-08/09_05_30",
+    "2019-01-28/16_06_14",
+    "2019-01-31/16_55_09",
+    "2019-02-08/08_49_45",
+    "2019-02-12/08_26_49",
+    "2019-02-14/08_09_04",
+    "2019-03-04/08_02_19",
+    "2023-08/2022-06-15/08_23_52",
+]
+POSITION_INPUTS = {
+    "vehicle_vision_position": "vision position",
+    "vehicle_visual_odometry": "visual odometry",
+    "vehicle_mocap_odometry": "motion capture",
+    "vehicle_gps_position": "GPS",
+}
 # Drawn at random from the anomalous flights: 3 per class, one per day of flights, under 5.5 MB.
 LABELLED = [
     "2018-09-06/13_26_57",
@@ -62,7 +85,7 @@ LABELLED = [
     "2019-01-25/16_41_38",
     "2019-01-15/08_46_05",
 ]
-# Drawn the same way from the flights labelled Normal, without failsafe or crash.
+# Drawn the same way from the flights labelled Normal, without failsafe, crash or input that stops.
 ORDINARY = [
     "2018-07-__/sess013/log001",
     "2019-02-13/07_41_19",
@@ -77,7 +100,6 @@ ORDINARY = [
     "2019-01-18/08_37_09",
     "2019-04-12/10_12_17",
     "2018-09-07/14_43_50",
-    "2019-01-31/16_55_09",
 ]
 
 
@@ -108,6 +130,20 @@ def first_messages(log, start, end):
     return [m for m, t in first.items() if start - 1 <= t <= min(end, start + 10) + 1]
 
 
+def stops(data):
+    """(input, its last time, the end of the log): at least 1 Hz until then, and 5 s missing."""
+    end = max(data[n]["timestamp"][-1] for n in ("sensor_combined", "vehicle_attitude") if n in data) / 1e6
+    for name in POSITION_INPUTS:
+        t = data[name]["timestamp"] / 1e6 if name in data else []
+        if len(t) < 30 or np.median(np.diff(t)) > 1 or t[-1] - t[0] < 10 or end - t[-1] < 5:
+            continue
+        # ARMING_STATE_ARMED is 2.
+        status = data["vehicle_status"]
+        i = np.searchsorted(status["timestamp"] / 1e6, t[-1], side="right") - 1
+        if status["arming_state"][max(i, 0)] == 2:
+            yield name, t[-1], end
+
+
 def problems(flight, log, labels):
     data = {d.name: d.data for d in log.data_list if d.multi_id == 0}
     out = []
@@ -128,6 +164,14 @@ def problems(flight, log, labels):
         s = data["vehicle_status"]
         t = s["timestamp"][np.flatnonzero(s["failsafe"])[0]] / 1e6
         out.append(problem(log, "failsafe", "pyulog", t, t))
+    stopped = list(stops(data))
+    assert bool(stopped) >= (flight in STOPS), flight
+    for name, last, end in stopped:
+        p = problem(log, f"{POSITION_INPUTS[name]} stops", "pyulog", last, end, name)
+        if name == "vehicle_vision_position":
+            # The other half of the same input.
+            p["also"] = ["vehicle_vision_attitude"]
+        out.append(p)
     # Label ranges are in microseconds since boot, as the log's own times.
     for name, ranges in labels:
         for start, end in ranges:
@@ -137,7 +181,7 @@ def problems(flight, log, labels):
 
 def main(cache):
     mapping = json.loads(fetch("mapping.json", cache).read_text())
-    flights = sorted({*FREEZES, *IMPACTS, *FAILSAFES, *LABELLED, *ORDINARY})
+    flights = sorted({*FREEZES, *IMPACTS, *FAILSAFES, *STOPS, *LABELLED, *ORDINARY})
     with ThreadPoolExecutor(8) as pool:
         files = list(pool.map(lambda f: fetch(f"ulg_files/{f}.ulg", cache), flights))
     recordings = []

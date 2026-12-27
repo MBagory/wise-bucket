@@ -73,6 +73,9 @@ struct Problem {
     end: f64,
     /// The stream where it shows, when the truth says so: the note must name it too.
     stream: Option<String>,
+    /// Streams of the same input: naming one is as good.
+    #[serde(default)]
+    also: Vec<String>,
     /// Warnings and errors the log holds for the first time in the problem's first seconds:
     /// a note quoting one points to it.
     #[serde(default)]
@@ -131,29 +134,47 @@ struct Notes {
     summary: String,
     /// Each stream and its notes.
     streams: Vec<(String, String)>,
-    /// Where the clock of the problems starts, in seconds since midnight UTC.
-    origin: Option<f64>,
-    /// First second of the recording in that clock, and its duration.
-    first: f64,
-    duration: f64,
+    clock: Clock,
 }
 
-/// Times quoted by a note after "at" or "after", in the clock of the problems: `162.7 s`, or a
-/// UTC date and time when that clock's origin is known. A duration is not a time.
-fn times(note: &str, origin: Option<f64>) -> Vec<f64> {
-    let clean = |w: &str| w.trim_end_matches([';', ',', '.', ')']).to_string();
+/// The clock of the problems.
+#[derive(Clone, Copy)]
+struct Clock {
+    /// Where it starts, in seconds since midnight UTC.
+    origin: Option<f64>,
+    /// First and last second of the recording.
+    first: f64,
+    last: f64,
+}
+
+/// Times quoted by a note, in the clock of the problems: `at 162.7 s`, `after` a UTC date and
+/// time when that clock's origin is known, or `(19.1 s before)` and `by 19.1 s` for a stream that
+/// ends before the recording. Another duration is not a time.
+fn times(note: &str, clock: Clock) -> Vec<f64> {
+    let clean = |w: &str| w.trim_matches([';', ',', '.', '(', ')']).to_string();
     let words: Vec<String> = note.split_whitespace().map(clean).collect();
     words
         .windows(3)
-        .filter(|w| matches!(w[0].as_str(), "at" | "after"))
-        .filter_map(|w| match (w[2].as_str(), origin) {
-            ("s", _) => w[1].parse().ok(),
-            (time, Some(origin)) if w[1].len() == 10 => {
-                Some((day_seconds(time)? - origin).rem_euclid(86_400.0))
+        .filter_map(|w| match [&*w[0], &*w[1], &*w[2]] {
+            ["at" | "after", n, "s"] => n.parse().ok(),
+            ["at" | "after", date, time] if date.len() == 10 => {
+                Some((day_seconds(time)? - clock.origin?).rem_euclid(86_400.0))
             }
+            [n, unit, "before"] | ["by", n, unit] => Some(clock.last - seconds(n, unit)?),
             _ => None,
         })
         .collect()
+}
+
+fn seconds(n: &str, unit: &str) -> Option<f64> {
+    let scale = match unit {
+        "ms" => 0.001,
+        "s" => 1.0,
+        "min" => 60.0,
+        "h" => 3600.0,
+        _ => return None,
+    };
+    Some(n.parse::<f64>().ok()? * scale)
 }
 
 /// Seconds since midnight of `01:48:34.999`.
@@ -175,9 +196,9 @@ fn names(note: &str, stream: &str) -> bool {
 }
 
 /// Whether a time in the note falls in the first seconds of a problem that starts at `start`.
-fn gives_time(note: &str, p: &Problem, start: f64, origin: Option<f64>) -> bool {
+fn gives_time(note: &str, p: &Problem, start: f64, clock: Clock) -> bool {
     let until = start + (p.end - p.start).min(FIRST_S) + MARGIN_S;
-    times(note, origin)
+    times(note, clock)
         .iter()
         .any(|t| (start - MARGIN_S..=until).contains(t))
 }
@@ -190,8 +211,9 @@ fn quotes(note: &str, p: &Problem) -> bool {
 
 /// Where a note passes `points`, among those that name the problem's stream when it is known.
 fn found(n: &Notes, p: &Problem, points: impl Fn(&str) -> bool) -> Found {
-    let is = |s: &str| p.stream.as_ref().is_none_or(|want| want == s);
-    let named = p.stream.as_ref().is_none_or(|s| names(&n.summary, s));
+    let wanted: Vec<_> = p.stream.iter().chain(&p.also).collect();
+    let is = |s: &str| wanted.is_empty() || wanted.iter().any(|want| *want == s);
+    let named = wanted.is_empty() || wanted.iter().any(|s| names(&n.summary, s));
     if named && points(&n.summary) {
         Found::Summary
     } else if n.streams.iter().any(|(s, note)| is(s) && points(note)) {
@@ -205,11 +227,10 @@ fn outcome(rec: &Recording, n: &Notes) -> Outcome {
     if rec.problems.is_empty() {
         let named = n.streams.iter().filter(|(s, _)| names(&n.summary, s));
         return Outcome::Ordinary {
-            pointers: named.count() + times(&n.summary, n.origin).len(),
+            pointers: named.count() + times(&n.summary, n.clock).len(),
         };
     }
-    let points =
-        |p: &Problem, note: &str| quotes(note, p) || gives_time(note, p, p.start, n.origin);
+    let points = |p: &Problem, note: &str| quotes(note, p) || gives_time(note, p, p.start, n.clock);
     Outcome::Problems(
         rec.problems
             .iter()
@@ -225,8 +246,9 @@ fn outcome(rec: &Recording, n: &Notes) -> Outcome {
 /// times alone.
 fn luck(n: &Notes, p: &Problem) -> f64 {
     let hits = (0..MOMENTS).filter(|i| {
-        let start = n.first + n.duration * (f64::from(*i) + 0.5) / f64::from(MOMENTS);
-        found(n, p, |note| gives_time(note, p, start, n.origin)) != Found::Missed
+        let start = n.clock.first
+            + (n.clock.last - n.clock.first) * (f64::from(*i) + 0.5) / f64::from(MOMENTS);
+        found(n, p, |note| gives_time(note, p, start, n.clock)) != Found::Missed
     });
     hits.count() as f64 / f64::from(MOMENTS)
 }
@@ -432,9 +454,11 @@ async fn check(name: &str) {
         let n = Notes {
             summary,
             streams,
-            origin,
-            first,
-            duration,
+            clock: Clock {
+                origin,
+                first,
+                last: first + duration,
+            },
         };
         notes.push((r, n));
     }
@@ -500,6 +524,7 @@ fn a_note_points_by_time_and_stream() {
         start: 162.7,
         end: 176.9,
         stream: Some("vehicle_attitude".into()),
+        also: vec!["estimator_attitude".into()],
         messages: vec!["Attitude lost".into()],
     };
     let rec = Recording {
@@ -511,12 +536,15 @@ fn a_note_points_by_time_and_stream() {
     let gap = "1 gap(s), largest 14.2 s in vehicle_attitude at 162.682 s; 3 event(s)";
     let other = "1 gap(s), largest 14.2 s in vehicle_attitude_setpoint at 162.682 s";
     let detail = |note: &str| vec![("vehicle_attitude".to_string(), note.to_string())];
+    let clock = Clock {
+        origin: None,
+        first: 100.0,
+        last: 200.0,
+    };
     let notes = |summary: &str, streams: &[(String, String)]| Notes {
         summary: summary.into(),
         streams: streams.to_vec(),
-        origin: None,
-        first: 100.0,
-        duration: 100.0,
+        clock,
     };
     let level =
         |summary: &str, streams: &[(String, String)]| match outcome(&rec, &notes(summary, streams))
@@ -526,6 +554,8 @@ fn a_note_points_by_time_and_stream() {
         };
     assert_eq!(level(gap, &[]), Found::Summary);
     assert_eq!(level(other, &[]), Found::Missed);
+    let twin = gap.replace("vehicle_attitude", "estimator_attitude");
+    assert_eq!(level(&twin, &[]), Found::Summary);
     assert_eq!(
         level(other, &detail("largest 14.2 s at 162.682 s")),
         Found::Stream
@@ -542,9 +572,15 @@ fn a_note_points_by_time_and_stream() {
     // Within 12 s of the only time given, in a recording of 100 s.
     assert_eq!(luck(&notes(gap, &[]), &rec.problems[0]), 0.12);
     assert_eq!(luck(&notes(other, &[]), &rec.problems[0]), 0.0);
-    assert_eq!(times("after 3.5 s, at 20 ms, at 7 s;", None), [3.5, 7.0]);
+    assert_eq!(times("after 3.5 s, at 20 ms, at 7 s;", clock), [3.5, 7.0]);
+    let early = "earliest b (0.5 min before); ended early: c by 19.5 s, 7 s in total";
+    assert_eq!(times(early, clock), [170.0, 180.5]);
+    let utc_clock = Clock {
+        origin: day_seconds("23:59:59"),
+        ..clock
+    };
     let utc = "in PSCE at 2022-07-27 00:00:09.5; 3 more";
-    assert_eq!(times(utc, day_seconds("23:59:59")), [10.5]);
+    assert_eq!(times(utc, utc_clock), [10.5]);
 }
 
 #[test]

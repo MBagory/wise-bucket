@@ -1,5 +1,5 @@
 //! Checks run while a stream is written, to point the agent at what to look at first:
-//! silences in continuous streams, streams that end early, `t` going backwards,
+//! silences in continuous streams, or that last until the end, `t` going backwards,
 //! `t_sensor` drifting from `t`, and float columns that are constant or empty.
 //! Thresholds are heuristics ([ADR 0032](../../../docs/decisions/0032-extraction-checks-in-notes.md)).
 
@@ -27,9 +27,6 @@ const CONTINUOUS_SHARE: f64 = 2.0 / 3.0;
 const REGULAR_SHARE: f64 = 0.8;
 /// Fewest intervals to judge a stream's rhythm.
 const MIN_INTERVALS: usize = 5;
-/// A continuous stream ends early when it ends more than this share of the recording
-/// (and more than a silence) before the others do.
-const EARLY_SHARE: f64 = 0.05;
 /// Silences of a stream compared with the other streams, at most: the longest.
 const COMPARED: usize = 20;
 /// `t - t_sensor` varying by more than this is a drift or a jump.
@@ -68,9 +65,9 @@ pub struct Checks {
     /// Longest silence most other streams share: (start, duration).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shared: Option<(i64, i64)>,
-    /// How long before the other continuous streams it ends, when that is early.
+    /// A silence that lasts until most other continuous streams have ended.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub early_ns: Option<i64>,
+    pub ended: Option<Silence>,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub backwards: u64,
     /// Every float column is constant or without values.
@@ -445,9 +442,11 @@ pub fn judge(streams: &mut [StreamMeta]) -> Vec<(i64, i64)> {
         }
     }
 
-    let first = continuous.iter().map(|c| c.start).min().unwrap_or_default();
-    let last = continuous.iter().map(|c| c.end).max().unwrap_or_default();
-    let early_min = (net(&holes, first, last) as f64 * EARLY_SHARE) as i64;
+    // Most streams have ended by then: one that lingers doesn't make the others early.
+    let mut ends: Vec<i64> = continuous.iter().map(|c| c.end).collect();
+    ends.sort_unstable();
+    let end = ends.get(ends.len() / 2).copied().unwrap_or_default();
+    let last = ends.last().copied().unwrap_or_default();
     for c in &continuous {
         let checks = &mut streams[c.index].checks;
         for (a, b, d) in c.silences.iter().take(COMPARED) {
@@ -472,9 +471,30 @@ pub fn judge(streams: &mut [StreamMeta]) -> Vec<(i64, i64)> {
                 checks.shared.get_or_insert((*a, *d));
             }
         }
-        let before = net(&holes, c.end, last);
-        if before > early_min && before > MIN_GAP.max(GAP_FACTOR * c.usual) {
-            checks.early_ns = Some(before);
+        let long = |d: &i64| *d > MIN_GAP.max(GAP_FACTOR * c.usual);
+        if let Some(d) = Some(net(&holes, c.end, end)).filter(long) {
+            let others = continuous
+                .iter()
+                .filter(|o| o.index != c.index && o.start <= c.end);
+            let (others, kept) = others.fold((0, 0), |(all, kept), o| {
+                let mut longest = o.silences.iter().take(COMPARED);
+                let hit = 2 * (o.end - c.end) < end - c.end
+                    || longest.any(|(x, y, _)| 2 * (end.min(*y) - c.end.max(*x)) > end - c.end);
+                (all + 1, kept + usize::from(!hit))
+            });
+            checks.ended = Some(Silence {
+                at_ns: c.end,
+                ns: d,
+                others,
+                kept,
+                times: 1,
+            });
+            let (at, d) = (time(c.end), duration(d));
+            streams[c.index]
+                .notes
+                .push(format!("silent after {at} until the end ({d})"));
+        } else if let Some(d) = Some(net(&holes, c.end, last)).filter(long) {
+            checks.shared.get_or_insert((c.end, d));
         }
     }
     // A pause needs something that was recording, before and after.
@@ -624,9 +644,34 @@ mod tests {
         assert_eq!(holes, [(19 * SEC, 101 * SEC)]);
         for s in [a, b] {
             assert_eq!(s.checks.period_ns, Some(SEC));
-            assert_eq!((s.checks.silence, s.checks.early_ns), (None, None));
+            assert_eq!((s.checks.silence, s.checks.ended), (None, None));
             assert_eq!(s.notes, [""; 0]);
         }
+    }
+
+    /// One stream that lingers doesn't make the others end early.
+    #[test]
+    fn a_silence_until_the_end() {
+        let ([dies, a, b, lingers], _) = judged([
+            (0..90).collect(),
+            (0..100).collect(),
+            (0..100).collect(),
+            (0..130).collect(),
+        ]);
+        let ended = Silence {
+            at_ns: 89 * SEC,
+            ns: 10 * SEC,
+            others: 3,
+            kept: 3,
+            times: 1,
+        };
+        assert_eq!(dies.checks.ended, Some(ended));
+        assert_eq!(dies.notes, ["silent after 89 s until the end (10 s)"]);
+        for s in [&a, &b] {
+            assert_eq!(s.checks.ended, None);
+            assert_eq!(s.checks.shared, Some((99 * SEC, 30 * SEC)));
+        }
+        assert_eq!(lingers.checks.shared, None);
     }
 
     /// A topic sent during tasks is not silent between them; one that dies once is.
@@ -652,7 +697,7 @@ mod tests {
         let t = (0..20).chain([9000]).chain(21..60).collect();
         let ([bad, good], holes) = judged([t, (0..60).collect()]);
         assert_eq!((bad.checks.silence, bad.checks.backwards), (None, 1));
-        assert_eq!(good.checks.early_ns, None);
+        assert_eq!(good.checks.ended, None);
         assert_eq!(holes, []);
     }
 
