@@ -25,7 +25,7 @@ use wb_core::fsutil;
 /// A long problem is only reached by its beginning: a time anywhere in it would be luck.
 const FIRST_S: f64 = 10.0;
 const MARGIN_S: f64 = 1.0;
-/// Longest wait for a dataset: about 2 minutes in a debug build on 4 cores.
+/// Longest wait for a dataset: about 5 minutes in a debug build on 4 cores.
 const EXTRACTION: Duration = Duration::from_secs(20 * 60);
 /// Moments tried in a recording to measure luck.
 const MOMENTS: u32 = 200;
@@ -317,6 +317,8 @@ fn differences(
                         b => other.push(format!("better or new {path}: {what}: {b:?} -> {n:?}")),
                     }
                 }
+                let gone = before.keys().filter(|k| !now.contains_key(*k));
+                other.extend(gone.map(|k| format!("no longer tested: {path}: {k}")));
             }
             (Some(Outcome::Ordinary { pointers: b }), Outcome::Ordinary { pointers: n }) => {
                 if n > b {
@@ -630,4 +632,8 @@ fn a_lost_problem_and_a_noisier_recording_come_first() {
         "{d:?}"
     );
     assert!(differences(&of(Found::Missed, 2), &of(Found::Missed, 2)).is_empty());
+    let mut fewer = of(Found::Missed, 2);
+    fewer.insert("a".to_string(), Outcome::Problems(BTreeMap::new()));
+    let d = differences(&of(Found::Missed, 2), &fewer);
+    assert_eq!(d, ["no longer tested: a: gap"]);
 }
