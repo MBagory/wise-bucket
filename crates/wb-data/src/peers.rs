@@ -23,9 +23,10 @@ const RARE: f64 = 0.02;
 const SHOWN: usize = 5;
 /// …and in at most this many characters, whatever the length of the streams' names. The first
 /// one is always given.
-const LENGTH: usize = 500;
-/// Errors named after them, at most: those left out, then those most peers log too.
-const SHOWN_ERRORS: usize = 3;
+const LENGTH: usize = 400;
+/// Characters of the errors quoted after them, at most: those left out, then those most
+/// peers log too. The first one is always given.
+const ERRORS_LENGTH: usize = 200;
 /// Streams named in one fact, at most.
 const NAMES: usize = 3;
 /// Properties that name the machine: its recordings are peers whatever they record.
@@ -372,8 +373,15 @@ fn compose(s: &Seen, peers: &Peers) -> Vec<String> {
     let mut left = room.errors;
     left.extend(errors.into_iter().map(|e| e.text));
     if !left.is_empty() {
-        let more = left.len().saturating_sub(SHOWN_ERRORS);
-        left.truncate(SHOWN_ERRORS);
+        let mut length = 0;
+        let fits = |e: &&String| {
+            let first = length == 0;
+            length += e.chars().count();
+            first || length <= ERRORS_LENGTH
+        };
+        let shown = left.iter().take_while(fits).count();
+        let more = left.len() - shown;
+        left.truncate(shown);
         if more > 0 {
             left.push(format!("and {more} more"));
         }

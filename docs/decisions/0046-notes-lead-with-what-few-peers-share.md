@@ -6,31 +6,48 @@
 
 `recordings.notes` is what the agent reads first. Its summary quoted the first warning, the longest gap and the earliest stop of each recording, looked at alone. On 1,252 PX4 flights (UAV-SEAD), 982 notes quoted the same stream's gap and 1,132 the same kill switch message. Two flights in which the attitude estimate stopped for 14 and 24 s were detected, but their notes named only the longer gap that the other 980 notes also quote.
 
+A first version named what few recordings share, with rules set on these flights. A frozen test on five other sets then showed them too specific: on a swarm of ROS 2 drones, 51 of the 62 streams said to have stopped are only sent during tasks, and two robots in one folder were compared together. The rules below are general: each was written down with its reason before it was measured, and none names a format or a stream.
+
 ## Decision
 
-- **Facts, not a summary.** Extraction keeps, per recording: streams with a gap, ending early, going backwards or constant (from the existing checks), each kind of warning or error (its text without the numbers; error codes keep theirs), and events.
-- **A gap is read against the other streams.** When at least half of the periodic streams alive around it kept recording, the stream stopped; otherwise the recorder paused. Streams that stopped together are one fact.
-- **Peers** are the recordings of the same format and `hardware` (`note`), else `sys_uuid`, else `ver_hw`, else the same root: the closest group with 20 recordings or more.
-- **Least shared first,** each with the number of peers that have it: `rare` up to 2% of the peers (or this recording alone), at most 5; then `less rare` up to half, at most 3; the others are only counted.
-- **Under 20 peers,** every fact is listed without counts, stopped streams first, at most 5.
+- **Facts, not a summary.** Extraction keeps, per recording: silent streams, those on and off, ending early, going backwards or constant, each kind of warning or error with the time of the first (its text without the numbers; error codes keep theirs), and events.
+- **Only a continuous stream can fall silent.** It keeps to its median interval by number (80% of its intervals within ±50%) and by time (two thirds of its time, the longest interval left out, since a silence is no evidence that silences are usual). Arrivals at random reach 35% by number and half by time. A stream regular only while it records is `on and off`.
+- **A silence needs a witness:** at least half of the other continuous streams recorded through it. When nothing was recorded, the recorder paused or the clock jumped: that time is taken out before a stream is judged.
+- **`silent`, not `stopped`:** the file shows that samples are missing, not why.
+- **Peers** are the recordings of the same format and `hardware` (`note`), else `sys_uuid`. When no machine is named: the same `ver_hw`, else the same root, and at least half of all their streams in common. The closest group with 50 recordings, else the widest.
+- **Least shared first,** each fact with the number of peers that have it, from 2 recordings on. `rare` is at most 2% of the peers, so nothing is among fewer than 50. Facts shared by more than half are only counted.
+- **Alone,** a stream silent once comes before one silent many times.
+- **What the recording itself calls an error is always quoted,** whoever shares it: a failure that repeats must not vanish.
+- **Short:** at most 5 facts and 400 characters, then 200 of errors, the rest counted: the `sql` tool cuts a cell at 1,000.
 - **Made at query time,** like the events note: the counts follow new recordings and `note` at once, and nothing is stored.
 - **Nothing says "abnormal".** The instructions say that rare is not severe and that signal values are not checked.
-- `EXTRACTOR_VERSION` 13: every recording is extracted again, for the kinds of messages.
+- `EXTRACTOR_VERSION` 13: every recording is extracted again.
 
 ## Alternatives
 
 - **An LLM writing the notes:** breaks "Wise Bucket never calls an LLM", costs tokens per recording and changes from run to run.
 - **Only a 2% cut:** on 70 ArduPilot flights where each failure was injected in 10, no failure was rare, and the notes named none of the error codes. Hence the counts and the `less rare` part.
-- **Rarity of how long a gap lasts:** something always is the longest; one recording in fifty would be flagged for each stream.
+- **A floor of 20 recordings to say rare:** drawn from 1,000 flights of one board, 63% of what looks rare among 20 is rare in all of them, 83% among 50.
+- **Firmware in the choice of peers:** a problem brought by an update would look normal among the flights that have it.
+- **Rarity of how long a silence lasts:** something always is the longest; one recording in fifty would be flagged for each stream.
 - **Writing the counts at extraction:** they would be wrong after the next recording.
 
 ## Consequences
 
-- Measured on the 1,252 flights: 24% of the notes start with `rare`; both attitude stops come first there, and first or second when the flight is the only recording. The median length without the events and metrics is unchanged (348 characters, 344 before); the longest is 853 (569 before).
-- On 70 ArduPilot flights (BASiC, simulated sensor failures), the notes name the error codes of the remote control, GPS, accelerometer, gyro and compass failures (50 of 50) and nothing for the 10 barometer failures, as before.
+Known problems the notes point to, on the [tests on labelled recordings](../truth.md), and the streams and times they name on ordinary recordings:
+
+| Dataset | Known problems | Notes of 0.4.1 | First version | General rules | Ordinary recordings, in the same order |
+| --- | --- | --- | --- | --- | --- |
+| ALFA (ROS 1) | 22 | 10 | 1 | 12 | 14, 8, 10 |
+| BASiC (ArduPilot) | 24 | 20 | 18 | 20 | 12, 0, 0 |
+| CoreSense (ROS 2) | 9 | 9 | 9 | 9 | 20, 88, 23 |
+| UAV-SEAD (PX4), events | 15 | 5 | 10 | 13 | 73, 43, 76 |
+
+- No known problem is lost. Those sets were seen while the rules were written: only a set nobody opened can tell whether they hold elsewhere.
+- More times in a note also hit more problems by luck: 2 of the 15 for UAV-SEAD events (0.6 before).
+- On the 1,252 flights of UAV-SEAD, 24% of the notes start with `rare`, and both attitude silences come first there. Notes are longer: 494 characters at the median without the events and metrics, 344 before.
+- On the ROS 2 swarm, no stream sent only during tasks is called silent any more.
 - No agent has been run with these notes yet: that they are read better is still to be measured.
-- Small groups mislead: drawn from 1,000 flights of one board, of what looks rare in the draw, 40% is shared by at most 2% of all of them when the draw has 10 flights, 63% with 20, 73% with 30, 83% with 50 and 88% with 100. Counting up to 5% of them: 58%, 83%, 93%, 97% and 99%.
-- A note changes as recordings arrive: played back in date order, 390 of the 453 facts rare on arrival were still rare at the end.
-- Every query costs about 0.03 s more on 1,252 recordings (0.4 s in all).
-- A problem the notes' facts don't cover stays out of them: a hard landing, a motor at its limit. Those are signal values, for `metrics`.
-- Formats that name no machine compare within a root, which can mix machines until the engineer names them.
+- A note changes as recordings arrive.
+- A problem the notes' facts don't cover stays out of them: a hard landing, a motor at its limit, 4 of the 24 BASiC failures (barometer). Those are signal values, for `metrics`.
+- The overlap of streams tells kinds of robot apart, not two robots of the same kind: a mixed fleet stays mixed until the engineer names them.

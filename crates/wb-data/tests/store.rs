@@ -568,7 +568,7 @@ async fn every_format_is_extracted_and_queryable() {
     let note = |i: usize| notes[i]["notes"].to_string();
     assert!(note(0).contains("ends mid-record"), "{}", note(0));
     assert!(
-        note(1).contains(r#"ERROR \"lost link\" in /rosout"#) && !note(1).contains("/rosout_agg"),
+        note(1).contains(r#"ERROR \"lost link\" at 1001 s"#) && !note(1).contains("/rosout_agg"),
         "{}",
         note(1)
     );
@@ -732,7 +732,8 @@ async fn every_format_is_extracted_and_queryable() {
     }
 
     // Warnings and errors of a log topic are counted in the recording's notes, and the
-    // extraction checks find the 2 s gap of the 10 Hz stream.
+    // extraction checks find the 2 s silence of the 10 Hz stream, which two of the three
+    // recordings of this rover have.
     let r = one(
         &f,
         "SELECT notes FROM recordings WHERE recording = 'bags:run1.mcap'",
@@ -740,8 +741,9 @@ async fn every_format_is_extracted_and_queryable() {
     .await;
     assert_eq!(
         r["notes"],
-        "/sample has a gap of 2 s at 2023-11-14 22:13:23.005; \
-         ERROR \"lost link to /dev/ttyUSB0\" in /rosout; \
+        "among 3 mcap recordings of hardware rover-b: nothing that most of them don't have; \
+         also logged: ERROR \"lost link to /dev/ttyUSB0\" at 2023-11-14 22:13:22 (in 2); \
+         as in most: 1 silent stream(s) (see streams.notes, /rosout); \
          metrics pending"
     );
     let r = one(
@@ -751,7 +753,7 @@ async fn every_format_is_extracted_and_queryable() {
     .await;
     assert_eq!(
         r["notes"],
-        "1 gap(s) longer than 5× the median interval (100 ms), largest 2 s at 2023-11-14 22:13:23.005"
+        "silent 1 time(s) longer than 5× its usual interval (100 ms), longest 2 s at 2023-11-14 22:13:23.005"
     );
     let r = one(
         &f,

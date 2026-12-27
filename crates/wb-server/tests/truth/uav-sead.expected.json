@@ -2,16 +2,16 @@
   "events": {
     "problems": 15,
     "found": 13,
-    "by_luck": 2.1
+    "by_luck": 1.9
   },
   "labels": {
     "problems": 38,
     "found": 12,
-    "by_luck": 8.3
+    "by_luck": 8.2
   },
   "ordinary": {
     "recordings": 14,
-    "pointers": 79
+    "pointers": 76
   },
   "recordings": {
     "2018-07-__/sess013/log001.ulg": {
@@ -60,7 +60,7 @@
       "impact at 660.41 s": "summary"
     },
     "2018-12-20/07_28_32.ulg": {
-      "pointers": 14
+      "pointers": 11
     },
     "2019-01-01/15_39_02.ulg": {
       "Position.Y at 41.01 s": "summary"

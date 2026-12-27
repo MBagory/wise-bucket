@@ -6,7 +6,7 @@
   },
   "ordinary": {
     "recordings": 5,
-    "pointers": 27
+    "pointers": 23
   },
   "recordings": {
     "real_3drone_coverage_fixed_assignment_r1": {
@@ -34,7 +34,7 @@
       "drone1 fails at 53.36 s": "summary"
     },
     "real_3drone_coverage_nominal_r1": {
-      "pointers": 8
+      "pointers": 4
     },
     "real_3drone_coverage_reauction_r1": {
       "drone1 fails at 63 s": "summary"
@@ -47,7 +47,7 @@
       "pointers": 4
     },
     "rosbag2_real_paths_2_OK_panel_failure": {
-      "wp_12 fails at 57.12 s": "summary"
+      "wp_12 fails at 57.12 s": "stream"
     }
   }
 }

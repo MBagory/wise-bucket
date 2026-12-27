@@ -38,7 +38,7 @@ pub const TABLES: &[TableDoc] = &[
             "start" "timestamp" "First `t` over all streams; for ULog, the log header's start time; for ArduPilot, its first timed record (the UTC time of boot is `boot_utc` in `properties`)",
             "end" "timestamp" "Last `t` over all streams",
             "streams" "int" "Number of streams extracted",
-            "notes" "text" "What to look at first. The facts found in the recording, the least shared first, with how many peers have each (`(in 2)`, itself included): streams that stopped while most others kept recording, pauses of the recorder (gaps: an interval over 5× the median and over 1 s), periodic streams that end early, missing or constant streams, `t` going backwards, kinds of warnings and errors logged (their numbers left out), events. `rare among 1000 …`: at most 2% of the peers, or this recording alone; `less rare`: at most half; `as in most`: only counted. Under 20 peers, all are listed without counts. Signal values are not checked. Then ULog logger dropouts and crash dumps, remarks about the extraction (a file cut or damaged, the records kept in the stream `raw`, by kind), the events, counted per kind with their first names (`events (table events): 4 mode (MANUAL, POSCTL…)`), and the metrics (`metrics (table metrics): 210 fields, whole log and 9 phases; catch22 on 64 (skipped: …)`, or `metrics pending` while they are computed): query `events` and `metrics` only for recordings that list them",
+            "notes" "text" "What to look at first. The facts found in the recording, the least shared first, with how many peers have each (`(in 2)`, itself included): continuous streams silent (an interval over 5× the median and over 1 s) while most others kept recording, times when nothing was recorded, streams on and off, that end early, missing or constant, `t` going backwards, kinds of warnings and errors logged (their numbers left out) with the time of the first, events. `rare among 1000 …`: at most 2% of the peers (never under 50); `less rare`: at most half; `also logged`: the other errors; `as in most`: only counted. Signal values are not checked. Then ULog logger dropouts and crash dumps, remarks about the extraction (a file cut or damaged, the records kept in the stream `raw`, by kind), the events, counted per kind with their first names (`events (table events): 4 mode (MANUAL, POSCTL…)`), and the metrics (`metrics (table metrics): 210 fields, whole log and 9 phases; catch22 on 64 (skipped: …)`, or `metrics pending` while they are computed): query `events` and `metrics` only for recordings that list them",
         ],
     },
     TableDoc {
@@ -54,7 +54,7 @@ pub const TABLES: &[TableDoc] = &[
             "end" "timestamp" "Last `t`",
             "decoded" "boolean" "`false` when only timing and size were kept (images, point clouds, unknown types)",
             "columns" "text" "Comma-separated column names",
-            "notes" "text" "Remarks: what was left out and why, and what the extraction checks found (gaps with the median interval, `t` going backwards, `t - t_sensor` varying by over 1 s, every float column constant or empty)",
+            "notes" "text" "Remarks: what was left out and why, and what the extraction checks found (silences with the median interval, streams on and off, `t` going backwards, `t - t_sensor` varying by over 1 s, every float column constant or empty)",
             "qos" "text" "ROS 2 bags: the publishers' QoS in short (`reliable, volatile, depth 10`; ` | ` between publishers)",
         ],
     },

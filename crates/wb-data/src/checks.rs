@@ -1,5 +1,5 @@
 //! Checks run while a stream is written, to point the agent at what to look at first:
-//! gaps in periodic streams, periodic streams that stop early, `t` going backwards,
+//! silences in continuous streams, streams that end early, `t` going backwards,
 //! `t_sensor` drifting from `t`, and float columns that are constant or empty.
 //! Thresholds are heuristics ([ADR 0032](../../../docs/decisions/0032-extraction-checks-in-notes.md)).
 

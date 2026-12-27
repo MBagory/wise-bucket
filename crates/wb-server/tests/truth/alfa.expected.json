@@ -6,7 +6,7 @@
   },
   "ordinary": {
     "recordings": 4,
-    "pointers": 12
+    "pointers": 10
   },
   "recordings": {
     "carbonZ_2018-07-18-16-37-39.bag": {
@@ -55,7 +55,7 @@
       "elevator fails at 416.29 s": "missed"
     },
     "carbonZ_2018-09-11-17-25-17.bag": {
-      "pointers": 8
+      "pointers": 6
     },
     "carbonZ_2018-09-11-17-55-30.bag": {
       "left aileron fails at 647.1 s": "missed",
