@@ -13,7 +13,7 @@
 
 mod common;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -29,8 +29,6 @@ const MARGIN_S: f64 = 1.0;
 const EXTRACTION: Duration = Duration::from_secs(20 * 60);
 /// Moments tried in a recording to measure luck.
 const MOMENTS: u32 = 200;
-/// The source of problems a person marked by eye: ranges, often long, without a clear event.
-const LABEL: &str = "expert label";
 /// Characters of a logged message a note must quote.
 const QUOTED: usize = 60;
 
@@ -40,6 +38,8 @@ struct Dataset {
     base: Option<String>,
     #[serde(default)]
     archives: BTreeMap<String, Archive>,
+    /// The DBC of CAN logs, among the files of each recording.
+    dbc: Option<String>,
     recordings: Vec<Recording>,
 }
 
@@ -67,7 +67,6 @@ struct Recording {
 #[derive(Deserialize)]
 struct Problem {
     what: String,
-    source: String,
     /// Seconds since boot for drone logs, since the recording started for bags.
     start: f64,
     end: f64,
@@ -106,13 +105,30 @@ enum Outcome {
 /// A dataset's result: the outcomes, and what they add up to.
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 struct Report {
-    /// Problems with a clear moment.
     events: Score,
-    /// Problems marked by eye.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    labels: Option<Score>,
     ordinary: Ordinary,
     recordings: BTreeMap<String, Outcome>,
+}
+
+impl Report {
+    /// One line per recording, so that a change to one shows as one line.
+    fn to_json(&self) -> String {
+        let recordings: Vec<_> = self
+            .recordings
+            .iter()
+            .map(|(path, outcome)| format!("  {}: {}", json(path), json(outcome)))
+            .collect();
+        format!(
+            "{{\n \"events\": {},\n \"ordinary\": {},\n \"recordings\": {{\n{}\n }}\n}}\n",
+            json(&self.events),
+            json(&self.ordinary),
+            recordings.join(",\n")
+        )
+    }
+}
+
+fn json(value: &impl Serialize) -> String {
+    serde_json::to_string(value).unwrap()
 }
 
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -256,7 +272,7 @@ fn luck(n: &Notes, p: &Problem) -> f64 {
 fn report(notes: &[(&Recording, Notes)]) -> Report {
     let mut recordings = BTreeMap::new();
     let mut ordinary = Ordinary::default();
-    let (mut events, mut labels) = (Score::default(), Score::default());
+    let mut events = Score::default();
     for (rec, n) in notes {
         let outcome = outcome(rec, n);
         match &outcome {
@@ -267,25 +283,17 @@ fn report(notes: &[(&Recording, Notes)]) -> Report {
             Outcome::Problems(levels) => {
                 for p in &rec.problems {
                     let level = levels[&format!("{} at {} s", p.what, p.start)];
-                    let score = if p.source == LABEL {
-                        &mut labels
-                    } else {
-                        &mut events
-                    };
-                    score.problems += 1;
-                    score.found += usize::from(level != Found::Missed);
-                    score.by_luck += luck(n, p);
+                    events.problems += 1;
+                    events.found += usize::from(level != Found::Missed);
+                    events.by_luck += luck(n, p);
                 }
             }
         }
         recordings.insert(rec.path.clone(), outcome);
     }
-    for score in [&mut events, &mut labels] {
-        score.by_luck = (score.by_luck * 10.0).round() / 10.0;
-    }
+    events.by_luck = (events.by_luck * 10.0).round() / 10.0;
     Report {
         events,
-        labels: (labels.problems > 0).then_some(labels),
         ordinary,
         recordings,
     }
@@ -326,8 +334,15 @@ fn differences(
     worse
 }
 
-/// Puts the dataset's recordings in `cache`, each with the content its truth was read from.
+/// Puts the dataset's recordings in `cache`, each with the content its truth was read from, and
+/// nothing else: a cache may hold recordings that the dataset no longer has.
 fn fetch(data: &Dataset, cache: &Path) {
+    let wanted: BTreeSet<_> = data
+        .recordings
+        .iter()
+        .flat_map(|r| r.files.keys())
+        .collect();
+    remove_others(cache, &wanted.into_iter().map(|f| cache.join(f)).collect());
     let progress = |m: &str| eprintln!("{m}");
     let ready = |r: &Recording| {
         r.files.iter().all(|(path, sha256)| {
@@ -353,6 +368,19 @@ fn fetch(data: &Dataset, cache: &Path) {
             }
         }
         assert!(ready(r), "{}: not the content expected", r.path);
+    }
+}
+
+fn remove_others(folder: &Path, wanted: &BTreeSet<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return;
+    };
+    for path in entries.map(|e| e.unwrap().path()) {
+        if path.is_dir() {
+            remove_others(&path, wanted);
+        } else if !wanted.contains(&path) {
+            std::fs::remove_file(path).unwrap();
+        }
     }
 }
 
@@ -399,6 +427,9 @@ async fn check(name: &str) {
     let env = TestEnv::new();
     env.setup();
     env.ok(&["roots", "add", "t", &cache.to_string_lossy()]);
+    if let Some(dbc) = &data.dbc {
+        env.ok(&["note", "t:", &format!("dbc=t:{dbc}")]);
+    }
     let s = env.session("truth").await;
     let total = data.recordings.len() as u64;
     s.wait_within(EXTRACTION, "extraction", |i| {
@@ -465,24 +496,14 @@ async fn check(name: &str) {
     s.close().await;
 
     let got = report(&notes);
-    eprintln!(
-        "{name}: {:?} {:?} {:?}",
-        got.events, got.labels, got.ordinary
-    );
+    eprintln!("{name}: {:?} {:?}", got.events, got.ordinary);
     let file = format!("{name}.expected.json");
     if std::env::var_os("WB_TRUTH_UPDATE").is_some() {
-        let json = serde_json::to_string_pretty(&got).unwrap();
-        std::fs::write(dir.join(file), json + "\n").unwrap();
+        std::fs::write(dir.join(file), got.to_json()).unwrap();
         return;
     }
     let expected: Report = serde_json::from_str(&read(file).unwrap()).unwrap();
-    let mut diff = differences(&expected.recordings, &got.recordings);
-    if diff.is_empty() && expected != got {
-        diff.push(format!(
-            "by luck: {:?} {:?} -> {:?} {:?}",
-            expected.events, expected.labels, got.events, got.labels
-        ));
-    }
+    let diff = differences(&expected.recordings, &got.recordings);
     assert!(
         diff.is_empty(),
         "{name}: the notes changed on {} known case(s). If every change is wanted, run again \
@@ -516,11 +537,16 @@ async fn alfa() {
     check("alfa").await;
 }
 
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "network: fetches public recordings"]
+async fn road() {
+    check("road").await;
+}
+
 #[test]
 fn a_note_points_by_time_and_stream() {
     let p = Problem {
         what: "attitude estimate stops".into(),
-        source: "pyulog".into(),
         start: 162.7,
         end: 176.9,
         stream: Some("vehicle_attitude".into()),

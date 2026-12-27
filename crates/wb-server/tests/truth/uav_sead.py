@@ -4,14 +4,14 @@
 # ///
 """Writes uav-sead.json: flights of UAV-SEAD and the problems known in them.
 
-The truth never comes from Wise Bucket: it is the dataset's expert labels, or what
-pyulog (PX4's own reader) finds in the raw log.
+The truth never comes from Wise Bucket: it is what pyulog (PX4's own reader) finds in the raw
+log. The dataset's expert labels only choose the ordinary flights: the ranges they mark are long,
+and most of those the notes point to begin next to a problem already listed here.
 
     uv run crates/wb-server/tests/truth/uav_sead.py <cache folder>
 """
 
 import hashlib
-import json
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 from pyulog import ULog
+
+from lines import write
 
 REPO = "aykutkabaoglu/uav-flight-anomaly-dataset"
 BASE = f"https://huggingface.co/datasets/{REPO}/resolve/774a336a1d1d06b248927a35c2ea1f6869e9e1a4/"
@@ -70,22 +72,7 @@ POSITION_INPUTS = {
     "vehicle_mocap_odometry": "motion capture",
     "vehicle_gps_position": "GPS",
 }
-# Drawn at random from the anomalous flights: 3 per class, one per day of flights, under 5.5 MB.
-LABELLED = [
-    "2018-09-06/13_26_57",
-    "2018-09-07/12_39_45",
-    "2019-01-01/15_39_02",
-    "2019-03-04/08_38_53",
-    "2018-09-11/07_31_37",
-    "2019-05-21/07_40_35",
-    "2019-01-07/08_40_52",
-    "2019-01-03/07_45_20",
-    "2019-01-15/07_28_00",
-    "2018-10-04/07_22_10",
-    "2019-01-25/16_41_38",
-    "2019-01-15/08_46_05",
-]
-# Drawn the same way from the flights labelled Normal, without failsafe, crash or input that stops.
+# Drawn at random from the flights experts labelled Normal, one per day of flights, under 5.5 MB, without failsafe, crash or input that stops.
 ORDINARY = [
     "2018-07-__/sess013/log001",
     "2019-02-13/07_41_19",
@@ -144,7 +131,7 @@ def stops(data):
             yield name, t[-1], end
 
 
-def problems(flight, log, labels):
+def problems(flight, log):
     data = {d.name: d.data for d in log.data_list if d.multi_id == 0}
     out = []
     if flight in FREEZES:
@@ -172,22 +159,16 @@ def problems(flight, log, labels):
             # The other half of the same input.
             p["also"] = ["vehicle_vision_attitude"]
         out.append(p)
-    # Label ranges are in microseconds since boot, as the log's own times.
-    for name, ranges in labels:
-        for start, end in ranges:
-            out.append(problem(log, name, "expert label", start / 1e6, end / 1e6))
     return out
 
 
 def main(cache):
-    mapping = json.loads(fetch("mapping.json", cache).read_text())
-    flights = sorted({*FREEZES, *IMPACTS, *FAILSAFES, *STOPS, *LABELLED, *ORDINARY})
+    flights = sorted({*FREEZES, *IMPACTS, *FAILSAFES, *STOPS, *ORDINARY})
     with ThreadPoolExecutor(8) as pool:
         files = list(pool.map(lambda f: fetch(f"ulg_files/{f}.ulg", cache), flights))
     recordings = []
     for flight, file in zip(flights, files):
-        labels = [r for a in mapping[flight]["annotations"] for r in a["ranges"]]
-        known = problems(flight, ULog(str(file)), labels)
+        known = problems(flight, ULog(str(file)))
         assert bool(known) != (flight in ORDINARY), flight
         recordings.append(
             {
@@ -202,8 +183,7 @@ def main(cache):
         "base": BASE + "ulg_files/",
         "recordings": recordings,
     }
-    Path(__file__).with_name("uav-sead.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(len(recordings), "flights,", sum(len(r["problems"]) for r in recordings), "problems")
+    write("uav-sead", out)
 
 
 if __name__ == "__main__":

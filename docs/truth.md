@@ -29,7 +29,7 @@ WB_TRUTH_UPDATE=1 cargo test -p wisebucket --test truth -- --ignored
 
 ## The score
 
-Each expected file starts with the totals. `events` are problems with a clear moment (a failsafe, a crash, a sensor that fails); `labels` are ranges an expert marked by eye, often long and without a clear beginning.
+Each expected file starts with the totals. They are there to read: only a change to a recording's outcome fails the test.
 
 A note that gives many times points to some problems by accident. `by_luck` is how many problems the times in the notes would hit if each problem were at a random moment of its recording: the closer `found` is to it, the less the result means. Quoted messages don't count as luck.
 
@@ -48,21 +48,23 @@ WB_TRUTH_UPDATE=1 cargo test -p wisebucket --test truth -- --ignored
 python3 crates/wb-server/tests/truth/compare.py <branch or commit before the change>
 ```
 
-It prints the score of each dataset before and after, then each problem lost or gained. CI posts the same table on a pull request that changes the results. The first run downloads 1.9 GB; a run then takes about 4 minutes on 4 cores.
+It prints the score of each dataset before and after, then each problem lost or gained. CI posts the same table on a pull request that changes the results. The first run downloads 2.5 GB; a run then takes about 4 minutes on 4 cores.
 
 ## Datasets
 
 | Dataset | Format | Recordings | Truth | Limits |
 | --- | --- | --- | --- | --- |
-| [UAV-SEAD](https://huggingface.co/datasets/aykutkabaoglu/uav-flight-anomaly-dataset) (CC BY 4.0) | PX4 ULog, real flights | 52 of 1,252 | expert labels; attitude freezes, failsafes, impacts and position inputs that stop while armed, read with pyulog | the labels mark position estimate and actuator anomalies, so an "ordinary" flight can still hold another problem; used while designing the notes |
+| [UAV-SEAD](https://huggingface.co/datasets/aykutkabaoglu/uav-flight-anomaly-dataset) (CC BY 4.0) | PX4 ULog, real flights | 40 of 1,252 | attitude freezes, failsafes, impacts and position inputs that stop while armed, read with pyulog | the ordinary flights are those the experts labelled normal, which can still hold another problem; the ranges the experts labelled are not used: most have no clear beginning; used while designing the notes |
 | [BASiC](https://zenodo.org/records/8195068) (CC BY 4.0) | ArduPilot DataFlash, simulated flights | 28 of 70 | the simulator parameter that causes the failure, read with pymavlink | simulated, one vehicle, sensor failures only |
 | [CoreSense](https://zenodo.org/records/23243295) (CC BY 4.0) | ROS 2 bags (`.db3`), real flights of three small drones | 13 | failures caused by the authors, announced on an event topic and read with sqlite3 | one lab and one mission; the topics published only while a goal runs are reported as stopped streams, also in ordinary runs |
 | [ALFA](https://github.com/castacks/alfa-dataset-tools) (CC BY 4.0) | ROS 1 bags, real flights of a fixed-wing plane | 22 of 39 | the authors disable the engine or a control surface in flight; a status topic says when, read with rosbags | one plane; bags over 130 MB are left out; 9 of the 11 failures found today are found because the plane's software logs an error when the engine is cut |
+| [ROAD](https://zenodo.org/records/10462796) (CC BY 4.0) | candump logs of a real car on a dynamometer, with a DBC | 19 of 45 | the injection intervals the authors recorded, and one gap they describe | one car, attacks rather than breakdowns; an attack changes values, which the notes don't look at: none of the 16 is found today. Left out: the edited "masquerade" captures, the accelerator attacks (begun before the capture) and the long drives |
 
 ## Adding a dataset
 
 - **Allowed:** natural faults, faults caused on purpose on a real machine, and simulated recordings. **Not allowed:** logs edited after recording, or converted to another format.
 - The truth comes from the dataset's labels or the format's reference decoder, never from Wise Bucket or an agent's answer.
+- A problem has a clear moment: a range marked by eye tests luck more than the notes.
 - Choose the recordings with a rule before looking at their notes.
 - The files are downloaded, never committed.
 - **[ForEnt](https://zenodo.org/records/24692078) is held out:** nobody opens it while developing, so it can tell whether the notes work on data they were not tuned on.

@@ -33,11 +33,9 @@ def main(ref):
         new = json.loads(file.read_text())
         old = new if shown.returncode else json.loads(shown.stdout)
         note = " (new dataset)" if shown.returncode else ""
-        for part in ["events", "labels"]:
-            a, b = old.get(part), new.get(part)
-            if a and b:
-                cells = [change(a[k], b[k]) for k in ("problems", "found", "by_luck")]
-                rows.append(f"| {name}, {part}{note} | {' | '.join(cells)} |")
+        a, b = old["events"], new["events"]
+        cells = [change(a[k], b[k]) for k in ("problems", "found", "by_luck")]
+        rows.append(f"| {name}{note} | {' | '.join(cells)} |")
         a, b = old["ordinary"], new["ordinary"]
         rows.append(
             f"| {name}, ordinary recordings: {change(a['recordings'], b['recordings'])} "

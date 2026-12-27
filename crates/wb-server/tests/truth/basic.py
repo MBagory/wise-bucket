@@ -12,7 +12,6 @@ the time of the change.
 """
 
 import hashlib
-import json
 import re
 import subprocess
 import sys
@@ -21,6 +20,8 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from pymavlink import mavutil
+
+from lines import write
 
 RECORD = "https://zenodo.org/records/8195068"
 URL = "https://zenodo.org/api/records/8195068/files/DataFlash%20Binary%20Logs.rar/content"
@@ -91,8 +92,7 @@ def main(archive, folder):
         "archives": {"logs": {"url": URL, "sha256": sha256(archive), "folder": FOLDER}},
         "recordings": recordings,
     }
-    Path(__file__).with_name("basic.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(len(recordings), "flights,", sum(len(r["problems"]) for r in recordings), "problems")
+    write("basic", out)
 
 
 if __name__ == "__main__":

@@ -12,7 +12,6 @@ used: the processed ones are cut, and hold that topic only once the failure has 
 """
 
 import hashlib
-import json
 import struct
 import sys
 import tempfile
@@ -20,6 +19,8 @@ import zipfile
 from pathlib import Path
 
 from rosbags.rosbag1 import Reader
+
+from lines import write
 
 DATASET = "https://doi.org/10.1184/R1/12707963.v1"
 RAW = "https://ndownloader.figshare.com/files/24095969"
@@ -107,8 +108,7 @@ def main(archive):
         "archives": {"raw": {"url": RAW, "sha256": sha256, "folder": "raw"}},
         "recordings": recordings,
     }
-    Path(__file__).with_name("alfa.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(len(recordings), "bags,", sum(len(r["problems"]) for r in recordings), "problems")
+    write("alfa", out)
 
 
 if __name__ == "__main__":
