@@ -1,8 +1,8 @@
 {
- "events": {"problems":17,"found":7,"by_luck":4.9},
+ "events": {"problems":17,"found":8,"by_luck":4.9},
  "ordinary": {"recordings":2,"pointers":13},
  "recordings": {
-  "ambient/ambient_dyno_drive_benign_anomaly.log": {"no messages at 148.07 s":"missed"},
+  "ambient/ambient_dyno_drive_benign_anomaly.log": {"no messages at 148.07 s":"summary"},
   "ambient/ambient_dyno_drive_winter.log": {"pointers":8},
   "ambient/ambient_dyno_reverse.log": {"pointers":5},
   "attacks/correlated_signal_attack_1.log": {"correlated signal attack at 9.19 s":"missed"},

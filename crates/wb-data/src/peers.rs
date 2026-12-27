@@ -358,6 +358,8 @@ fn overlap(a: &BTreeSet<&str>, b: &BTreeSet<&str>) -> bool {
     2 * shared >= a.len() + b.len() - shared
 }
 
+/// Rank of a silence among items as shared: missing data comes first.
+const SILENCE: u8 = 0;
 /// Rank of an error among items as shared.
 const ERROR: u8 = 1;
 
@@ -496,6 +498,15 @@ fn compose(s: &Seen, peers: &Peers) -> Compared {
             left.push(format!("and {more} more"));
         }
         out.push(format!("also logged: {}", left.join("; ")));
+    }
+
+    // Missing data is worth a look even when the whole fleet has it.
+    let silences = describe(m, &common, true).into_iter();
+    let longest = silences
+        .filter(|i| i.rank.0 == SILENCE)
+        .min_by_key(|i| i.rank.2);
+    if let Some(i) = longest {
+        out.push(format!("also silent, as in most: {}", i.text));
     }
 
     let count = |is: fn(&Fact) -> bool| common.iter().filter(|(_, f)| is(f)).count();
@@ -708,7 +719,8 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
                 if let Some((at, d)) = of {
                     out.push(Item {
                         count: *n,
-                        rank: (3, 0, Reverse(d)),
+                        // Before the silences of some streams: everything else went unseen then.
+                        rank: (SILENCE, 0, Reverse(d)),
                         text: format!("{what} for {} at {}{}", duration(d), time(at), with(*n)),
                     });
                 }
@@ -774,7 +786,7 @@ fn describe(m: &RecordingMeta, facts: &[(usize, &Fact)], counted: bool) -> Vec<I
         };
         out.push(Item {
             count,
-            rank: (0, s.times, Reverse(s.ns)),
+            rank: (SILENCE, s.times, Reverse(s.ns)),
             text: match ends {
                 true => format!(
                     "{} silent after {at} until the end ({d}) {through}",
@@ -961,8 +973,9 @@ mod tests {
             notes[0],
             "rare among 60 mcap recordings of root bags with mostly the same streams: \
              /imu (in 1), /odom (in 1) silent for 14 s at 70 s while 3 of 4 other streams kept recording; \
-             also logged: ERROR \"motor 1 failed\" at 3 s (in 60); as in most: 1 kind(s) of warning, 1 silent stream(s) \
-             (see findings)"
+             also logged: ERROR \"motor 1 failed\" at 3 s (in 60); \
+             also silent, as in most: /scan (in 60) silent for 60 s at 5 s while 3 of 4 other streams kept recording; \
+             as in most: 1 kind(s) of warning, 1 silent stream(s) (see findings)"
         );
         assert!(
             notes[1].starts_with("nothing rare among 60 "),

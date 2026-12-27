@@ -743,6 +743,8 @@ async fn every_format_is_extracted_and_queryable() {
         r["notes"],
         "among 3 mcap recordings of hardware rover-b: nothing that most of them don't have; \
          also logged: ERROR \"lost link to /dev/ttyUSB0\" at 2023-11-14 22:13:22 (in 2); \
+         also silent, as in most: /sample (in 2) silent for 2 s at 2023-11-14 22:13:23.005 \
+         while 1 of 1 other streams kept recording; \
          as in most: 1 silent stream(s) (see findings); \
          metrics pending"
     );

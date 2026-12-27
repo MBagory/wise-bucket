@@ -1,6 +1,6 @@
 {
- "events": {"problems":31,"found":27,"by_luck":6.3},
- "ordinary": {"recordings":13,"pointers":85},
+ "events": {"problems":31,"found":27,"by_luck":6.4},
+ "ordinary": {"recordings":13,"pointers":84},
  "recordings": {
   "2018-05-24/19_55_16.ulg": {"vision position stops at 976.52 s":"summary"},
   "2018-06-02/15_27_56.ulg": {"vision position stops at 716.41 s":"summary"},
@@ -39,7 +39,7 @@
   "2023-08/2022-06-15/08_23_52.ulg": {"visual odometry stops at 2025.94 s":"summary"},
   "2023-08/2022-09-06/14_21_59.ulg": {"pointers":8},
   "2023-08/2022-09-08/01_07_35.ulg": {"failsafe at 286.78 s":"summary"},
-  "2023-08/2022-09-09/03_47_04.ulg": {"pointers":8},
+  "2023-08/2022-09-09/03_47_04.ulg": {"pointers":7},
   "2023-08/2023-05-24/02_03_16.ulg": {"impact at 132.47 s":"summary","visual odometry stops at 118.56 s":"summary"},
   "log_13_2021-10-3-16-05-24.ulg": {"failsafe at 964.2 s":"summary"}
  }
