@@ -34,6 +34,7 @@ const SIGNATURES: &[(&str, &[u8])] = &[
     (".blf", b"LOGG"),
     (".nmea", b"# Name: "),
     (".raw", b"# \n# Capture"),
+    (".log", b"# candump sample"),
     (".mf4", b"MDF     4."),
     (".parquet", b"PAR1"),
 ];
@@ -840,6 +841,47 @@ async fn mdf4() {
     s.close().await;
 }
 
+/// Expected values from python-can 4 (`CanutilsLogReader`) for the frames.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "network: fetches public samples"]
+async fn candump() {
+    let (env, dir) = check("candump", "can_candump", 1);
+    let s = extracted(&env, 1).await;
+    let r = s
+        .sql(
+            "SELECT count(*) AS n, count(DISTINCT id) AS ids, \
+             count(*) FILTER (WHERE id = 166792652) AS rudder, \
+             CAST(min(t) AS BIGINT) AS first FROM stream('frames')",
+        )
+        .await;
+    assert_eq!(
+        r["rows"][0],
+        serde_json::json!({"n": 2368, "ids": 33, "rudder": 348, "first": 1_502_984_866_421_964_000_i64}),
+        "{r:#}"
+    );
+    let raw = number(&s, "SELECT count(*) AS n FROM stream('raw')").await;
+    assert_eq!(2368 + raw, non_empty_lines(&dir.join("candumpSample3.log")));
+    let r = s.sql("SELECT notes FROM recordings").await;
+    let notes = r["rows"][0]["notes"].as_str().unwrap();
+    assert!(notes.contains("NMEA 2000 bus"), "{r:#}");
+    assert!(notes.contains("raw: comment 9"), "{r:#}");
+    // The first line, 09F112CC#FF725AFF7FFF7FFD: heading 0x5A72 × 0.0001 rad, magnetic.
+    let r = s
+        .sql("SELECT interface, src, heading, reference FROM stream('vesselHeading') ORDER BY t LIMIT 1")
+        .await;
+    let row = &r["rows"][0];
+    assert_eq!(
+        (&row["interface"], &row["src"], &row["reference"]),
+        (&"slcan0".into(), &0xCC.into(), &"Magnetic".into()),
+        "{r:#}"
+    );
+    assert!(
+        (row["heading"].as_f64().unwrap() - 2.3154).abs() < 1e-9,
+        "{r:#}"
+    );
+    s.close().await;
+}
+
 #[test]
 fn every_format_has_a_test() {
     let tests = [
@@ -853,6 +895,7 @@ fn every_format_has_a_test() {
         "can",
         "nmea0183",
         "nmea2000",
+        "candump",
         "mdf4",
         "parquet",
     ];

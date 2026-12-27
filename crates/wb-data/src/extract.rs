@@ -96,6 +96,7 @@ pub async fn extract(
         RecordingKind::CanAsc | RecordingKind::CanBlf => {
             crate::can::read(path, kind, dbc, out).await
         }
+        RecordingKind::CanCandump => crate::candump::read(path, dbc, out).await,
         RecordingKind::ArdupilotBin => crate::dataflash::read(path, out).await,
         RecordingKind::Nmea0183 => crate::nmea0183::read(path, out).await,
         RecordingKind::Nmea2000 => crate::nmea2000::read(path, out).await,

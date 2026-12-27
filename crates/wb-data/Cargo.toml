@@ -33,6 +33,9 @@ sha2 = "0.11.0"
 tokio = { version = "1.53", features = ["full"] }
 tracing = "0.1.44"
 blf_asc = "0.2"
+# Exact versions: a crate of December 2026, read before it was added (ADR 0047).
+canbus-core = "=0.3.0"
+canbus-log = "=0.3.0"
 # Only its decoder: no serial port, SocketCAN or USB.
 canboat = { version = "10", default-features = false, features = ["decode"] }
 # Without its memory map: a log may still be being written.

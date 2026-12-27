@@ -42,27 +42,35 @@ impl Reader {
     }
 }
 
+/// The priority, PGN, source and destination in an NMEA 2000 identifier.
+pub(crate) type Header = (u8, u32, u8, u8);
+
 /// The columns of `frames`, one batch at a time.
-struct Frames {
+pub(crate) struct Frames {
     t: Vec<i64>,
-    channel: Vec<u16>,
+    channel: Vec<Option<u16>>,
+    /// The bus as a candump log names it (`can0`); no column for the other logs.
+    pub interface: Option<Vec<String>>,
     id: Vec<Option<u32>>,
     extended: Vec<Option<bool>>,
     fd: Vec<bool>,
     remote: Vec<bool>,
     error: Vec<bool>,
-    rx: Vec<bool>,
+    rx: Vec<Option<bool>>,
     dlc: Vec<u8>,
     data: ListBuilder<UInt8Builder>,
-    /// Each frame's line, as written (ASC logs only).
+    /// What each frame's identifier says, on an NMEA 2000 bus only.
+    pub header: Option<Vec<Option<Header>>>,
+    /// Each frame's line, as written (text logs only).
     raw: Option<Vec<Option<String>>>,
 }
 
 impl Frames {
-    fn new(lines: bool) -> Self {
+    pub fn new(lines: bool) -> Self {
         Self {
             t: Vec::new(),
             channel: Vec::new(),
+            interface: None,
             id: Vec::new(),
             extended: Vec::new(),
             fd: Vec::new(),
@@ -71,17 +79,25 @@ impl Frames {
             rx: Vec::new(),
             dlc: Vec::new(),
             data: ListBuilder::new(UInt8Builder::new()),
+            header: None,
             raw: lines.then(Vec::new),
         }
     }
 
-    fn push(&mut self, m: &Message, t_ns: i64, line: Option<&str>) {
+    /// Adds a frame. `channel` and `rx` are what the log says, not what `m` holds.
+    pub fn push(
+        &mut self,
+        m: &Message,
+        t_ns: i64,
+        channel: Option<u16>,
+        rx: Option<bool>,
+        line: Option<&str>,
+    ) {
         if let Some(raw) = self.raw.as_mut() {
             raw.push(line.map(str::to_string));
         }
         self.t.push(t_ns);
-        // blf_asc numbers channels from 0, as python-can does; logs and CANoe from 1.
-        self.channel.push(m.channel.saturating_add(1));
+        self.channel.push(channel);
         // An error frame has no identifier.
         let id = (!m.is_error_frame).then_some(m.arbitration_id.0);
         self.id.push(id);
@@ -89,17 +105,17 @@ impl Frames {
         self.fd.push(m.is_fd);
         self.remote.push(m.is_remote_frame);
         self.error.push(m.is_error_frame);
-        self.rx.push(m.is_rx);
+        self.rx.push(rx);
         self.dlc.push(m.dlc);
         self.data.values().append_slice(m.data.as_slice());
         self.data.append(true);
     }
 
-    fn len(&self) -> usize {
+    pub fn len(&self) -> usize {
         self.t.len()
     }
 
-    fn batch(&mut self) -> Result<RecordBatch> {
+    pub fn batch(&mut self) -> Result<RecordBatch> {
         let mut arrays: Vec<(&str, ArrayRef)> = vec![
             (
                 T,
@@ -139,6 +155,28 @@ impl Frames {
             ),
             ("data", Arc::new(self.data.finish())),
         ];
+        if let Some(interface) = self.interface.as_mut() {
+            arrays.insert(
+                2,
+                (
+                    "interface",
+                    Arc::new(StringArray::from(std::mem::take(interface))),
+                ),
+            );
+        }
+        if let Some(header) = self.header.as_mut() {
+            let h = std::mem::take(header);
+            let byte = |f: fn(&Header) -> u8| -> ArrayRef {
+                Arc::new(UInt8Array::from_iter(h.iter().map(|h| h.as_ref().map(f))))
+            };
+            arrays.push(("prio", byte(|h| h.0)));
+            arrays.push((
+                "pgn",
+                Arc::new(UInt32Array::from_iter(h.iter().map(|h| h.map(|h| h.1)))),
+            ));
+            arrays.push(("src", byte(|h| h.2)));
+            arrays.push(("dst", byte(|h| h.3)));
+        }
         if let Some(raw) = self.raw.as_mut() {
             arrays.push((RAW, Arc::new(StringArray::from(std::mem::take(raw)))));
         }
@@ -280,7 +318,7 @@ struct Signals {
     /// Signals with a value table also get a `<signal>_label` column.
     labeled: Vec<bool>,
     t: Vec<i64>,
-    channel: Vec<u16>,
+    channel: Vec<Option<u16>>,
     values: Vec<Vec<Option<f64>>>,
     labels: Vec<Vec<Option<String>>>,
 }
@@ -308,7 +346,12 @@ impl Signals {
         }
     }
 
-    fn push(&mut self, t_ns: i64, channel: u16, decoded: &[DecodedSignal<'_>]) -> Result<()> {
+    fn push(
+        &mut self,
+        t_ns: i64,
+        channel: Option<u16>,
+        decoded: &[DecodedSignal<'_>],
+    ) -> Result<()> {
         self.t.push(t_ns);
         self.channel.push(channel);
         for (v, l) in self.values.iter_mut().zip(&mut self.labels) {
@@ -370,7 +413,7 @@ impl Signals {
 }
 
 /// The signal streams of the DBC files the engineer confirmed for a log.
-struct Decoders {
+pub(crate) struct Decoders {
     dbcs: Vec<Dbc>,
     streams: Vec<Signals>,
     /// (DBC, message identifier) → stream.
@@ -381,7 +424,7 @@ struct Decoders {
 }
 
 impl Decoders {
-    fn new(choice: Option<&DbcChoice>, notes: &mut Vec<String>) -> Self {
+    pub fn new(choice: Option<&DbcChoice>, notes: &mut Vec<String>) -> Self {
         let mut dbcs = Vec::new();
         match choice {
             None => {}
@@ -419,11 +462,11 @@ impl Decoders {
     }
 
     /// Decodes a frame with every DBC that applies to its channel.
-    fn push(
+    pub fn push(
         &mut self,
         m: &Message,
         t_ns: i64,
-        channel: u16,
+        channel: Option<u16>,
         out: &Path,
         encoding: &str,
     ) -> Result<()> {
@@ -433,7 +476,7 @@ impl Decoders {
         let id = m.arbitration_id.0;
         let mut known = false;
         for (i, dbc) in self.dbcs.iter().enumerate() {
-            if dbc.channel.is_some_and(|c| c != channel) {
+            if dbc.channel.is_some() && dbc.channel != channel {
                 continue;
             }
             let Some(def) = dbc.db.message(id) else {
@@ -475,7 +518,12 @@ impl Decoders {
         Ok(())
     }
 
-    fn finish(mut self, out: &Path, extraction: &mut Extraction) -> Result<()> {
+    /// The dataset number of a stream created after these.
+    pub fn next_index(&self) -> usize {
+        1 + self.streams.len()
+    }
+
+    pub fn finish(mut self, out: &Path, extraction: &mut Extraction) -> Result<()> {
         for mut s in self.streams.drain(..) {
             s.flush()?;
             if let Some(meta) = s.sink.finish(out)? {
@@ -580,9 +628,10 @@ pub(crate) async fn read(
                     line = Some(lines[next_line + j].1.as_str());
                     next_line += j + 1;
                 }
-                frames.push(&m, t_ns, line);
-                // Channels as the log numbers them (blf_asc counts from 0).
-                decoders.push(&m, t_ns, m.channel.saturating_add(1), out, encoding)?;
+                // blf_asc numbers channels from 0, as python-can does; logs and CANoe from 1.
+                let channel = Some(m.channel.saturating_add(1));
+                frames.push(&m, t_ns, channel, Some(m.is_rx), line);
+                decoders.push(&m, t_ns, channel, out, encoding)?;
                 if frames.len() >= BATCH {
                     sink.append(frames.batch()?)?;
                 }
@@ -613,7 +662,7 @@ pub(crate) async fn read(
     if let Some(meta) = sink.finish(out)? {
         extraction.streams.push(meta);
     }
-    let raw_index = 1 + decoders.streams.len();
+    let raw_index = decoders.next_index();
     decoders.finish(out, &mut extraction)?;
     if error_frames > 0 {
         extraction.notes.push(format!(
