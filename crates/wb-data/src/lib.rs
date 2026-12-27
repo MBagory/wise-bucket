@@ -17,6 +17,7 @@ pub mod store;
 pub mod tables;
 
 mod can;
+mod candump;
 mod checks;
 mod dataflash;
 mod db3;
@@ -37,7 +38,7 @@ mod ulog;
 
 /// Version of the extraction output. Bump it whenever the content of extracted
 /// streams changes: every recording is then extracted again automatically.
-pub const EXTRACTOR_VERSION: u32 = 12;
+pub const EXTRACTOR_VERSION: u32 = 13;
 
 /// Name of the single stream of a table-like file (CSV, JSON Lines, Parquet, Arrow IPC).
 pub const TABLE_STREAM: &str = "table";

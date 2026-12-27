@@ -22,3 +22,4 @@
 
 # Crosscheck reports, not versioned
 evals/reports/
+__pycache__/

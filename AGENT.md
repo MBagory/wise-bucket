@@ -20,7 +20,7 @@ database: none; Parquet files on disk, queried by DataFusion in-process; file lo
 store_format: one Parquet file per stream (ZSTD, page statistics, 8,192-row pages); datafusion 54.1, parquet 58, re_ros_msg 0.45 and rerun 0.45 share arrow 58: upgrade together  # ADR 0021
 metrics: the agent writes SQL; extraction only runs checks (gaps, early stops, t backwards, flat streams) into notes (ADR 0032) (sql tool, wisebucket sql); locked down (SQLOptions, only store tables, 30 s, 1 GB); results capped at ~60 KB (MAX_BYTES), paging and downsampling are the agent's SQL  # ADR 0010, 0017
 ingestion: background worker per MCP session; discovery every minute; child process `nice wisebucket ingest root:path`; newest first; pause under 10 GB free  # ADR 0012
-formats: ROS 1 bags (rosbag1), ROS 2 bags (MCAP, .db3 incl. Humble via bundled definitions), MCAP (ROS 2, protobuf, JSON), ULog, MAVLink tlog, ArduPilot DataFlash, CAN ASC/BLF (signals from a confirmed DBC), MDF4, NMEA 0183/2000, CSV, JSON Lines, Parquet, Arrow IPC; a format ships only when an external Rust crate decodes it  # ADR 0016, 0029, 0030
+formats: ROS 1 bags (rosbag1), ROS 2 bags (MCAP, .db3 incl. Humble via bundled definitions), MCAP (ROS 2, protobuf, JSON), ULog, MAVLink tlog, ArduPilot DataFlash, CAN ASC/BLF/candump (signals from a confirmed DBC; NMEA 2000 in candump recognized by its PGNs), MDF4, NMEA 0183/2000, CSV, JSON Lines, Parquet, Arrow IPC; a format ships only when an external Rust crate decodes it  # ADR 0016, 0029, 0030, 0047
 readers: native rust; no Python readers; no Bagel                                       # ADR 0002
 config: user TOML only (user-wide; no project layer); roots declared by the engineer; no MCP tool may add or widen roots  # ADR 0004
 context: what the engineer says about recordings, in context.toml next to config.toml; `note` tool / `wisebucket note`; shown as recordings.context (map, most specific target wins); `hardware` is a key, not a column  # ADR 0025
@@ -52,7 +52,7 @@ delivery: one step at a time; after each, the CI gate (fmt, clippy, tests, netwo
 
 ```
 crates/wb-core     config, data roots and the walk that finds recordings, errors, fsutil (atomic writes, file locks), paths, samples
-crates/wb-data     readers (mcap_reader, db3, ulog, tlog, dataflash, can, mdf4, nmea0183, nmea2000, tabular, ros2 + bundled definitions), payload, raw, checks, rows (streams from JSON-like rows), columns, sink (Parquet writer), store (layout, statuses, ingest), sql (DataFusion, stream(), properties), tables, rerun
+crates/wb-data     readers (mcap_reader, db3, ulog, tlog, dataflash, can, candump, mdf4, nmea0183, nmea2000, tabular, ros2 + bundled definitions), payload, raw, checks, rows (streams from JSON-like rows), columns, sink (Parquet writer), store (layout, statuses, ingest), sql (DataFusion, stream(), properties), tables, rerun
 crates/wb-server   CLI (clap) + MCP server (rmcp 3.x): src/cli.rs, src/commands/*, src/mcp.rs, src/worker.rs
 crates/wb-data/tests        format tests on generated fixtures (exact values), SQL lockdown
 crates/wb-server/tests      acceptance tests (real binary + real MCP client); samples.rs needs the network (--ignored)

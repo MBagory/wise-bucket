@@ -7,7 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **CAN logs from Linux:** logs written by `candump -l` or `-L` (`.log`) are read like the Vector ones: every frame in the stream `frames`, and signals decoded with the DBC files you confirm. A log of an NMEA 2000 bus (boats) is recognized and gives one stream per message, without a DBC ([ADR 0047](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0047-candump-logs.md)).
 - **A new engineering tenet, "Point, don't conclude":** Wise Bucket chooses what to show first by a stated rule, and leaves what a finding means to the agent and the engineer ([ADR 0045](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0045-point-dont-conclude.md)). Seven [rules for notes](https://github.com/MBagory/wise-bucket/blob/main/docs/notes-rules.md) apply it to `recordings.notes`.
+
+### Fixed
+
+- **Long NMEA 2000, NMEA 0183 and MAVLink logs keep every field:** a field first set after the first 8,192 messages of its stream was left out without a word, and one that is a number in some messages and a text in others made the whole recording fail. Every recording is extracted again.
 
 ## [0.4.1] - 2026-12-17
 
