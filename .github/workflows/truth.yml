@@ -1,0 +1,44 @@
+name: Truth
+
+# What the notes say of known problems (docs/truth.md): only when code changes, the downloads are large.
+on:
+  push:
+    branches: [develop]
+    paths: ["crates/**", "Cargo.*", ".github/workflows/truth.yml"]
+  pull_request:
+    paths: ["crates/**", "Cargo.*", ".github/workflows/truth.yml"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  truth:
+    name: truth (${{ matrix.test }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { test: uav_sead, file: uav-sead }
+          - { test: basic, file: basic }
+          - { test: coresense, file: coresense }
+          - { test: alfa, file: alfa }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: samples
+      - run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+      - name: Cache labelled recordings
+        uses: actions/cache@v6
+        with:
+          path: target/tmp/truth
+          key: truth-${{ matrix.test }}-${{ hashFiles(format('crates/wb-server/tests/truth/{0}.json', matrix.file)) }}
+          restore-keys: truth-${{ matrix.test }}-
+      - name: Check what the notes say of known problems
+        run: cargo test -p wisebucket --test truth ${{ matrix.test }} -- --ignored --exact

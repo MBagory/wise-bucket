@@ -33,6 +33,12 @@ Each expected file starts with the totals. `events` are problems with a clear mo
 
 A note that gives many times points to some problems by accident. `by_luck` is how many problems the times in the notes would hit if each problem were at a random moment of its recording: the closer `found` is to it, the less the result means. Quoted messages don't count as luck.
 
+## What it doesn't protect
+
+- **Mostly two kinds of remark.** With the notes of December 2026, 26 of the 49 problems found rely only on the quoted log message, 8 only on a gap, and 15 have both. Removing the remarks on streams that stop early, constant columns or clocks loses no problem: the test only reports quieter recordings. The unit tests of `checks.rs` cover those.
+- **Fewer pointers isn't better by itself.** Read "quieter" as a change to explain, not as a gain.
+- **It says nothing about the agent's answer**, only about where the notes send it.
+
 ## Comparing two versions
 
 On the branch that changes the notes, with these tests merged in:
