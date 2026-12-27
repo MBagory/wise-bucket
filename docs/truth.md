@@ -27,6 +27,23 @@ WB_TRUTH_UPDATE=1 cargo test -p wisebucket --test truth -- --ignored
 
 `missed` is not a bug by itself: it records what the notes don't show yet.
 
+## The score
+
+Each expected file starts with the totals. `events` are problems with a clear moment (a failsafe, a crash, a sensor that fails); `labels` are ranges an expert marked by eye, often long and without a clear beginning.
+
+A note that gives many times points to some problems by accident. `by_luck` is how many problems the times in the notes would hit if each problem were at a random moment of its recording: the closer `found` is to it, the less the result means. Quoted messages don't count as luck.
+
+## Comparing two versions
+
+On the branch that changes the notes, with these tests merged in:
+
+```sh
+WB_TRUTH_UPDATE=1 cargo test -p wisebucket --test truth -- --ignored
+python3 crates/wb-server/tests/truth/compare.py <branch or commit before the change>
+```
+
+It prints the score of each dataset before and after, then each problem gained or lost. The first run downloads 1.9 GB; a run then takes about 4 minutes on 4 cores.
+
 ## Datasets
 
 | Dataset | Format | Recordings | Truth | Limits |

@@ -4,6 +4,7 @@
 //! Each `truth/<dataset>.json` lists recordings and their known problems, which never come
 //! from Wise Bucket; `truth/<dataset>.expected.json` says how well the notes point to each
 //! today. Any difference fails the test, so a problem once found cannot be lost silently.
+//! `truth/compare.py` shows what changed since another branch.
 //!
 //! ```text
 //! cargo test -p wisebucket --test truth -- --ignored
@@ -26,6 +27,10 @@ const FIRST_S: f64 = 10.0;
 const MARGIN_S: f64 = 1.0;
 /// Longest wait for a dataset: about 2 minutes in a debug build on 4 cores.
 const EXTRACTION: Duration = Duration::from_secs(20 * 60);
+/// Moments tried in a recording to measure luck.
+const MOMENTS: u32 = 200;
+/// The source of problems a person marked by eye: ranges, often long, without a clear event.
+const LABEL: &str = "expert label";
 /// Characters of a logged message a note must quote.
 const QUOTED: usize = 60;
 
@@ -62,6 +67,7 @@ struct Recording {
 #[derive(Deserialize)]
 struct Problem {
     what: String,
+    source: String,
     /// Seconds since boot for drone logs, since the recording started for bags.
     start: f64,
     end: f64,
@@ -92,6 +98,44 @@ enum Outcome {
     Ordinary {
         pointers: usize,
     },
+}
+
+/// A dataset's result: the outcomes, and what they add up to.
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+struct Report {
+    /// Problems with a clear moment.
+    events: Score,
+    /// Problems marked by eye.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    labels: Option<Score>,
+    ordinary: Ordinary,
+    recordings: BTreeMap<String, Outcome>,
+}
+
+#[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
+struct Score {
+    problems: usize,
+    found: usize,
+    /// How many the times in the notes would hit if each problem were at a random moment.
+    by_luck: f64,
+}
+
+#[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
+struct Ordinary {
+    recordings: usize,
+    pointers: usize,
+}
+
+/// What the notes of a recording say, and when it was recorded.
+struct Notes {
+    summary: String,
+    /// Each stream and its notes.
+    streams: Vec<(String, String)>,
+    /// Where the clock of the problems starts, in seconds since midnight UTC.
+    origin: Option<f64>,
+    /// First second of the recording in that clock, and its duration.
+    first: f64,
+    duration: f64,
 }
 
 /// Times quoted by a note after "at" or "after", in the clock of the problems: `162.7 s`, or a
@@ -130,47 +174,99 @@ fn names(note: &str, stream: &str) -> bool {
         .any(|(i, _)| !note[..i].ends_with(part) && !note[i + stream.len()..].starts_with(part))
 }
 
-fn points_to(note: &str, p: &Problem, origin: Option<f64>) -> bool {
-    let until = p.end.min(p.start + FIRST_S) + MARGIN_S;
-    let quoted = |m: &String| note.contains(&m.chars().take(QUOTED).collect::<String>());
-    p.messages.iter().any(quoted)
-        || times(note, origin)
-            .iter()
-            .any(|t| (p.start - MARGIN_S..=until).contains(t))
+/// Whether a time in the note falls in the first seconds of a problem that starts at `start`.
+fn gives_time(note: &str, p: &Problem, start: f64, origin: Option<f64>) -> bool {
+    let until = start + (p.end - p.start).min(FIRST_S) + MARGIN_S;
+    times(note, origin)
+        .iter()
+        .any(|t| (start - MARGIN_S..=until).contains(t))
 }
 
-fn outcome(
-    rec: &Recording,
-    summary: &str,
-    streams: &[(String, String)],
-    origin: Option<f64>,
-) -> Outcome {
+fn quotes(note: &str, p: &Problem) -> bool {
+    p.messages
+        .iter()
+        .any(|m| note.contains(&m.chars().take(QUOTED).collect::<String>()))
+}
+
+/// Where a note passes `points`, among those that name the problem's stream when it is known.
+fn found(n: &Notes, p: &Problem, points: impl Fn(&str) -> bool) -> Found {
+    let is = |s: &str| p.stream.as_ref().is_none_or(|want| want == s);
+    let named = p.stream.as_ref().is_none_or(|s| names(&n.summary, s));
+    if named && points(&n.summary) {
+        Found::Summary
+    } else if n.streams.iter().any(|(s, note)| is(s) && points(note)) {
+        Found::Stream
+    } else {
+        Found::Missed
+    }
+}
+
+fn outcome(rec: &Recording, n: &Notes) -> Outcome {
     if rec.problems.is_empty() {
-        let named = streams.iter().filter(|(s, _)| names(summary, s)).count();
+        let named = n.streams.iter().filter(|(s, _)| names(&n.summary, s));
         return Outcome::Ordinary {
-            pointers: named + times(summary, origin).len(),
+            pointers: named.count() + times(&n.summary, n.origin).len(),
         };
     }
-    let found = |p: &Problem| {
-        let is = |s: &str| p.stream.as_ref().is_none_or(|want| want == s);
-        let named = p.stream.as_ref().is_none_or(|s| names(summary, s));
-        if named && points_to(summary, p, origin) {
-            Found::Summary
-        } else if streams
-            .iter()
-            .any(|(s, note)| is(s) && points_to(note, p, origin))
-        {
-            Found::Stream
-        } else {
-            Found::Missed
-        }
-    };
+    let points =
+        |p: &Problem, note: &str| quotes(note, p) || gives_time(note, p, p.start, n.origin);
     Outcome::Problems(
         rec.problems
             .iter()
-            .map(|p| (format!("{} at {} s", p.what, p.start), found(p)))
+            .map(|p| {
+                let level = found(n, p, |note| points(p, note));
+                (format!("{} at {} s", p.what, p.start), level)
+            })
             .collect(),
     )
+}
+
+/// The share of the recording's moments where the notes would point to the problem by their
+/// times alone.
+fn luck(n: &Notes, p: &Problem) -> f64 {
+    let hits = (0..MOMENTS).filter(|i| {
+        let start = n.first + n.duration * (f64::from(*i) + 0.5) / f64::from(MOMENTS);
+        found(n, p, |note| gives_time(note, p, start, n.origin)) != Found::Missed
+    });
+    hits.count() as f64 / f64::from(MOMENTS)
+}
+
+fn report(notes: &[(&Recording, Notes)]) -> Report {
+    let mut recordings = BTreeMap::new();
+    let mut ordinary = Ordinary::default();
+    let (mut events, mut labels) = (Score::default(), Score::default());
+    for (rec, n) in notes {
+        let outcome = outcome(rec, n);
+        match &outcome {
+            Outcome::Ordinary { pointers } => {
+                ordinary.recordings += 1;
+                ordinary.pointers += pointers;
+            }
+            Outcome::Problems(levels) => {
+                for p in &rec.problems {
+                    let level = levels[&format!("{} at {} s", p.what, p.start)];
+                    let score = if p.source == LABEL {
+                        &mut labels
+                    } else {
+                        &mut events
+                    };
+                    score.problems += 1;
+                    score.found += usize::from(level != Found::Missed);
+                    score.by_luck += luck(n, p);
+                }
+            }
+        }
+        recordings.insert(rec.path.clone(), outcome);
+    }
+    for score in [&mut events, &mut labels] {
+        score.by_luck = (score.by_luck * 10.0).round() / 10.0;
+    }
+    Report {
+        events,
+        labels: (labels.problems > 0).then_some(labels),
+        ordinary,
+        recordings,
+    }
 }
 
 /// One line per difference, the losses first.
@@ -288,18 +384,22 @@ async fn check(name: &str) {
     })
     .await;
 
-    let mut got = BTreeMap::new();
+    let mut notes = Vec::new();
     for r in &data.recordings {
         let id = format!("t:{}", r.path);
         let text = |v: &serde_json::Value| v.as_str().unwrap_or_default().to_string();
         let q = s
             .sql(&format!(
-                "SELECT notes, start FROM recordings WHERE recording = '{id}'"
+                "SELECT notes, start, extract(epoch FROM start) AS since_1970, \
+                 extract(epoch FROM \"end\") - extract(epoch FROM start) AS duration \
+                 FROM recordings WHERE recording = '{id}'"
             ))
             .await;
         assert_eq!(q["row_count"], 1, "{id}: {q:#}");
         let summary = text(&q["rows"][0]["notes"]);
         let start = text(&q["rows"][0]["start"]);
+        let since_1970 = q["rows"][0]["since_1970"].as_f64().unwrap();
+        let duration = q["rows"][0]["duration"].as_f64().unwrap();
         let q = s
             .sql(&format!(
                 "SELECT stream, notes FROM streams WHERE recording = '{id}'"
@@ -317,22 +417,48 @@ async fn check(name: &str) {
                 "SELECT value FROM properties WHERE recording = '{id}' AND key = 'boot_utc'"
             ))
             .await;
-        let origin = q["rows"][0]["value"].as_str().unwrap_or(&start);
-        let origin = origin
-            .split_once('T')
-            .and_then(|(_, time)| day_seconds(time.trim_end_matches('Z')));
-        got.insert(r.path.clone(), outcome(r, &summary, &streams, origin));
+        let boot = q["rows"][0]["value"].as_str().unwrap_or(&start);
+        let clock = |at: &str| {
+            at.split_once('T')
+                .and_then(|(_, time)| day_seconds(time.trim_end_matches('Z')))
+        };
+        let origin = clock(boot);
+        let first = match (clock(&start), origin) {
+            // A log without a date counts from boot, stored as 1970.
+            _ if since_1970 < 86_400.0 * 365.0 => since_1970,
+            (Some(start), Some(origin)) => (start - origin).rem_euclid(86_400.0),
+            _ => panic!("{id}: no start"),
+        };
+        let n = Notes {
+            summary,
+            streams,
+            origin,
+            first,
+            duration,
+        };
+        notes.push((r, n));
     }
     s.close().await;
 
+    let got = report(&notes);
+    eprintln!(
+        "{name}: {:?} {:?} {:?}",
+        got.events, got.labels, got.ordinary
+    );
     let file = format!("{name}.expected.json");
     if std::env::var_os("WB_TRUTH_UPDATE").is_some() {
         let json = serde_json::to_string_pretty(&got).unwrap();
         std::fs::write(dir.join(file), json + "\n").unwrap();
         return;
     }
-    let expected = serde_json::from_str(&read(file).unwrap()).unwrap();
-    let diff = differences(&expected, &got);
+    let expected: Report = serde_json::from_str(&read(file).unwrap()).unwrap();
+    let mut diff = differences(&expected.recordings, &got.recordings);
+    if diff.is_empty() && expected != got {
+        diff.push(format!(
+            "by luck: {:?} {:?} -> {:?} {:?}",
+            expected.events, expected.labels, got.events, got.labels
+        ));
+    }
     assert!(
         diff.is_empty(),
         "{name}: the notes changed on {} known case(s). If every change is wanted, run again \
@@ -370,6 +496,7 @@ async fn alfa() {
 fn a_note_points_by_time_and_stream() {
     let p = Problem {
         what: "attitude estimate stops".into(),
+        source: "pyulog".into(),
         start: 162.7,
         end: 176.9,
         stream: Some("vehicle_attitude".into()),
@@ -384,8 +511,16 @@ fn a_note_points_by_time_and_stream() {
     let gap = "1 gap(s), largest 14.2 s in vehicle_attitude at 162.682 s; 3 event(s)";
     let other = "1 gap(s), largest 14.2 s in vehicle_attitude_setpoint at 162.682 s";
     let detail = |note: &str| vec![("vehicle_attitude".to_string(), note.to_string())];
+    let notes = |summary: &str, streams: &[(String, String)]| Notes {
+        summary: summary.into(),
+        streams: streams.to_vec(),
+        origin: None,
+        first: 100.0,
+        duration: 100.0,
+    };
     let level =
-        |summary: &str, streams: &[(String, String)]| match outcome(&rec, summary, streams, None) {
+        |summary: &str, streams: &[(String, String)]| match outcome(&rec, &notes(summary, streams))
+        {
             Outcome::Problems(m) => *m.values().next().unwrap(),
             o => panic!("{o:?}"),
         };
@@ -404,6 +539,9 @@ fn a_note_points_by_time_and_stream() {
         level("vehicle_attitude, first: \"Attitude lost\"", &[]),
         Found::Summary
     );
+    // Within 12 s of the only time given, in a recording of 100 s.
+    assert_eq!(luck(&notes(gap, &[]), &rec.problems[0]), 0.12);
+    assert_eq!(luck(&notes(other, &[]), &rec.problems[0]), 0.0);
     assert_eq!(times("after 3.5 s, at 20 ms, at 7 s;", None), [3.5, 7.0]);
     let utc = "in PSCE at 2022-07-27 00:00:09.5; 3 more";
     assert_eq!(times(utc, day_seconds("23:59:59")), [10.5]);
