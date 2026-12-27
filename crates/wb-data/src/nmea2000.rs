@@ -203,6 +203,172 @@ impl Raw {
     }
 }
 
+/// Whether most of these 29-bit identifiers, out of `frames` frames, are messages of the
+/// NMEA 2000 range that canboat's database names. J1939 (trucks, engines) uses the same
+/// identifiers with other PGNs, almost all below that range.
+pub(crate) fn is_nmea2000(ids: &[u32], frames: usize) -> bool {
+    const FIRST: u32 = 0x1F000;
+    let db = Database::embedded(Units::Si);
+    let known = ids
+        .iter()
+        .map(|id| canboat::codec::can_id::decompose(*id).1)
+        .filter(|pgn| *pgn >= FIRST && db.first_pgn(*pgn).is_some_and(|p| p.fallback != Some(true)))
+        .count();
+    known > 0 && known * 2 > frames
+}
+
+/// The decoded messages of a capture, one stream per PGN: canboat's `Decoder` loop, counting
+/// for the notes what it only logs: fast-packet frames that end up in no message, and frames
+/// or messages it refuses.
+pub(crate) struct Messages {
+    db: &'static Database,
+    /// One per bus: two buses may use the same source addresses.
+    reassemblers: Vec<(Option<String>, Reassembler)>,
+    rows: Rows,
+    pgns: BTreeMap<u32, u64>,
+    decoded: BTreeMap<u32, u64>,
+    /// Per fast-packet PGN: its frames, and the frames its complete messages took.
+    fast: BTreeMap<u32, (u64, u64)>,
+    refused: u64,
+    first_refusal: Option<String>,
+    unit_notes: BTreeMap<&'static str, String>,
+}
+
+impl Messages {
+    /// `first_index` numbers the first stream's file.
+    pub fn new(out: &Path, first_index: usize) -> Self {
+        Self {
+            db: Database::embedded(Units::Si),
+            reassemblers: Vec::new(),
+            rows: Rows::new(out, first_index),
+            pgns: BTreeMap::new(),
+            decoded: BTreeMap::new(),
+            fast: BTreeMap::new(),
+            refused: 0,
+            first_refusal: None,
+            unit_notes: BTreeMap::new(),
+        }
+    }
+
+    /// The dataset number of a stream created after these.
+    pub fn next_index(&self) -> usize {
+        self.rows.next_index()
+    }
+
+    fn refuse(&mut self, e: &dyn std::fmt::Display) {
+        self.refused += 1;
+        self.first_refusal.get_or_insert_with(|| e.to_string());
+    }
+
+    /// Adds a frame; `interface`, when the capture names its buses, becomes a column.
+    pub fn push(&mut self, f: Frame, interface: Option<&str>) -> Result<()> {
+        let db = self.db;
+        *self.pgns.entry(f.pgn).or_default() += 1;
+        let packet_type = match db.first_pgn(f.pgn).or_else(|| db.fallback_pgn(f.pgn)) {
+            Some(p) if p.packet_type == PacketType::Fast => FramePacketType::Fast,
+            Some(p) if p.packet_type == PacketType::Single => FramePacketType::Single,
+            _ => FramePacketType::Other,
+        };
+        let (pgn, fragment) = (
+            f.pgn,
+            packet_type == FramePacketType::Fast && f.data.len() <= 8,
+        );
+        if fragment {
+            self.fast.entry(pgn).or_default().0 += 1;
+        }
+        let bus = match self
+            .reassemblers
+            .iter()
+            .position(|(i, _)| i.as_deref() == interface)
+        {
+            Some(i) => i,
+            None => {
+                self.reassemblers
+                    .push((interface.map(str::to_string), Reassembler::new()));
+                self.reassemblers.len() - 1
+            }
+        };
+        let assembled = match self.reassemblers[bus].1.push(f, packet_type) {
+            Reassembled::PassThrough(f) => f,
+            Reassembled::Complete(f) => {
+                // A fast packet of n bytes takes 1 + n / 7 frames.
+                if fragment {
+                    self.fast.entry(pgn).or_default().1 += 1 + f.data.len() as u64 / 7;
+                }
+                f
+            }
+            Reassembled::Partial => return Ok(()),
+            Reassembled::Error(e) => {
+                self.refuse(&e);
+                return Ok(());
+            }
+        };
+        let m = match db.decode(&assembled) {
+            Ok(m) => m,
+            Err(e) => {
+                self.refuse(&e);
+                return Ok(());
+            }
+        };
+        let t = m.timestamp.as_deref().and_then(timestamp_ns).unwrap_or(0);
+        *self.decoded.entry(m.pgn).or_default() += 1;
+        if !self.unit_notes.contains_key(m.id)
+            && let Some(u) = units(&m)
+        {
+            self.unit_notes.insert(m.id, u);
+        }
+        let mut row = row(&m);
+        if let Some(i) = interface {
+            row.insert("interface".into(), i.into());
+        }
+        self.rows
+            .push(m.id, &format!("PGN {}", m.pgn), "nmea2000", t, row)
+    }
+
+    /// The streams, and the notes on what is in none of them.
+    pub async fn finish(self, out: &Path) -> Result<Extraction> {
+        let mut extraction = self.rows.finish(out).await?;
+        for s in &mut extraction.streams {
+            if let Some(u) = self.unit_notes.get(s.name.as_str()) {
+                s.notes.push(u.clone());
+            }
+        }
+        let not_decoded: Vec<String> = self
+            .pgns
+            .iter()
+            .filter(|(pgn, _)| !self.decoded.contains_key(pgn))
+            .map(|(pgn, n)| format!("{pgn} ({n})"))
+            .collect();
+        if !not_decoded.is_empty() {
+            extraction.notes.push(format!(
+                "frames of PGNs not decoded, kept in stream {FRAMES}: {}",
+                not_decoded.join(", ")
+            ));
+        }
+        let left: Vec<(u32, u64)> = self
+            .fast
+            .iter()
+            .filter(|(_, (n, used))| n > used)
+            .map(|(pgn, (n, used))| (*pgn, n - used))
+            .collect();
+        if !left.is_empty() {
+            let total: u64 = left.iter().map(|(_, n)| n).sum();
+            let by_pgn: Vec<String> = left.iter().map(|(pgn, n)| format!("{pgn} ({n})")).collect();
+            extraction.notes.push(format!(
+                "{total} fast-packet frame(s) in no message (frames missing or repeated), by PGN: {}",
+                by_pgn.join(", ")
+            ));
+        }
+        if let Some(first) = self.first_refusal {
+            extraction.notes.push(format!(
+                "{} frame(s) or message(s) canboat refused, first: {first}",
+                self.refused
+            ));
+        }
+        Ok(extraction)
+    }
+}
+
 pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
     let bytes = std::fs::read(path).map_err(crate::sink::io_err(path.display()))?;
     let text = String::from_utf8_lossy(&bytes);
@@ -249,107 +415,19 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
         raw: Vec::new(),
     };
     raw.sink.meta.decoded = true;
-    let mut pgns: BTreeMap<u32, u64> = BTreeMap::new();
     for (f, line) in frames.iter().zip(&lines) {
         raw.push(f, line)?;
-        *pgns.entry(f.pgn).or_default() += 1;
     }
     raw.flush()?;
 
-    // canboat's `Decoder` loop, counting for the notes what it only logs: fast-packet frames
-    // that end up in no message, and frames or messages it refuses.
-    let db = Database::embedded(Units::Si);
-    let mut reassembler = Reassembler::new();
-    let mut rows = Rows::new(out, 1);
-    let mut decoded: BTreeMap<u32, u64> = BTreeMap::new();
-    // Per fast-packet PGN: its frames, and the frames its complete messages took.
-    let mut fast: BTreeMap<u32, (u64, u64)> = BTreeMap::new();
-    let (mut refused, mut first_refusal) = (0u64, None);
-    let mut unit_notes: BTreeMap<&str, String> = BTreeMap::new();
+    let mut messages = Messages::new(out, 1);
     for f in frames {
-        let packet_type = match db.first_pgn(f.pgn).or_else(|| db.fallback_pgn(f.pgn)) {
-            Some(p) if p.packet_type == PacketType::Fast => FramePacketType::Fast,
-            Some(p) if p.packet_type == PacketType::Single => FramePacketType::Single,
-            _ => FramePacketType::Other,
-        };
-        let (pgn, fragment) = (
-            f.pgn,
-            packet_type == FramePacketType::Fast && f.data.len() <= 8,
-        );
-        if fragment {
-            fast.entry(pgn).or_default().0 += 1;
-        }
-        let assembled = match reassembler.push(f, packet_type) {
-            Reassembled::PassThrough(f) => f,
-            Reassembled::Complete(f) => {
-                // A fast packet of n bytes takes 1 + n / 7 frames.
-                if fragment {
-                    fast.entry(pgn).or_default().1 += 1 + f.data.len() as u64 / 7;
-                }
-                f
-            }
-            Reassembled::Partial => continue,
-            Reassembled::Error(e) => {
-                refused += 1;
-                first_refusal.get_or_insert_with(|| e.to_string());
-                continue;
-            }
-        };
-        let m = match db.decode(&assembled) {
-            Ok(m) => m,
-            Err(e) => {
-                refused += 1;
-                first_refusal.get_or_insert_with(|| e.to_string());
-                continue;
-            }
-        };
-        let t = m.timestamp.as_deref().and_then(timestamp_ns).unwrap_or(0);
-        *decoded.entry(m.pgn).or_default() += 1;
-        if !unit_notes.contains_key(m.id)
-            && let Some(u) = units(&m)
-        {
-            unit_notes.insert(m.id, u);
-        }
-        rows.push(m.id, &format!("PGN {}", m.pgn), "nmea2000", t, row(&m))?;
+        messages.push(f, None)?;
     }
-    let raw_index = rows.next_index();
-    let mut extraction = rows.finish(out).await?;
-    for s in &mut extraction.streams {
-        if let Some(u) = unit_notes.get(s.name.as_str()) {
-            s.notes.push(u.clone());
-        }
-    }
+    let raw_index = messages.next_index();
+    let mut extraction = messages.finish(out).await?;
     if let Some(meta) = raw.sink.finish(out)? {
         extraction.streams.insert(0, meta);
-    }
-    let not_decoded: Vec<String> = pgns
-        .iter()
-        .filter(|(pgn, _)| !decoded.contains_key(pgn))
-        .map(|(pgn, n)| format!("{pgn} ({n})"))
-        .collect();
-    if !not_decoded.is_empty() {
-        extraction.notes.push(format!(
-            "frames of PGNs not decoded, kept in stream {FRAMES}: {}",
-            not_decoded.join(", ")
-        ));
-    }
-    let left: Vec<(u32, u64)> = fast
-        .iter()
-        .filter(|(_, (n, used))| n > used)
-        .map(|(pgn, (n, used))| (*pgn, n - used))
-        .collect();
-    if !left.is_empty() {
-        let total: u64 = left.iter().map(|(_, n)| n).sum();
-        let by_pgn: Vec<String> = left.iter().map(|(pgn, n)| format!("{pgn} ({n})")).collect();
-        extraction.notes.push(format!(
-            "{total} fast-packet frame(s) in no message (frames missing or repeated), by PGN: {}",
-            by_pgn.join(", ")
-        ));
-    }
-    if let Some(first) = first_refusal {
-        extraction.notes.push(format!(
-            "{refused} frame(s) or message(s) canboat refused, first: {first}"
-        ));
     }
     extraction
         .notes
