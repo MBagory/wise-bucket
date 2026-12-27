@@ -74,14 +74,15 @@ Result: `wb-bench-<date>.tar.gz` with `out/env.txt` (instance, CPU, RAM, OS, eve
 `problems-1252.json`. Leave out `BENCH_N`, `REPS` and `BENCH_TOOLS` for the quick 3-size
 comparison (1, 600 and 1,252 flights, one run each, plus a second agent-alone run).
 
-Cost and time of the published setting (measured on 24 Dec, Opus 5.6, m7i.xlarge, run
-`results/run-2026-12-24b`): one run on 1,252 flights takes about 5 min with Wise Bucket ($2.80)
-and 10 to 13 min for the agent alone ($3.20–3.80), so the 10 runs take about 1.5 h and about
-$32 of API-equivalent usage. Before them, Wise Bucket indexes the 1,252 flights once (36 min,
-`index_s`), after the Wise Bucket build and the 11 GB download; grading follows. Plan on about
-2.5 to 3 h on the VM, so under $1 of EC2 at about $0.25/h on demand (check your region). On a
-subscription, $32 can exceed one 5-hour window: the run then pauses and resumes, so keep
-`MAX_HOURS` high (14). The quick 3-size comparison cost $24 on the same day, with 49 min of indexing (two sizes).
+Cost and time of the published setting (measured in the reference run `results/run-2026-12-24c`:
+Opus 5.6, m7i.xlarge, 24 Dec): one run on 1,252 flights took 5 to 7 min with Wise Bucket
+($2.50–3.80) and 10 to 16 min for the agent alone ($3.40–4.10), so the 10 runs took about 1.5 h
+and $34 of API-equivalent usage. Before them come the Wise Bucket build, the 11 GB download and
+indexing the 1,252 flights once (32 min, `index_s`); grading follows. Plan on about 2.5 to 3 h
+on the VM with an API key, so under $1 of EC2 at about $0.25/h on demand (check your region).
+On a subscription, $34 is more than one 5-hour window: that run paused 2.5 h for the limit
+(`limit_wait_s`), so plan on about 5 h and keep `MAX_HOURS` at 14. The quick 3-size comparison
+(`run-2026-12-24b`) cost $24, with 49 min of indexing (two sizes).
 
 ## Run it on your own machine
 
