@@ -9,7 +9,8 @@
 #   export CLAUDE_CODE_OAUTH_TOKEN=...   (from `claude setup-token`), or ANTHROPIC_API_KEY=...
 # Usage: benchmarks/vm/launch.sh
 # Env (optional): AWS_REGION, INSTANCE_TYPE (m7i.xlarge), DISK_GB (60), MAX_HOURS (10),
-#   and everything run.sh takes: BENCH, BENCH_REF, WB_REF, BENCH_MODEL, BENCH_N, BENCH_TOOLS, REPS.
+#   OUT_DIR (where the tarball goes), and what run.sh takes: BENCH, BENCH_REF, WB_REF, BENCH_MODEL,
+#   BENCH_N, BENCH_TOOLS, REPS, CLAUDE_VERSION, BENCH_QUESTION, BENCH_MAX_TURNS, BENCH_TIMEOUT_S.
 set -euo pipefail
 : "${CLAUDE_CODE_OAUTH_TOKEN:=}" "${ANTHROPIC_API_KEY:=}"
 [ -n "$CLAUDE_CODE_OAUTH_TOKEN$ANTHROPIC_API_KEY" ] || { echo "export CLAUDE_CODE_OAUTH_TOKEN (claude setup-token, subscription) or ANTHROPIC_API_KEY (API billing) first"; exit 1; }
@@ -51,7 +52,7 @@ echo "Connected to $IP."
 # 3. Start the run, detached; the safety net powers the instance off after MAX_HOURS.
 scp -q -i "$KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$HERE/run.sh" "ubuntu@$IP:run.sh"
 ENVV=""
-for v in BENCH BENCH_REF WB_REF BENCH_MODEL BENCH_N BENCH_TOOLS REPS CLAUDE_VERSION; do
+for v in BENCH BENCH_REF WB_REF BENCH_MODEL BENCH_N BENCH_TOOLS REPS CLAUDE_VERSION BENCH_QUESTION BENCH_MAX_TURNS BENCH_TIMEOUT_S; do
   [ -n "${!v:-}" ] && ENVV+="$v=$(printf %q "${!v}") "
 done
 "${SSH[@]}" "ubuntu@$IP" "sudo shutdown -h +$((MAX_HOURS * 60)) > /dev/null 2>&1; \
