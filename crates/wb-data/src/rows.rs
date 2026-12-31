@@ -269,3 +269,7 @@ mod tests {
         assert_eq!(left.len(), 1, "only data/ is left: {left:?}");
     }
 }
+
+#[cfg(test)]
+#[path = "explore_rows.rs"]
+mod explore_rows;

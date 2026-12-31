@@ -105,6 +105,15 @@ pub struct Row {
     pub dir: Option<PathBuf>,
 }
 
+#[cfg(test)]
+thread_local!(pub(crate) static V: std::cell::Cell<u32> = const { std::cell::Cell::new(EXTRACTOR_VERSION) });
+fn version_now() -> u32 {
+    #[cfg(test)]
+    return V.with(|v| v.get());
+    #[cfg(not(test))]
+    EXTRACTOR_VERSION
+}
+
 pub(crate) fn short_hash(parts: &[&[u8]]) -> String {
     let mut h = Sha256::new();
     for p in parts {
@@ -157,7 +166,7 @@ impl Store {
         let (size, mtime, version) = (
             c.size.to_le_bytes(),
             c.mtime_ns.to_le_bytes(),
-            EXTRACTOR_VERSION.to_le_bytes(),
+            version_now().to_le_bytes(),
         );
         let mut parts: Vec<&[u8]> = vec![&size, &mtime, &version];
         // A CAN log is extracted again when its DBC choice changes.

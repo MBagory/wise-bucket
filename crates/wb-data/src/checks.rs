@@ -254,7 +254,7 @@ fn periodic(sample: &mut [i64]) -> Option<i64> {
     }
     let close = sample
         .iter()
-        .filter(|d| (**d - median).abs() * 2 <= median)
+        .filter(|d| (**d - median).saturating_abs().saturating_mul(2) <= median)
         .count();
     (close as f64 >= PERIODIC_SHARE * sample.len() as f64).then_some(median)
 }

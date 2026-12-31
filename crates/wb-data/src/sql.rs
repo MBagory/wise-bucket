@@ -567,7 +567,7 @@ fn properties_table(rows: &[Row]) -> datafusion::common::Result<MemTable> {
 }
 
 /// SQL `LIKE`: `%` matches any text, `_` one character.
-fn like(pattern: &str, text: &str) -> bool {
+pub(crate) fn like(pattern: &str, text: &str) -> bool {
     let p: Vec<char> = pattern.chars().collect();
     let t: Vec<char> = text.chars().collect();
     let (mut pi, mut ti) = (0, 0);

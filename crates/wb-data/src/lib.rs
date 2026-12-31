@@ -16,6 +16,8 @@ pub mod sql;
 pub mod store;
 pub mod tables;
 
+#[cfg(test)]
+mod explore;
 mod can;
 mod candump;
 mod checks;
