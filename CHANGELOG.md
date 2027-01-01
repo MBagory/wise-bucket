@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **A garbled NMEA 0183 sentence no longer fails the recording:** a byte that is not ASCII right after the `$` stopped the reader. The sentence is now kept as written.
 - **`stream()` finds recordings with a `%` in their name:** the pattern `'flights:flight%'` left out `flight%20one.ulg`.
 - **Two agent sessions:** when an extraction was killed just as another session started the same recording, the failure could replace the good result.
+- **Two installed versions no longer undo each other's work:** with the Claude Desktop bundle and the command line on different versions, each deleted the other's extractions and started again. The newest version now wins, and an older one asks to be updated ([ADR 0049](https://github.com/MBagory/wise-bucket/blob/main/docs/decisions/0049-newest-version-wins.md)). Versions up to 0.4.1 don't know this rule: update every one you have.
+- **A power cut can't leave empty recordings in the store:** extracted files are forced to the disk before they count as done.
 - **Large lidar recordings no longer fill the memory:** ROS messages over 64 KiB were held decoded, up to 8,192 of them, before being written, so the extraction of a 10 GB ROS 2 recording needed over 13 GB of memory and could be stopped by the system. It now peaks at about 0.5 GB, with the same data in the store.
 
 ## [0.4.1] - 2026-12-17

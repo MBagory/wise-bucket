@@ -8,12 +8,14 @@
 //!     recording.json          the recording and its streams
 //!     data/NNNN.parquet       one Parquet file per stream
 //!     error.txt               instead of the above, when extraction failed
+//!     extractor_version       the version that wrote it, so that older ones leave it alone
 //!     metrics-<hash>.*        the precomputed metrics (see `metrics`)
 //! ```
 //!
 //! The store is derived data: deleting it is safe, everything is extracted again.
 //! Several processes (agent windows) share it; locks and atomic renames keep them
-//! from extracting a recording twice or reading a half-written one.
+//! from extracting a recording twice or reading a half-written one. Files are on the
+//! disk before the rename, and the newest installed version wins (ADR 0049).
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -33,6 +35,10 @@ use crate::sink::{StreamMeta, io_err};
 
 /// Free space below which extraction pauses.
 const MIN_FREE_BYTES: u64 = 10 * 1024 * 1024 * 1024;
+
+/// Names the [`EXTRACTOR_VERSION`] that published a directory. Versions up to 15 may have
+/// left none: they count as older.
+const VERSION_FILE: &str = "extractor_version";
 
 /// What the store knows about one extracted recording (`recording.json`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -178,6 +184,20 @@ impl Store {
         self.dir.join(Self::key(c)).join(Self::fingerprint(c))
     }
 
+    /// Whether a newer version published this recording, or its failure. This version then
+    /// leaves it alone: replacing it would make the two undo each other's work forever
+    /// (ADR 0049).
+    fn is_newer(&self, c: &Candidate) -> bool {
+        std::fs::read_dir(self.dir.join(Self::key(c)))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|d| !d.file_name().to_string_lossy().starts_with('.'))
+            .filter_map(|d| std::fs::read_to_string(d.path().join(VERSION_FILE)).ok())
+            .filter_map(|v| v.trim().parse::<u32>().ok())
+            .any(|v| v > EXTRACTOR_VERSION)
+    }
+
     fn candidates_path(&self) -> PathBuf {
         self.dir.join("candidates.json")
     }
@@ -221,7 +241,8 @@ impl Store {
             let meta = Self::read_meta(&dir);
             let error = std::fs::read_to_string(dir.join("error.txt"))
                 .ok()
-                .or_else(|| meta.is_none().then(|| unreadable_meta(&dir)).flatten());
+                .or_else(|| meta.is_none().then(|| unreadable_meta(&dir)).flatten())
+                .or_else(|| (meta.is_none() && self.is_newer(c)).then(newer_message));
             let status = if !c.kind.supported() {
                 Status::Unsupported
             } else if meta.is_some() {
@@ -340,6 +361,7 @@ impl Store {
                 c.kind.supported()
                     && now_ns - c.mtime_ns >= settle.as_nanos() as i64
                     && !dir.exists()
+                    && !self.is_newer(c)
                     && !FileLock::is_held(&self.lock_path(c))
             })
             .collect();
@@ -364,6 +386,9 @@ impl Store {
             .into_iter()
             .filter_map(|r| {
                 let (meta, dir) = (r.meta?, r.dir?);
+                if meta.extractor_version > EXTRACTOR_VERSION {
+                    return None;
+                }
                 let phases = crate::events::phases(&meta, context.events_of(&r.recording));
                 (crate::metrics::state(&dir, &phases) == crate::metrics::State::Pending)
                     .then_some((r.recording, dir, phases))
@@ -378,14 +403,31 @@ impl Store {
             return Ok(());
         };
         let dir = self.current_dir(c);
-        if dir.exists() {
+        if dir.exists() || self.is_newer(c) {
             return Ok(());
         }
         let tmp = dir.with_file_name(format!(".tmp-fail-{}", std::process::id()));
         std::fs::create_dir_all(&tmp).map_err(io_err(tmp.display()))?;
         std::fs::write(tmp.join("error.txt"), message).map_err(io_err(tmp.display()))?;
-        std::fs::rename(&tmp, &dir).map_err(io_err(dir.display()))
+        publish(&tmp, &dir)
     }
+}
+
+/// Renames a complete temporary directory into place. Its files reach the disk first: a
+/// power cut must not leave empty files in a directory that looks complete.
+fn publish(tmp: &Path, dest: &Path) -> Result<()> {
+    std::fs::write(tmp.join(VERSION_FILE), EXTRACTOR_VERSION.to_string())
+        .map_err(io_err(tmp.display()))?;
+    fsutil::sync_dir(tmp)?;
+    std::fs::rename(tmp, dest).map_err(io_err(dest.display()))
+}
+
+/// What is said of a recording that a newer version extracted.
+pub fn newer_message() -> String {
+    format!(
+        "extracted by a newer Wise Bucket that shares this store: update this one ({}) to query it",
+        wb_core::VERSION
+    )
 }
 
 /// Why a published `recording.json` can't be read: a build with the same
@@ -405,6 +447,8 @@ pub enum Outcome {
     Extracted { streams: usize },
     /// Already extracted (or failed) for this version of the file.
     UpToDate,
+    /// A newer version extracted it: see [`newer_message`].
+    Newer,
     /// Another process is extracting it.
     Busy,
     /// The extraction failed; the error was recorded in the store.
@@ -421,6 +465,9 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
     let dest = store.current_dir(candidate);
     if dest.exists() {
         return Ok(Outcome::UpToDate);
+    }
+    if store.is_newer(candidate) {
+        return Ok(Outcome::Newer);
     }
     let parent = dest
         .parent()
@@ -472,7 +519,7 @@ pub async fn ingest(store: &Store, root: &Root, candidate: &Candidate) -> Result
             Outcome::Failed(e.message().to_string())
         }
     };
-    std::fs::rename(&tmp, &dest).map_err(io_err(dest.display()))?;
+    publish(&tmp, &dest)?;
     // Older versions of the file are superseded.
     for e in std::fs::read_dir(&parent).into_iter().flatten().flatten() {
         if e.path() != dest {
@@ -721,5 +768,54 @@ mod tests {
         drop(other);
         s.record_failure(&c, "killed").unwrap();
         assert!(s.current_dir(&c).join("error.txt").is_file());
+    }
+
+    /// Two installed versions on one store: the older one keeps its hands off.
+    #[tokio::test]
+    async fn an_older_version_leaves_a_newer_extraction_alone() {
+        let state = tempfile::tempdir().unwrap();
+        let s = Store::new(state.path());
+        let c = Candidate {
+            root: "bags".into(),
+            path: "a.mcap".into(),
+            kind: RecordingKind::Mcap,
+            size: 10,
+            mtime_ns: 5,
+            dbc: None,
+        };
+        let root = Root {
+            name: "bags".into(),
+            path: state.path().join("bags"),
+            include: vec![],
+            exclude: vec![],
+            origin: wb_core::config::Origin::Default,
+        };
+        s.write_candidates(std::slice::from_ref(&c)).unwrap();
+        let other = s.current_dir(&c).with_file_name("0123456789abcdef");
+        std::fs::create_dir_all(&other).unwrap();
+        std::fs::write(other.join("error.txt"), "x").unwrap();
+
+        // Without a version, or with an older one, it is replaced.
+        assert_eq!(s.pending(Duration::ZERO).len(), 1);
+        std::fs::write(other.join(VERSION_FILE), "1").unwrap();
+        assert_eq!(s.pending(Duration::ZERO).len(), 1);
+
+        let newer = (EXTRACTOR_VERSION + 1).to_string();
+        std::fs::write(other.join(VERSION_FILE), newer).unwrap();
+        assert!(s.pending(Duration::ZERO).is_empty());
+        assert_eq!(ingest(&s, &root, &c).await.unwrap(), Outcome::Newer);
+        s.record_failure(&c, "killed").unwrap();
+        assert!(other.is_dir() && !s.current_dir(&c).exists());
+        let row = s.rows().remove(0);
+        assert_eq!(row.status, Status::Failed);
+        assert!(row.error.unwrap().contains("update this one"));
+
+        // An older version's result gives way, and the new one says who wrote it.
+        std::fs::write(other.join(VERSION_FILE), "1").unwrap();
+        let outcome = ingest(&s, &root, &c).await.unwrap();
+        assert!(matches!(outcome, Outcome::Failed(_)), "{outcome:?}");
+        assert!(!other.exists());
+        let version = std::fs::read_to_string(s.current_dir(&c).join(VERSION_FILE)).unwrap();
+        assert_eq!(version, EXTRACTOR_VERSION.to_string());
     }
 }

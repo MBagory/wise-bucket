@@ -31,6 +31,10 @@ The message says why: a damaged file, or a feature Wise Bucket cannot read yet. 
 
 Most files that are cut (the recorder crashed, or lost power) or damaged are not refused: what comes before the damage is extracted, and `recordings.notes` says so.
 
+### "extracted by a newer Wise Bucket that shares this store"
+
+Two versions of Wise Bucket are installed, for example the Claude Desktop bundle and the command line, and the newer one extracted this recording. The older one leaves it alone, because replacing it would make the two undo each other's work. Update the older one. To go back to an older version for good, remove the newer one and [reset the store](guide.md#reset).
+
 ### Extraction is `paused`
 
 The store's disk has less than 10 GB free. Free some space (deleting the store is safe: see [Reset](guide.md#reset)), or move the store to another disk with `state_dir` in your configuration. Extraction resumes on its own.
@@ -156,7 +160,7 @@ Yes. Declare as many as you like with `wisebucket roots add <name> <path>`, netw
 
 ### Can I use several agent windows at the same time?
 
-Yes. Each window starts its own Wise Bucket process; they share the store and the extraction work, and never extract the same file twice.
+Yes. Each window starts its own Wise Bucket process; they share the store and the extraction work, and never extract the same file twice. Keep them on the same version: see [above](#extracted-by-a-newer-wise-bucket-that-shares-this-store).
 
 ### Where is my data, and how do I back it up?
 

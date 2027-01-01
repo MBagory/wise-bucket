@@ -213,6 +213,12 @@ pub async fn ingest(global: &GlobalArgs, recording: &str) -> Result<ExitCode> {
         }
         Outcome::UpToDate => ui::ok(format!("{recording}: already in the store")),
         Outcome::Busy => ui::ok(format!("{recording}: another session is extracting it")),
+        Outcome::Newer => {
+            return Err(err(
+                ErrorKind::RecordingUnreadable,
+                format!("{recording}: {}", store::newer_message()),
+            ));
+        }
         Outcome::Failed(message) => {
             return Err(err(
                 ErrorKind::RecordingUnreadable,
