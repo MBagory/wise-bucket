@@ -24,6 +24,51 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> Result<()> {
     std::fs::rename(&tmp, path).io_ctx(|| format!("rename to {}", path.display()))
 }
 
+/// Forces a directory's files to the disk, subdirectories included, so that a rename that
+/// publishes it can't outlive their content after a power cut.
+pub fn sync_dir(dir: &Path) -> Result<()> {
+    let mut files = Vec::new();
+    let mut dirs = vec![dir.to_path_buf()];
+    let mut next = 0;
+    while let Some(d) = dirs.get(next).cloned() {
+        next += 1;
+        let ctx = || format!("read {}", d.display());
+        for e in std::fs::read_dir(&d).io_ctx(ctx)? {
+            let e = e.io_ctx(ctx)?;
+            if e.file_type().io_ctx(ctx)?.is_dir() {
+                dirs.push(e.path());
+            } else {
+                files.push(e.path());
+            }
+        }
+    }
+    let last = files.pop();
+    for path in &files {
+        File::open(path)
+            .and_then(|f| to_drive(&f))
+            .io_ctx(|| format!("sync {}", path.display()))?;
+    }
+    // Some network file systems can't sync a directory: its files are what matters.
+    for d in &dirs {
+        let _ = File::open(d).and_then(|f| to_drive(&f));
+    }
+    if let Some(path) = last {
+        File::open(&path)
+            .and_then(|f| f.sync_all())
+            .io_ctx(|| format!("sync {}", path.display()))?;
+    }
+    Ok(())
+}
+
+/// Sends a file to the drive. On macOS, a `sync_all` must follow: it empties the drive's own
+/// cache, for every file sent before it, and is too slow to repeat for each one.
+fn to_drive(f: &File) -> std::io::Result<()> {
+    #[cfg(target_os = "macos")]
+    return rustix::fs::fsync(f).map_err(Into::into);
+    #[cfg(not(target_os = "macos"))]
+    f.sync_all()
+}
+
 /// Writes a file readable only by the current user (0600 on Unix), atomically.
 pub fn write_private(path: &Path, data: &[u8]) -> Result<()> {
     let dir = path.parent().unwrap_or(Path::new("."));
@@ -274,5 +319,16 @@ mod tests {
         drop(l);
         FileLock::acquire(&p).unwrap();
         assert!(available_space(d.path()).unwrap_or(1) > 0);
+    }
+
+    #[test]
+    fn syncs_every_file_of_a_directory() {
+        let d = tempfile::tempdir().unwrap();
+        sync_dir(d.path()).unwrap();
+        std::fs::create_dir(d.path().join("data")).unwrap();
+        std::fs::write(d.path().join("data/0000.parquet"), "x").unwrap();
+        std::fs::write(d.path().join("recording.json"), "{}").unwrap();
+        sync_dir(d.path()).unwrap();
+        assert!(sync_dir(&d.path().join("absent")).is_err());
     }
 }

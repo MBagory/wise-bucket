@@ -17,8 +17,8 @@ Which of the three finds real bugs in Wise Bucket, and at what cost to keep?
 2. **TLA+** (every order of events, on a 70-line model of one recording and two sessions):
    - Two sessions never extract the same recording at once.
    - A failure recorded without the lock could replace another session's good extraction. Reproduced, and fixed by taking the lock.
-   - Two installed versions with different `EXTRACTOR_VERSION`s delete each other's extractions, each time a session looks for recordings. Reproduced, open.
-   - Extracted files are not synced before they are published: a power cut just after could leave empty files that look complete. From the code, open.
+   - Two installed versions with different `EXTRACTOR_VERSION`s delete each other's extractions, each time a session looks for recordings. Reproduced, and settled by [ADR 0049](../decisions/0049-newest-version-wins.md).
+   - Extracted files are not synced before they are published: a power cut just after could leave empty files that look complete. From the code, fixed with the same ADR.
    - A query can lose its files when the recording is extracted again meanwhile. From the model, open.
 3. **Lean 4:** a copy of `merge_types` was proved independent of the order of batches, while the real code still failed: Arrow's own inference disagreed with it. Most risks here are at such borders (libraries, files, processes), which a proof of our code does not cover.
 

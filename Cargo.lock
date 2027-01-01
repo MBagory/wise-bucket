@@ -7352,6 +7352,7 @@ dependencies = [
  "dunce",
  "globset",
  "hex",
+ "rustix",
  "schemars",
  "serde",
  "serde_json",

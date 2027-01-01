@@ -277,7 +277,9 @@ fn write(
     let out = File::create(&tmp).map_err(io_err(tmp.display()))?;
     let mut w = ArrowWriter::try_new(out, schema(), Some(props)).map_err(parquet_err)?;
     w.write(&batch).map_err(parquet_err)?;
-    w.close().map_err(parquet_err)?;
+    let out = w.into_inner().map_err(parquet_err)?;
+    // On the disk before the summary says it is there.
+    out.sync_all().map_err(io_err(tmp.display()))?;
     std::fs::rename(&tmp, &target).map_err(io_err(target.display()))?;
     let json = serde_json::to_vec(&summary).map_err(|e| err(ErrorKind::Internal, e.to_string()))?;
     fsutil::write_atomic(&file(dir, h, "json"), &json)?;

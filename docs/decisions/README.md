@@ -52,3 +52,4 @@ These records are history: new designs follow the [engineering tenets](../tenets
 | [0042](0042-ros-1-with-rosbag1.md) | ROS 1 read with rosbag1 | 2026-12-08 | Accepted (updates [0014](0014-possible-features-instead-of-milestones.md), [0016](0016-formats-need-an-external-rust-decoder.md), [0030](0030-formats-of-0-2-0.md)) |
 | [0045](0045-point-dont-conclude.md) | Wise Bucket points, it doesn't conclude | 2026-12-26 | Accepted (adds [tenet 2](../tenets.md)) |
 | [0047](0047-candump-logs.md) | candump logs, read with canbus-log | 2026-12-27 | Accepted (updates [0030](0030-formats-of-0-2-0.md)) |
+| [0049](0049-newest-version-wins.md) | The newest installed version wins, and files reach the disk before they count | 2027-01-01 | Accepted (updates [0012](0012-trade-storage-for-query-speed.md)) |

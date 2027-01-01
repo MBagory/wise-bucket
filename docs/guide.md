@@ -183,7 +183,7 @@ Each recording has a **status**:
 | `done` | Extracted: its streams can be queried |
 | `pending` | Waiting to be extracted (only happens while a session is open) |
 | `extracting` | Being extracted |
-| `failed` | Could not be read; `error` says why. Retried when the file changes |
+| `failed` | Could not be read; `error` says why. Retried when the file changes. Also a recording that a newer Wise Bucket extracted: update this one |
 | `paused` | Waiting for free disk space |
 | `missing` | The file is gone; its data stays queryable |
 | `unsupported` | A format Wise Bucket cannot read yet |
@@ -385,6 +385,7 @@ wisebucket rerun --entity sensor_combined "SELECT t, \"accelerometer_m_s2[2]\" A
 | Tell what the files don't say | `wisebucket note flights: hardware=drone-2` |
 
 - **Several windows at once:** each agent window starts its own Wise Bucket process. They share the store and the extraction work.
+- **Several versions at once** (the Claude Desktop bundle and the command line, for example): the newest one wins. An older one leaves its extractions alone and shows those recordings as `failed`, asking to be updated. Versions up to 0.4.1 don't know this rule, so update them all.
 - **Machine-readable output:** `config`, `roots`, `sql` and `doctor` accept `--json`.
 
 ## Where things live
