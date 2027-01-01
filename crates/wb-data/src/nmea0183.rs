@@ -196,10 +196,12 @@ pub(crate) async fn read(path: &Path, out: &Path) -> Result<Extraction> {
             continue;
         }
         let address = l[1..].split(',').next().unwrap_or("");
-        let (talker, kind) = if address.starts_with('P') || address.len() < 3 {
-            (None, address)
-        } else {
-            (Some(&address[..2]), &address[2..])
+        // A garbled address may hold any character: no talker in it then.
+        let (talker, kind) = match address.split_at_checked(2) {
+            Some((talker, kind)) if !address.starts_with('P') && !kind.is_empty() => {
+                (Some(talker), kind)
+            }
+            _ => (None, address),
         };
         sentences.push(Sentence {
             text: l,

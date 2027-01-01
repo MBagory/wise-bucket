@@ -1,12 +1,14 @@
 //! MCAP files (alone, or as rosbag2 splits), read as a stream: chunks are
-//! decompressed on the way, and the file is never loaded whole.
+//! decompressed on the way, and the file is never loaded whole. A file that is cut (the
+//! recorder was stopped, or lost power) or damaged reads up to there, with a note.
 
 use std::collections::HashMap;
 use std::io::Read;
 use std::path::PathBuf;
 
+use mcap::McapError;
 use mcap::records::Record;
-use mcap::sans_io::linear_reader::{LinearReadEvent, LinearReader};
+use mcap::sans_io::linear_reader::{LinearReadEvent, LinearReader, LinearReaderOptions};
 use wb_core::error::{ErrorKind, Result, err};
 
 use crate::extract::{Schema, Topics};
@@ -18,16 +20,48 @@ fn unreadable(path: &std::path::Path, e: impl std::fmt::Display) -> wb_core::WbE
     )
 }
 
+/// Longest record accepted, unless the file itself is longer: a damaged length must not ask
+/// for more memory than there is.
+const MAX_RECORD: u64 = 1 << 30;
+
 /// Reads every message of `paths`, in order, into `topics`.
 pub(crate) fn read(paths: &[PathBuf], topics: &mut Topics) -> Result<()> {
     for path in paths {
         let mut file = std::fs::File::open(path).map_err(|e| unreadable(path, e))?;
-        let mut reader = LinearReader::new();
+        let size = file.metadata().map_err(|e| unreadable(path, e))?.len();
+        let limit = usize::try_from(size.max(MAX_RECORD)).unwrap_or(usize::MAX);
+        let mut reader = LinearReader::new_with_options(
+            LinearReaderOptions::default().with_record_length_limit(limit),
+        );
+        // Of several splits, which one.
+        let what = match path.file_name() {
+            Some(name) if paths.len() > 1 => name.to_string_lossy().into_owned(),
+            _ => "the file".into(),
+        };
+        // Whether a record was read: without any, this is no MCAP file.
+        let mut started = false;
+        let (mut orphans, mut bad_records) = (0u64, 0u64);
         // Per file: schema id → (name, encoding, definition), channel id → stream index.
         let mut schemas: HashMap<u16, (String, String, Vec<u8>)> = HashMap::new();
         let mut channels: HashMap<u16, usize> = HashMap::new();
         while let Some(event) = reader.next_event() {
-            match event.map_err(|e| unreadable(path, e))? {
+            let event = match event {
+                Ok(event) => event,
+                Err(e) if !started => return Err(unreadable(path, e)),
+                Err(McapError::UnexpectedEof) => {
+                    topics.note(format!(
+                        "{what} ends mid-record (cut, or the recorder stopped): its valid part was extracted"
+                    ));
+                    break;
+                }
+                Err(e) => {
+                    topics.note(format!(
+                        "{what} is damaged ({e}): the part before was extracted"
+                    ));
+                    break;
+                }
+            };
+            match event {
                 LinearReadEvent::ReadRequest(need) => {
                     let n = file
                         .read(reader.insert(need))
@@ -35,7 +69,13 @@ pub(crate) fn read(paths: &[PathBuf], topics: &mut Topics) -> Result<()> {
                     reader.notify_read(n);
                 }
                 LinearReadEvent::Record { opcode, data } => {
-                    match mcap::parse_record(opcode, data).map_err(|e| unreadable(path, e))? {
+                    started = true;
+                    let Ok(record) = mcap::parse_record(opcode, data) else {
+                        // Its length is right: the next record is where it says.
+                        bad_records += 1;
+                        continue;
+                    };
+                    match record {
                         // The writer: `ros2`, `mcap go #(devel)`.
                         Record::Header(h) => {
                             for (key, value) in [("profile", h.profile), ("library", h.library)] {
@@ -93,14 +133,27 @@ pub(crate) fn read(paths: &[PathBuf], topics: &mut Topics) -> Result<()> {
                             }
                         }
                         Record::Message { header, data } => {
-                            if let Some(&index) = channels.get(&header.channel_id) {
-                                topics.push(index, header.log_time as i64, &data)?;
+                            match channels.get(&header.channel_id) {
+                                Some(&index) => {
+                                    topics.push(index, header.log_time as i64, &data)?;
+                                }
+                                None => orphans += 1,
                             }
                         }
                         _ => {}
                     }
                 }
             }
+        }
+        if bad_records > 0 {
+            topics.note(format!(
+                "{bad_records} damaged record(s) of {what} were skipped"
+            ));
+        }
+        if orphans > 0 {
+            topics.note(format!(
+                "{orphans} message(s) of a channel {what} does not define were skipped"
+            ));
         }
     }
     Ok(())

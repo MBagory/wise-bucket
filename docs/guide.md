@@ -201,7 +201,7 @@ Every recording becomes one or more **streams**: the topics of a ROS 1 or ROS 2 
 
 **ROS 1 messages** are decoded from the definitions the bag or MCAP file stores, with [rosbag1](https://github.com/MBagory/rosbag1-rs). `time` and `duration` fields are `secs` and `nsecs` (`header.stamp.secs`), as ROS 1 names them. Bags compressed with bz2 or lz4 are read, and so are bags the recorder never closed (no index) and cut bags, up to their last whole message; a note says so.
 
-**MCAP protobuf and JSON messages** are decoded with the schema the file stores (protobuf) or as they are (JSON): one column per field, named as in the `.proto` file; nested messages are structs (`inner.label`), repeated fields are arrays, enums are their names, and `bytes` fields are their length in bytes, so images and point clouds keep their sizes only.
+**MCAP protobuf and JSON messages** are decoded with the schema the file stores (protobuf) or as they are (JSON): one column per field, named as in the `.proto` file; nested messages are structs (`inner.label`), repeated fields are arrays, enums are their names, and `bytes` fields are their length in bytes, so images and point clouds keep their sizes only. A field that is an object or a list in some messages and something else in others is a text, where those are written as JSON.
 
 **ULog files** have one stream per message (`sensor_accel`). A second instance of a message is `sensor_accel.1`: pyulog's `sensor_accel` with multi_id 1, ulog2csv's `…_sensor_accel_1.csv`. Five more streams hold the log's own records, timed as pyulog does (records without a timestamp take the last data timestamp before them):
 

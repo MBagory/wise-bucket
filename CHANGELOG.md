@@ -13,6 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **Long NMEA 2000, NMEA 0183 and MAVLink logs keep every field:** a field first set after the first 8,192 messages of its stream was left out without a word, and one that is a number in some messages and a text in others made the whole recording fail. Every recording is extracted again.
+- **Cut and damaged MCAP files are read up to the damage:** a file whose end was missing (a recorder stopped by a crash or a power loss) was refused whole. Its messages before the cut are now extracted, with a note, as for ROS 1 bags. Messages of a channel the file does not define are counted in the notes.
+- **JSON and protobuf topics of MCAP files keep every field:** a field first set after the first 8,192 messages was left out without a word, and one whose type changed made the whole recording fail. A field that is an object or a list in some messages only becomes a text, holding JSON.
+- **A damaged BLF file no longer blocks the other recordings:** one could make its reader loop until the one-hour limit. It is now stopped after a minute without a frame, and the frames before the damage are kept.
+- **A garbled NMEA 0183 sentence no longer fails the recording:** a byte that is not ASCII right after the `$` stopped the reader. The sentence is now kept as written.
+- **`stream()` finds recordings with a `%` in their name:** the pattern `'flights:flight%'` left out `flight%20one.ulg`.
+- **Two agent sessions:** when an extraction was killed just as another session started the same recording, the failure could replace the good result.
 - **Large lidar recordings no longer fill the memory:** ROS messages over 64 KiB were held decoded, up to 8,192 of them, before being written, so the extraction of a 10 GB ROS 2 recording needed over 13 GB of memory and could be stopped by the system. It now peaks at about 0.5 GB, with the same data in the store.
 
 ## [0.4.1] - 2026-12-17

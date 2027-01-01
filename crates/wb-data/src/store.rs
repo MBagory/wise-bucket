@@ -371,8 +371,12 @@ impl Store {
             .collect()
     }
 
-    /// Records a failure for `c` (used when the extracting process crashed).
+    /// Records a failure for `c` (used when the extracting process crashed), unless another
+    /// session is extracting it again: that extraction then says how it went.
     pub fn record_failure(&self, c: &Candidate, message: &str) -> Result<()> {
+        let Some(_lock) = FileLock::try_acquire(&self.lock_path(c))? else {
+            return Ok(());
+        };
         let dir = self.current_dir(c);
         if dir.exists() {
             return Ok(());
@@ -696,5 +700,26 @@ mod tests {
         assert_eq!(row.status, Status::Failed);
         assert!(row.error.unwrap().starts_with("recording.json unreadable"));
         assert!(s.pending(Duration::ZERO).is_empty(), "not extracted again");
+    }
+
+    /// The extraction another session started again is the one that counts.
+    #[test]
+    fn a_failure_is_not_recorded_while_another_session_extracts() {
+        let state = tempfile::tempdir().unwrap();
+        let s = Store::new(state.path());
+        let c = Candidate {
+            root: "bags".into(),
+            path: "a.mcap".into(),
+            kind: RecordingKind::Mcap,
+            size: 10,
+            mtime_ns: 5,
+            dbc: None,
+        };
+        let other = FileLock::acquire(&s.lock_path(&c)).unwrap();
+        s.record_failure(&c, "killed").unwrap();
+        assert!(!s.current_dir(&c).exists());
+        drop(other);
+        s.record_failure(&c, "killed").unwrap();
+        assert!(s.current_dir(&c).join("error.txt").is_file());
     }
 }

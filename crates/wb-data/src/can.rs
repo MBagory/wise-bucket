@@ -6,6 +6,8 @@ use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::mpsc::{Receiver, sync_channel};
+use std::time::Duration;
 
 use blf_asc::{AscReader, BlfError, BlfReader, Message};
 use datafusion::arrow::array::{
@@ -28,16 +30,41 @@ pub const FRAMES: &str = "frames";
 /// Lines of an ASC log searched for a frame's own.
 const ASC_LOOKAHEAD: usize = 4096;
 
+/// Longest the BLF reader may take for one frame.
+const BLF_STALL: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 60 });
+
 enum Reader {
     Asc(AscReader),
-    Blf(BlfReader),
+    Blf(Receiver<Next>),
 }
 
+type Next = std::result::Result<Option<Message>, BlfError>;
+
 impl Reader {
-    fn next(&mut self) -> std::result::Result<Option<Message>, BlfError> {
+    /// Reads a BLF file in a thread of its own: blf_asc 0.2.0 loops forever on a damaged
+    /// object of size 0, and such a thread can only be left behind (an extraction is a
+    /// process of its own, which ends it).
+    fn blf(mut reader: BlfReader) -> Self {
+        let (tx, rx) = sync_channel(BATCH);
+        std::thread::spawn(move || {
+            loop {
+                let next = reader.next_message();
+                let last = !matches!(next, Ok(Some(_)));
+                if tx.send(next).is_err() || last {
+                    break;
+                }
+            }
+        });
+        Self::Blf(rx)
+    }
+
+    fn next(&mut self) -> Next {
         match self {
             Self::Asc(r) => r.next_message(),
-            Self::Blf(r) => r.next_message(),
+            // Stuck, or panicked.
+            Self::Blf(rx) => rx
+                .recv_timeout(BLF_STALL)
+                .unwrap_or_else(|_| Err(BlfError::Parse("damaged object".into()))),
         }
     }
 }
@@ -605,7 +632,7 @@ pub(crate) async fn read(
         (Reader::Asc(reader), "asc")
     } else {
         let reader = BlfReader::open(path).map_err(|e| unreadable(&e))?;
-        (Reader::Blf(reader), "blf")
+        (Reader::blf(reader), "blf")
     };
     let mut sink = StreamSink::new(out, 0, FRAMES, "can", encoding);
     sink.meta.decoded = true;
@@ -632,7 +659,7 @@ pub(crate) async fn read(
     };
     let (mut next_line, mut other) = (0, RawRecords::default());
     let other_line = |other: &mut RawRecords, (number, line): &(u64, String)| {
-        let t = asc_time(line).map(|s| start_ns + (s * 1e9).round() as i64);
+        let t = asc_time(line).map(|s| start_ns.saturating_add((s * 1e9).round() as i64));
         other.line(t, *number, asc_kind(line), line);
     };
     let mut frames = Frames::new(matches!(reader, Reader::Asc(_)));
@@ -642,9 +669,9 @@ pub(crate) async fn read(
             Ok(Some(m)) => {
                 error_frames += u64::from(m.is_error_frame);
                 let t_ns = match reader {
-                    Reader::Asc(_) => start_ns + (m.timestamp * 1e9).round() as i64,
+                    Reader::Asc(_) => start_ns.saturating_add((m.timestamp * 1e9).round() as i64),
                     // Seconds since 1970 in an f64 are precise to about 0.24 µs.
-                    Reader::Blf(_) => (m.timestamp * 1e6).round() as i64 * 1000,
+                    Reader::Blf(_) => ((m.timestamp * 1e6).round() as i64).saturating_mul(1000),
                 };
                 // ponytail: the next line written like a frame with the frame's time (blf_asc
                 // parses the same token), within ASC_LOOKAHEAD lines; a frame line blf_asc

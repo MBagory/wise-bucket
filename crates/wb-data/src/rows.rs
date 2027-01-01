@@ -1,14 +1,16 @@
 //! Streams built from JSON-like rows (MAVLink messages…): each stream's columns are
-//! inferred by Arrow's JSON decoder, batch after batch: a field first set, or first a text,
-//! late in a recording still gets its column. Arrays stay arrays.
+//! inferred batch after batch: a field first set, or first a text, late in a recording
+//! still gets its column. Arrays stay arrays; a field that is an array or an object in some
+//! rows only is a text, where those are written as JSON.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use datafusion::arrow::array::LargeBinaryArray;
+use datafusion::arrow::array::{LargeBinaryArray, RecordBatch};
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Fields, Schema};
-use datafusion::arrow::json::reader::{Decoder, ReaderBuilder, infer_json_schema_from_iterator};
+use datafusion::arrow::error::ArrowError;
+use datafusion::arrow::json::reader::{Decoder, ReaderBuilder};
 use serde_json::{Map, Value};
 use wb_core::error::{ErrorKind, Result, err};
 
@@ -22,9 +24,7 @@ struct Stream {
     rows: Vec<Value>,
     /// Each row's record as the file holds it, when the reader gives it.
     records: Vec<Vec<u8>>,
-    /// The columns seen so far, and their decoder.
-    fields: Fields,
-    decoder: Option<Decoder>,
+    columns: JsonColumns,
 }
 
 pub(crate) struct Rows {
@@ -96,8 +96,7 @@ impl Rows {
                     sink,
                     rows: Vec::new(),
                     records: Vec::new(),
-                    fields: Fields::empty(),
-                    decoder: None,
+                    columns: JsonColumns::default(),
                 });
                 self.by_name.insert(name.to_string(), i);
                 i
@@ -167,45 +166,127 @@ fn merge_types(a: &DataType, b: &DataType) -> DataType {
     }
 }
 
+/// The type of a JSON value; an empty object says nothing about its fields.
+fn type_of(v: &Value) -> DataType {
+    match v {
+        Value::Null => DataType::Null,
+        Value::Bool(_) => DataType::Boolean,
+        Value::Number(n) if n.is_i64() => DataType::Int64,
+        Value::Number(_) => DataType::Float64,
+        Value::String(_) => DataType::Utf8,
+        Value::Array(items) => {
+            let item = items
+                .iter()
+                .fold(DataType::Null, |t, v| merge_types(&t, &type_of(v)));
+            DataType::List(Arc::new(Field::new("item", item, true)))
+        }
+        Value::Object(m) if m.is_empty() => DataType::Null,
+        Value::Object(m) => DataType::Struct(
+            m.iter()
+                .map(|(k, v)| Arc::new(Field::new(k, type_of(v), true)))
+                .collect(),
+        ),
+    }
+}
+
+/// Makes `v` readable as `to`: an object or a list in a column of texts becomes its JSON, and
+/// an empty object nothing, as in a batch where no other row says what its fields are.
+fn fit(v: &mut Value, to: &DataType) {
+    match (&mut *v, to) {
+        (Value::Object(m), _) if m.is_empty() => *v = Value::Null,
+        (Value::Object(m), DataType::Struct(fields)) => {
+            for f in fields {
+                if let Some(v) = m.get_mut(f.name()) {
+                    fit(v, f.data_type());
+                }
+            }
+        }
+        (Value::Array(items), DataType::List(item)) => {
+            for v in items {
+                fit(v, item.data_type());
+            }
+        }
+        (Value::Object(_) | Value::Array(_), _) => *v = Value::String(v.to_string()),
+        _ => {}
+    }
+}
+
+/// The columns of rows given a batch at a time: those seen so far, and their decoder. A
+/// batch may add columns or widen their types, so its stream's sink must `grow`.
+#[derive(Default)]
+pub(crate) struct JsonColumns {
+    fields: Fields,
+    decoder: Option<Decoder>,
+}
+
+impl JsonColumns {
+    /// The rows (JSON objects, at most [`BATCH`]) as columns, `time` being the one that
+    /// holds times, if any, and comes first. `None` without a row or a column.
+    pub fn decode(
+        &mut self,
+        mut rows: Vec<Value>,
+        time: Option<&str>,
+    ) -> std::result::Result<Option<RecordBatch>, ArrowError> {
+        let seen = rows.iter().fold(DataType::Null, |t, row| {
+            // One row at a time: most bring nothing new.
+            merge_types(&t, &type_of(row))
+        });
+        let merged = match seen {
+            DataType::Struct(fields) => merge_fields(&self.fields, &fields),
+            _ => self.fields.clone(),
+        };
+        if self.decoder.is_none() || merged != self.fields {
+            self.fields = merged;
+            let mut fields: Vec<FieldRef> = time
+                .map(|t| Arc::new(Field::new(t, time_type(), true)))
+                .into_iter()
+                .collect();
+            // Fields that were always null have no type to store.
+            fields.extend(
+                self.fields
+                    .iter()
+                    .filter(|f| Some(f.name().as_str()) != time && *f.data_type() != DataType::Null)
+                    .cloned(),
+            );
+            if fields.is_empty() {
+                return Ok(None);
+            }
+            self.decoder = Some(
+                ReaderBuilder::new(Arc::new(Schema::new(fields)))
+                    .with_batch_size(BATCH)
+                    // A field that is a number in one row and a text in another is a text.
+                    .with_coerce_primitive(true)
+                    .build_decoder()?,
+            );
+        }
+        let Some(decoder) = self.decoder.as_mut() else {
+            return Ok(None);
+        };
+        let all = DataType::Struct(self.fields.clone());
+        for row in &mut rows {
+            if !matches!(row, Value::Object(m) if m.is_empty()) {
+                fit(row, &all);
+            }
+        }
+        decoder.serialize(&rows)?;
+        decoder.flush()
+    }
+}
+
 fn flush(stream: &mut Stream) -> Result<()> {
     if stream.rows.is_empty() {
         return Ok(());
     }
-    let unreadable = |e: &dyn std::fmt::Display| {
-        err(
-            ErrorKind::RecordingUnreadable,
-            format!("{}: {e}", stream.sink.meta.name),
-        )
-    };
-    let inferred =
-        infer_json_schema_from_iterator(stream.rows.iter().map(Ok)).map_err(|e| unreadable(&e))?;
-    let merged = merge_fields(&stream.fields, inferred.fields());
-    if stream.decoder.is_none() || merged != stream.fields {
-        stream.fields = merged;
-        // `t` first; fields that were always null have no type to store.
-        let mut fields = vec![Arc::new(Field::new(T, time_type(), true))];
-        fields.extend(
-            stream
-                .fields
-                .iter()
-                .filter(|f| f.name() != T && *f.data_type() != DataType::Null)
-                .cloned(),
-        );
-        let schema = Arc::new(Schema::new(fields));
-        stream.decoder = Some(
-            ReaderBuilder::new(schema)
-                .with_batch_size(BATCH)
-                // A field that is a number in one row and a text in another is a text.
-                .with_coerce_primitive(true)
-                .build_decoder()
-                .map_err(|e| unreadable(&e))?,
-        );
-    }
-    let decoder = stream.decoder.as_mut().expect("built above");
-    decoder
-        .serialize(&std::mem::take(&mut stream.rows))
-        .map_err(|e| unreadable(&e))?;
-    if let Some(mut batch) = decoder.flush().map_err(|e| unreadable(&e))? {
+    let batch = stream
+        .columns
+        .decode(std::mem::take(&mut stream.rows), Some(T))
+        .map_err(|e| {
+            err(
+                ErrorKind::RecordingUnreadable,
+                format!("{}: {e}", stream.sink.meta.name),
+            )
+        })?;
+    if let Some(mut batch) = batch {
         if !stream.records.is_empty() {
             let records = std::mem::take(&mut stream.records);
             batch = with_raw(batch, Arc::new(LargeBinaryArray::from_iter_values(records)))?;
@@ -267,5 +348,126 @@ mod tests {
         assert_eq!((y(first), y(last)), (None, Some("new".into())));
         let left: Vec<_> = std::fs::read_dir(dir.path()).unwrap().flatten().collect();
         assert_eq!(left.len(), 1, "only data/ is left: {left:?}");
+    }
+
+    use proptest::prelude::*;
+
+    fn scalar() -> impl Strategy<Value = Value> {
+        prop_oneof![
+            Just(Value::Null),
+            any::<bool>().prop_map(Value::from),
+            (-5i64..5).prop_map(Value::from),
+            (-5i64..5).prop_map(|i| Value::from(i as f64 + 0.5)),
+            "[a-c]{0,2}".prop_map(Value::from),
+        ]
+    }
+
+    fn any_value() -> impl Strategy<Value = Value> {
+        scalar().prop_recursive(2, 8, 3, |inner| {
+            prop_oneof![
+                prop::collection::vec(inner.clone(), 0..3).prop_map(Value::from),
+                prop::collection::btree_map("[xy]", inner, 0..3)
+                    .prop_map(|m| Value::Object(m.into_iter().collect())),
+            ]
+        })
+    }
+
+    /// What a stream of these rows holds, flushed before row `cut`: its columns with their
+    /// types and how many values each has.
+    fn stored(rows: &[Map<String, Value>], cut: usize) -> Vec<(String, DataType, usize)> {
+        let dir = tempfile::tempdir().unwrap();
+        let mut r = Rows::new(dir.path(), 0);
+        for (i, row) in rows.iter().enumerate() {
+            if i > 0 && i == cut {
+                flush(&mut r.streams[0]).unwrap();
+            }
+            r.push("s", "t", "json", i as i64, row.clone()).unwrap();
+        }
+        let mut s = r.streams.remove(0);
+        flush(&mut s).unwrap();
+        let meta = s.sink.finish(dir.path()).unwrap().unwrap();
+        let file = std::fs::File::open(dir.path().join(&meta.dataset)).unwrap();
+        let mut columns: Vec<(String, DataType, usize)> = Vec::new();
+        for b in
+            parquet::arrow::arrow_reader::ParquetRecordBatchReader::try_new(file, 1 << 20).unwrap()
+        {
+            let b = b.unwrap();
+            for (f, c) in b.schema().fields().iter().zip(b.columns()) {
+                columns.push((
+                    f.name().clone(),
+                    sorted(f.data_type()),
+                    c.len() - c.null_count(),
+                ));
+            }
+        }
+        columns.sort_by(|a, b| a.0.cmp(&b.0));
+        columns
+    }
+
+    /// A type with its structs' fields by name: their order is the order they were seen in.
+    fn sorted(t: &DataType) -> DataType {
+        let field = |f: &FieldRef| Arc::new(Field::new(f.name(), sorted(f.data_type()), true));
+        match t {
+            DataType::Struct(fields) => {
+                let mut fields: Vec<FieldRef> = fields.iter().map(field).collect();
+                fields.sort_by(|a, b| a.name().cmp(b.name()));
+                DataType::Struct(fields.into())
+            }
+            DataType::List(f) => DataType::List(field(f)),
+            t => t.clone(),
+        }
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig { failure_persistence: None, ..Default::default() })]
+        /// Where a batch is cut changes nothing, whatever a field holds from row to row.
+        #[test]
+        fn a_cut_changes_nothing(
+            rows in prop::collection::vec(
+                prop::collection::btree_map("[a-c]", any_value(), 0..4)
+                    .prop_map(|m| m.into_iter().collect::<Map<_, _>>()),
+                1..6,
+            ),
+            cut in 1usize..6,
+        ) {
+            prop_assert_eq!(stored(&rows, 0), stored(&rows, cut));
+        }
+    }
+
+    /// A field that is an object, a list and a number: its JSON as a text, across batches too.
+    #[test]
+    fn mixed_shapes_are_json_texts() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut rows = Rows::new(dir.path(), 0);
+        for (i, v) in [
+            serde_json::json!({"x": 1}),
+            serde_json::json!([1, 2]),
+            serde_json::json!(3),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            rows.push(
+                "s",
+                "t",
+                "json",
+                i as i64,
+                Map::from_iter([("v".into(), v)]),
+            )
+            .unwrap();
+            flush(&mut rows.streams[0]).unwrap();
+        }
+        let meta = rows.streams.remove(0).sink.finish(dir.path()).unwrap();
+        let file = std::fs::File::open(dir.path().join(meta.unwrap().dataset)).unwrap();
+        let b = parquet::arrow::arrow_reader::ParquetRecordBatchReader::try_new(file, 8)
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap();
+        let v = b.column_by_name("v").unwrap().as_string::<i32>();
+        assert_eq!(
+            v.iter().flatten().collect::<Vec<_>>(),
+            [r#"{"x":1}"#, "[1,2]", "3"]
+        );
     }
 }

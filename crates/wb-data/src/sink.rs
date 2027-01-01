@@ -8,13 +8,14 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use datafusion::arrow::array::{
-    Array, ArrayRef, AsArray, ListArray, RecordBatch, StructArray, new_null_array,
+    Array, ArrayRef, AsArray, ListArray, RecordBatch, StringArray, StructArray, new_null_array,
 };
 use datafusion::arrow::compute::cast;
-use datafusion::arrow::datatypes::{DataType, SchemaRef, TimestampNanosecondType};
+use datafusion::arrow::datatypes::{DataType, Field, SchemaRef, TimestampNanosecondType};
 use datafusion::arrow::error::ArrowError;
 use datafusion::arrow::ipc::reader::FileReader;
 use datafusion::arrow::ipc::writer::FileWriter;
+use datafusion::arrow::json::writer::{EncoderOptions, make_encoder};
 use parquet::arrow::ArrowWriter;
 use parquet::basic::{Compression, ZstdLevel};
 use parquet::file::properties::{EnabledStatistics, WriterProperties};
@@ -118,8 +119,27 @@ fn widen_column(
                 l.nulls().cloned(),
             )?))
         }
+        (DataType::Null, _) => Ok(new_null_array(to, rows)),
+        (DataType::Struct(_) | DataType::List(_), DataType::Utf8) => json_text(column),
         _ => cast(column, to),
     }
+}
+
+/// Structs or lists as texts, in JSON.
+fn json_text(column: &ArrayRef) -> Result<ArrayRef, ArrowError> {
+    let encoder = EncoderOptions::default();
+    let field = Arc::new(Field::new("v", column.data_type().clone(), true));
+    let mut encoder = make_encoder(&field, column, &encoder)?;
+    let texts: StringArray = (0..column.len())
+        .map(|i| {
+            (!column.is_null(i)).then(|| {
+                let mut out = Vec::new();
+                encoder.encode(i, &mut out);
+                String::from_utf8_lossy(&out).into_owned()
+            })
+        })
+        .collect();
+    Ok(Arc::new(texts))
 }
 
 /// A stream being extracted.
@@ -284,7 +304,7 @@ impl StreamSink {
 #[cfg(test)]
 mod tests {
     use datafusion::arrow::array::Float64Array;
-    use datafusion::arrow::datatypes::{Field, Schema};
+    use datafusion::arrow::datatypes::Schema;
     use parquet::file::reader::{FileReader as _, SerializedFileReader};
 
     use super::*;

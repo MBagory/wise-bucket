@@ -573,13 +573,14 @@ fn like(pattern: &str, text: &str) -> bool {
     let (mut pi, mut ti) = (0, 0);
     let (mut star, mut mark) = (None, 0);
     while ti < t.len() {
-        if pi < p.len() && (p[pi] == '_' || p[pi] == t[ti]) {
-            pi += 1;
-            ti += 1;
-        } else if pi < p.len() && p[pi] == '%' {
+        // `%` first: the text may hold one too (`flight%20one.ulg`).
+        if pi < p.len() && p[pi] == '%' {
             star = Some(pi);
             mark = ti;
             pi += 1;
+        } else if pi < p.len() && (p[pi] == '_' || p[pi] == t[ti]) {
+            pi += 1;
+            ti += 1;
         } else if let Some(s) = star {
             pi = s + 1;
             mark += 1;
@@ -747,10 +748,33 @@ mod tests {
 
     #[test]
     fn like_patterns() {
+        assert!(super::like("r:flight%", "r:flight%20one.ulg"));
         assert!(like("bags:%", "bags:run1/a.mcap"));
         assert!(like("%run_/%", "bags:run1/a.mcap"));
         assert!(!like("demo:%", "bags:run1"));
         assert!(like("%", ""));
         assert!(!like("a_", "a"));
+    }
+
+    /// `LIKE` by its definition.
+    fn like_slow(p: &[char], t: &[char]) -> bool {
+        match p.split_first() {
+            None => t.is_empty(),
+            Some(('%', p)) => (0..=t.len()).any(|i| like_slow(p, &t[i..])),
+            Some((c, p)) => t
+                .split_first()
+                .is_some_and(|(x, t)| (*c == '_' || c == x) && like_slow(p, t)),
+        }
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::prelude::ProptestConfig {
+            cases: 5000, failure_persistence: None, ..Default::default()
+        })]
+        #[test]
+        fn like_follows_its_definition(p in "[ab%_]{0,7}", t in "[ab%_é]{0,8}") {
+            let (pc, tc): (Vec<char>, Vec<char>) = (p.chars().collect(), t.chars().collect());
+            proptest::prop_assert_eq!(super::like(&p, &t), like_slow(&pc, &tc));
+        }
     }
 }
