@@ -394,6 +394,8 @@ impl Topics {
             }
         };
         sink.meta.decoded = decoder.is_some();
+        // A protobuf or JSON field may be set, or change type, late.
+        sink.grows = matches!(decoder, Some(Payload::Rows(_)));
         let levels = match ros2::short_name(type_).as_str() {
             "rcl_interfaces/Log" => Some([50, 40, 30]),
             "rosgraph_msgs/Log" => Some([16, 8, 4]),
@@ -440,9 +442,7 @@ impl Topics {
         topic
             .bytes
             .push(payload.len().try_into().unwrap_or(u32::MAX));
-        // Protobuf and JSON rows take their columns from the first batch: cutting it short
-        // for messages without `raw` could lose a field.
-        let mut held = matches!(topic.decoder, Some(Payload::Cdr(_) | Payload::Ros1(_)));
+        let mut held = topic.decoder.is_some();
         if let Some(raw) = topic.raw.as_mut() {
             if payload.len() <= RAW_MAX_BYTES {
                 held = true;

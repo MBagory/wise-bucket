@@ -105,15 +105,6 @@ pub struct Row {
     pub dir: Option<PathBuf>,
 }
 
-#[cfg(test)]
-thread_local!(pub(crate) static V: std::cell::Cell<u32> = const { std::cell::Cell::new(EXTRACTOR_VERSION) });
-fn version_now() -> u32 {
-    #[cfg(test)]
-    return V.with(|v| v.get());
-    #[cfg(not(test))]
-    EXTRACTOR_VERSION
-}
-
 pub(crate) fn short_hash(parts: &[&[u8]]) -> String {
     let mut h = Sha256::new();
     for p in parts {
@@ -166,7 +157,7 @@ impl Store {
         let (size, mtime, version) = (
             c.size.to_le_bytes(),
             c.mtime_ns.to_le_bytes(),
-            version_now().to_le_bytes(),
+            EXTRACTOR_VERSION.to_le_bytes(),
         );
         let mut parts: Vec<&[u8]> = vec![&size, &mtime, &version];
         // A CAN log is extracted again when its DBC choice changes.
@@ -380,8 +371,12 @@ impl Store {
             .collect()
     }
 
-    /// Records a failure for `c` (used when the extracting process crashed).
+    /// Records a failure for `c` (used when the extracting process crashed), unless another
+    /// session is extracting it again: that extraction then says how it went.
     pub fn record_failure(&self, c: &Candidate, message: &str) -> Result<()> {
+        let Some(_lock) = FileLock::try_acquire(&self.lock_path(c))? else {
+            return Ok(());
+        };
         let dir = self.current_dir(c);
         if dir.exists() {
             return Ok(());
@@ -705,5 +700,26 @@ mod tests {
         assert_eq!(row.status, Status::Failed);
         assert!(row.error.unwrap().starts_with("recording.json unreadable"));
         assert!(s.pending(Duration::ZERO).is_empty(), "not extracted again");
+    }
+
+    /// The extraction another session started again is the one that counts.
+    #[test]
+    fn a_failure_is_not_recorded_while_another_session_extracts() {
+        let state = tempfile::tempdir().unwrap();
+        let s = Store::new(state.path());
+        let c = Candidate {
+            root: "bags".into(),
+            path: "a.mcap".into(),
+            kind: RecordingKind::Mcap,
+            size: 10,
+            mtime_ns: 5,
+            dbc: None,
+        };
+        let other = FileLock::acquire(&s.lock_path(&c)).unwrap();
+        s.record_failure(&c, "killed").unwrap();
+        assert!(!s.current_dir(&c).exists());
+        drop(other);
+        s.record_failure(&c, "killed").unwrap();
+        assert!(s.current_dir(&c).join("error.txt").is_file());
     }
 }

@@ -27,7 +27,9 @@ Recordings are extracted only while an agent session is open: open one (or ask t
 wisebucket sql "SELECT recording, error FROM recordings WHERE status = 'failed'"
 ```
 
-The message says why: a truncated or damaged file, or a feature Wise Bucket cannot read yet. The recording itself is untouched, and it is retried automatically when the file changes. If the file opens in its own tools, please open an issue with the message.
+The message says why: a damaged file, or a feature Wise Bucket cannot read yet. The recording itself is untouched, and it is retried automatically when the file changes. If the file opens in its own tools, please open an issue with the message.
+
+Most files that are cut (the recorder crashed, or lost power) or damaged are not refused: what comes before the damage is extracted, and `recordings.notes` says so.
 
 ### Extraction is `paused`
 

@@ -1,17 +1,14 @@
 //! MCAP payloads that are not CDR, decoded into rows: protobuf, with the
 //! `FileDescriptorSet` its schema holds (`prost-reflect`), and JSON. Rows become columns
-//! through Arrow's JSON decoder, as in `rows.rs`; byte fields become their length, so
+//! as in `rows.rs`; byte fields become their length, so
 //! images and point clouds keep their size only.
 
-use std::sync::Arc;
-
 use datafusion::arrow::array::StructArray;
-use datafusion::arrow::datatypes::{DataType, Schema};
-use datafusion::arrow::json::reader::{Decoder, ReaderBuilder, infer_json_schema_from_iterator};
 use prost_reflect::{DescriptorPool, DynamicMessage, Kind, MessageDescriptor, SerializeOptions};
 use serde_json::Value;
 
 use crate::extract::BATCH;
+use crate::rows::JsonColumns;
 
 /// Protobuf as JSON: proto field names, 64-bit integers as numbers, default values kept
 /// so that every row has every field.
@@ -25,8 +22,7 @@ pub(crate) struct JsonRows {
     /// The message type of a protobuf topic; `None` for JSON.
     proto: Option<MessageDescriptor>,
     rows: Vec<Value>,
-    /// Built from the first batch's columns.
-    decoder: Option<Decoder>,
+    columns: JsonColumns,
     pub failures: u64,
     pub first_error: Option<String>,
 }
@@ -49,7 +45,7 @@ impl JsonRows {
         Self {
             proto,
             rows: Vec::with_capacity(BATCH),
-            decoder: None,
+            columns: JsonColumns::default(),
             failures: 0,
             first_error: None,
         }
@@ -85,31 +81,14 @@ impl JsonRows {
         Ok(true)
     }
 
-    /// The fields of the messages pushed since the last call, one struct row each.
+    /// The fields of the messages pushed since the last call, one struct row each. Later
+    /// calls may have more fields, or wider types.
     pub fn take(&mut self) -> Result<StructArray, String> {
         let rows = std::mem::take(&mut self.rows);
-        if self.decoder.is_none() {
-            let inferred =
-                infer_json_schema_from_iterator(rows.iter().map(Ok)).map_err(|e| e.to_string())?;
-            // Fields that were always null have no type to store.
-            let fields: Vec<_> = inferred
-                .fields()
-                .iter()
-                .filter(|f| *f.data_type() != DataType::Null)
-                .cloned()
-                .collect();
-            self.decoder = Some(
-                ReaderBuilder::new(Arc::new(Schema::new(fields)))
-                    .with_batch_size(BATCH)
-                    .build_decoder()
-                    .map_err(|e| e.to_string())?,
-            );
-        }
-        let decoder = self.decoder.as_mut().expect("built above");
-        decoder.serialize(&rows).map_err(|e| e.to_string())?;
-        match decoder.flush().map_err(|e| e.to_string())? {
+        let n = rows.len();
+        match self.columns.decode(rows, None).map_err(|e| e.to_string())? {
             Some(batch) => Ok(batch.into()),
-            None => Ok(StructArray::new_empty_fields(0, None)),
+            None => Ok(StructArray::new_empty_fields(n, None)),
         }
     }
 }
